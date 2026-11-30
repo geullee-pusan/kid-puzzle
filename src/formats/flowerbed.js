@@ -91,6 +91,7 @@ export function createFlowerbed(frame) {
     $('flowerbed-sum-line').textContent = summing ? fill(T.status.sum, { face: lineCounts(board.w, board.h, flowers).rows.join(' + '), n: flowers.length }) : '';
     $('flowerbed-status').textContent = flash ?? statusOf(round, flowers);
     $('flowerbed-legend').textContent = T.legend;
+    $('flowerbed-stone-note').hidden = board.stones.length === 0;
     $('undo').disabled = !playing || round.trail.length === 0;
     $('reset').disabled = !playing || round.trail.length === 0;
     $('flowerbed-maybe').hidden = !hasImpossible(round);
