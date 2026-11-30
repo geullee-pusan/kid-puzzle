@@ -104,6 +104,8 @@ import { smallBoards as smallFlowerbedBoards, solveOnce as solveFlowerbed } from
 import { checkBoard as checkFlowerbed } from './flowerbed.js';
 import { smallBoards as smallDiagonalBoards } from './diagonal-ladder.js';
 import { checkBoard as checkDiagonal } from './diagonal.js';
+import { smallBoards as smallTrainBoards } from './train-ladder.js';
+import { checkBoard as checkTrain } from './train.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1247,4 +1249,17 @@ export function smallerDiagonal(origin, turn = 0) {
   return wrap(pickByTurn(smallDiagonalBoards(origin), true, turn));
 }
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal };
+// ---- 기차 비켜 가기: 같은 종류로 칸이 하나 적은 판 ----
+
+/**
+ * 같은 종류로 칸이 하나 적은 판을 낸다(src/core/train-ladder.js의 smallBoards). 두 기차가 비켜 가는 판은 칸이 있는 기차에서 칸 하나를 빼고
+ * 큰길을 한 칸 줄인 판, 기관차 하나로 옮기는 판은 번호가 가장 큰 칸을 뺀 판이다. 되는 판이고 가장 적은 횟수가 원래 판보다 많지 않은 판만 낸다.
+ * 기관차만 있는 판과 칸이 하나뿐인 판(기관차 하나로 옮기는 판)에는 더 작은 판이 없다.
+ */
+export function smallerTrain(origin, turn = 0) {
+  if (!origin.board || checkTrain(origin.board) !== null) return null;
+  const list = smallTrainBoards(origin);
+  return list.length > 0 ? wrap(list[turn % list.length]) : null;
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain };

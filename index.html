@@ -670,6 +670,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="train-title">
+            <h2 id="train-title">기차 비켜 가기</h2>
+            <div class="door-picture"><div id="home-train-sample"></div></div>
+            <p id="home-train-ask" class="door-ask">칸을 흐린 그림 자리로 옮길 수 있을까요?</p>
+            <div class="door-foot">
+              <button id="home-train-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-train-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -868,6 +878,9 @@
               </li>
               <li>
                 <button id="home-diagonal-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-diagonal-blank"></span></span><span class="menu-name">대각선이 지나는 칸</span></button>
+              </li>
+              <li>
+                <button id="home-train-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-train-blank"></span></span><span class="menu-name">기차 비켜 가기</span></button>
               </li>
             </ul>
           </div>
@@ -1222,6 +1235,8 @@
             <div id="flowerbed-board" hidden></div>
             <!-- 대각선이 지나는 칸: 격자 직사각형과 대각선, 칠한 칸, 꼭짓점. 같은 수 찾기는 기준 판과 고를 판들. 그림은 src/ui/diagonal-board.js가 그린다 -->
             <div id="diagonal-board" hidden></div>
+            <!-- 기차 비켜 가기: 큰길과 곁길, 갈림목, 기관차와 칸, 흐린 점선의 끝 자리, 고리 단추. 그림은 src/ui/train-board.js가 그린다 -->
+            <div id="train-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -1519,6 +1534,14 @@
               <span class="block-numbers">
                 <span id="diagonal-marked-line">칠한 칸 <strong id="diagonal-marked">0</strong>칸</span>
                 <span id="diagonal-size"></span>
+              </span>
+            </span>
+            <!-- 기차 비켜 가기: 윗줄에 할 일이나 방금 있었던 일 한 줄, 그 아래에 움직인 횟수와(가장 적게 움직이는 판은) 이 판에서 가장 적게 움직인 횟수 -->
+            <span id="train-count" class="count tile-count block-count" hidden>
+              <span id="train-status" class="tile-status" aria-live="polite"></span>
+              <span class="block-numbers">
+                <span>움직인 횟수 <strong id="train-runs">0</strong>번</span>
+                <span id="train-best-line" hidden>이 판에서 가장 적게 움직인 것: <strong id="train-best"></strong>번</span>
               </span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
@@ -2601,6 +2624,20 @@
               <p class="pad-note">같은 수일 것 같은 판을 모두 골랐으면 눌러요.</p>
               <button id="diagonal-check" class="btn good huge" type="button">다 골랐어요</button>
             </div>
+          </div>
+          <!-- 기차 비켜 가기: 고른 기관차, 왼쪽·오른쪽 화살표, 갈림목 바꾸기, 미는 것과 끄는 것과 세는 법. 사다리에 안 되는 판이 없어서 안 된다고 답하는 단추가 없다.
+               가장 적게 움직이는 판은 끝 자리에 닿은 뒤에 다시 해 볼지 여기까지 할지 고른다 -->
+          <div id="train-pad" class="pad" hidden>
+            <p id="train-picked-line" class="pad-note tn-picked">고른 기관차: <strong id="train-picked"></strong></p>
+            <div class="tn-arrows">
+              <button id="train-left" class="btn primary huge" type="button" aria-label="고른 기관차를 왼쪽으로 한 칸">◀ 왼쪽</button>
+              <button id="train-right" class="btn primary huge" type="button" aria-label="고른 기관차를 오른쪽으로 한 칸">오른쪽 ▶</button>
+            </div>
+            <button id="train-switch" class="btn huge" type="button" aria-pressed="false">갈림목 바꾸기</button>
+            <p class="pad-note">앞에 닿은 것은 밀고, 고리로 이어진 것만 끌고 가요. 고리 단추를 누르면 떼거나 이어요.</p>
+            <p class="pad-note">같은 기관차가 같은 쪽으로 이어서 가면 한 번으로 세요.</p>
+            <button id="train-again" class="btn huge" type="button" hidden>처음 모습으로 다시 해 볼래요</button>
+            <button id="train-stop" class="btn huge" type="button" hidden>여기까지 할래요</button>
           </div>
           <!-- 접히는 모양 가리기: 판의 종류마다 상자 하나를 보인다. 모양 하나는 돼요·안 돼요, 여럿 고르기는 "접어 보기", 맞은편은 누르는 법,
                주사위는 숫자판과 "이 수예요", 모두 찾기는 "접어 보기", "모두 지우기", 찾은 모양의 줄과 "여기까지 할래요" -->
@@ -5701,6 +5738,54 @@
             <button id="diagonal-make-solve" class="btn primary huge" type="button">선생님, 그어 보세요</button>
             <p id="diagonal-make-result" class="make-result" aria-live="polite"></p>
             <button id="diagonal-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-train" class="play-grid make-grid" hidden>
+        <section class="side options tn-options" aria-label="판 정하기">
+          <h2>동그라미 기차의 칸</h2>
+          <div class="stepper">
+            <button id="train-make-left-fewer" class="btn" type="button" aria-label="동그라미 기차의 칸 하나 줄이기">−</button>
+            <strong id="train-make-left"></strong>
+            <button id="train-make-left-more" class="btn" type="button" aria-label="동그라미 기차의 칸 하나 늘리기">＋</button>
+          </div>
+          <h2>네모 기차의 칸</h2>
+          <div class="stepper">
+            <button id="train-make-right-fewer" class="btn" type="button" aria-label="네모 기차의 칸 하나 줄이기">−</button>
+            <strong id="train-make-right"></strong>
+            <button id="train-make-right-more" class="btn" type="button" aria-label="네모 기차의 칸 하나 늘리기">＋</button>
+          </div>
+          <h2>곁길</h2>
+          <div class="stepper">
+            <button id="train-make-spur-fewer" class="btn" type="button" aria-label="곁길 한 칸 줄이기">−</button>
+            <strong id="train-make-spur"></strong>
+            <button id="train-make-spur-more" class="btn" type="button" aria-label="곁길 한 칸 늘리기">＋</button>
+          </div>
+          <h2>두 기차 사이 빈칸</h2>
+          <div class="stepper">
+            <button id="train-make-gap-fewer" class="btn" type="button" aria-label="빈칸 하나 줄이기">−</button>
+            <strong id="train-make-gap"></strong>
+            <button id="train-make-gap-more" class="btn" type="button" aria-label="빈칸 하나 늘리기">＋</button>
+          </div>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">큰길 칸을 누르면 갈림목이 그 자리로 와요. 선생님이 두 기차가 비켜 갈 수 있는지, 가장 적게 몇 번인지 알려 줘요. 곁길을 한 칸 줄이면 횟수가 어떻게 될까요?</p>
+          <div class="board-area"><div id="train-make-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="train-make-solve" class="btn primary huge" type="button">선생님, 비켜 갈 수 있어요?</button>
+            <p id="train-make-result" class="make-result" aria-live="polite"></p>
+            <!-- 선생님의 방법을 한 번씩 넘겨 본다. 판 자리의 그림이 그 모습으로 바뀐다 -->
+            <div id="train-make-replay" class="tn-replay" hidden>
+              <button id="train-make-prev" class="btn" type="button">◀ 앞</button>
+              <span id="train-make-step" aria-live="polite"></span>
+              <button id="train-make-next" class="btn" type="button">다음 ▶</button>
+            </div>
+            <button id="train-make-play" class="btn huge" type="button">내가 해 볼래요</button>
           </div>
         </section>
       </main>

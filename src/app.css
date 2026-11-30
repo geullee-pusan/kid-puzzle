@@ -22193,3 +22193,306 @@ button.dx-option {
   font-size: 22px;
   white-space: nowrap;
 }
+
+/* ---- 기차 비켜 가기 ---- */
+/* 판: 큰길과 곁길. 칸 하나가 너무 커지지 않게 하고(가로 96픽셀까지), 작은 그림에서는 자리에 맞춘다 */
+.tn-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .tn-board,
+.door-picture > .tn-board,
+#make-train .board-area > .tn-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.tn-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: calc(var(--w) * 96px);
+  max-height: calc(var(--h) * 96px);
+}
+
+.tn-board.small .tn-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.tn-board.live .tn-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.tn-rail {
+  stroke: #495057;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+/* 갈림목이 가리키지 않는 길: 흐린 점선 */
+.tn-rail.off {
+  stroke: #adb5bd;
+  stroke-dasharray: 10 12;
+}
+
+.tn-tie {
+  stroke: #ced4da;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.tn-stop {
+  fill: #868e96;
+}
+
+.tn-switch-mark {
+  fill: #1f2933;
+}
+
+/* 기관차와 칸: 동그라미 기차는 붉은색과 동그라미 표, 네모 기차는 파란색과 네모 표 */
+.tn-unit .tn-body {
+  stroke-width: 4;
+}
+
+.tn-unit.train-0 .tn-body,
+.tn-unit.train-0 .tn-cab {
+  fill: #ff8787;
+  stroke: #a61e1e;
+}
+
+.tn-unit.train-1 .tn-body,
+.tn-unit.train-1 .tn-cab {
+  fill: #74c0fc;
+  stroke: #1864ab;
+}
+
+.tn-unit.car.train-0 .tn-body {
+  fill: #ffe3e3;
+}
+
+.tn-unit.car.train-1 .tn-body {
+  fill: #e7f5ff;
+}
+
+.tn-unit .tn-cab {
+  stroke-width: 4;
+}
+
+.tn-emblem {
+  fill: #ffffff;
+  stroke: #1f2933;
+  stroke-width: 4;
+}
+
+.tn-label {
+  fill: #1f2933;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.tn-wheel {
+  fill: #343a40;
+}
+
+/* 끝 자리: 점선 테두리와 흐린 그림 */
+.tn-ghost {
+  opacity: 0.38;
+}
+
+.tn-ghost-frame {
+  fill: none;
+  stroke: #495057;
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+}
+
+.tn-unit.ghost .tn-body,
+.tn-unit.ghost .tn-cab {
+  stroke-dasharray: 8 6;
+}
+
+/* 이어진 고리: 두 칸 사이의 굵은 막대 */
+.tn-bar {
+  stroke: #1f2933;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+/* 고른 기관차: 굵은 금빛 테와 위의 세모 */
+.tn-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 9;
+}
+
+.tn-pick-mark {
+  fill: var(--gold);
+  stroke: #1f2933;
+  stroke-width: 3;
+}
+
+.tn-hit {
+  fill: transparent;
+}
+
+.tn-board.live [data-unit][role='button'],
+.tn-link,
+.tn-spot {
+  cursor: pointer;
+}
+
+[data-unit][role='button']:focus,
+.tn-link:focus,
+.tn-spot:focus {
+  outline: none;
+}
+
+[data-unit][role='button']:focus-visible .tn-hit,
+.tn-link:focus-visible .tn-link-hit,
+.tn-spot:focus-visible {
+  stroke: var(--gold);
+  stroke-width: 8;
+}
+
+/* 고리 단추: 이어져 있으면 꽉 찬 막대, 떨어져 있으면 속이 빈 두 반원 */
+.tn-link-hit {
+  fill: #ffffff;
+  stroke: #adb5bd;
+  stroke-width: 3;
+}
+
+.tn-link.on .tn-link-hit {
+  fill: #fff3bf;
+  stroke: #1f2933;
+}
+
+.tn-link-shut {
+  fill: #1f2933;
+}
+
+.tn-link-open {
+  fill: none;
+  stroke: #1f2933;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+/* 방금 움직인 기관차의 화살표(작은 그림) */
+.tn-arrow {
+  fill: var(--gold);
+  stroke: #1f2933;
+  stroke-width: 4;
+}
+
+/* 직접 만들기: 누르면 갈림목이 오는 큰길 칸 */
+.tn-spot {
+  fill: #f8f9fa;
+  stroke: #dee2e6;
+  stroke-width: 3;
+}
+
+.tn-spot.at {
+  fill: #fff3bf;
+  stroke: #1f2933;
+  stroke-dasharray: 8 6;
+}
+
+/* 오른쪽 칸: 고른 기관차와 화살표 */
+.tn-arrows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+#train-switch[aria-pressed='true'] {
+  border-width: 4px;
+}
+
+.tn-picked {
+  font-size: 20px;
+}
+
+/* 움직인 차례의 그림: 판 위의 종이(가로 520픽셀쯤)에 한 줄에 두 장, 세 줄(처음 모습과 다섯 번)이 굴리지 않고 들어간다 */
+.tn-strip .strip-cell > div {
+  width: 170px;
+  height: 92px;
+}
+
+.tn-strip .strip-row {
+  gap: 8px 10px;
+}
+
+.tn-strip .strip-caption {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.tn-table {
+  border-collapse: collapse;
+  font-size: 20px;
+}
+
+.tn-table th,
+.tn-table td {
+  padding: 6px 14px;
+  border: 2px solid var(--line);
+  text-align: center;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .tn-board.small {
+  width: 110px;
+  height: 60px;
+}
+
+.level .tn-board.small {
+  width: 100px;
+  height: 60px;
+}
+
+.menu-picture > .tn-board {
+  height: 76px;
+}
+
+.resume.note-picture .tn-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 직접 만들기 */
+.tn-options h2 {
+  margin: 6px 0 0;
+  font-size: 19px;
+}
+
+#train-make-left,
+#train-make-right,
+#train-make-spur,
+#train-make-gap {
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.tn-replay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 19px;
+}
+
+/* 직접 만들기의 판: 기차와 선로 그림이 덮고 있어도 큰길 칸을 누를 수 있게 한다 */
+#train-make-board .tn-svg * {
+  pointer-events: none;
+}
+
+#train-make-board .tn-svg .tn-spot {
+  pointer-events: auto;
+}

@@ -94,6 +94,7 @@ function drawCounts() {
     ['chords', '원 위 점 잇기'],
     ['flowerbed', '짝수 화단'],
     ['diagonal', '대각선이 지나는 칸'],
+    ['train', '기차 비켜 가기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

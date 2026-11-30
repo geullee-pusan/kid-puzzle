@@ -49,8 +49,8 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="diagonal-pad"', '접히는 모양 가리기: 판의 종류마다');
-const own = [part('id="diagonal-title"', 'id="make-title"'), part('id="diagonal-points"', 'id="why"'), part('id="diagonal-board"', 'board-foot'), part('id="diagonal-count"', '접히는 모양 가리기: 할 일 한 줄'), pad, part('id="make-diagonal"', '<script')]
+const pad = part('id="diagonal-pad"', 'id="train-pad"');
+const own = [part('id="diagonal-title"', 'id="train-title"'), part('id="diagonal-points"', 'id="why"'), part('id="diagonal-board"', 'id="train-board"'), part('id="diagonal-count"', 'id="train-count"'), pad, part('id="make-diagonal"', 'id="make-train"')]
   .map(visibleText)
   .join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
@@ -91,7 +91,7 @@ test('한 일과 사실만 말한다. 판정하는 말, 칭찬 낱말이 없다.
   assert.doesNotMatch(code + board, /Math\.random/);
   // 판 아래에는 칠한 칸의 수와 판의 크기만 적는다. 무른 수나 해 본 수는 적지 않는다
   for (const line of code.split('\n')) if (/textContent/.test(line)) assert.doesNotMatch(line, /undoCount|resetCount|wrongCount|moveCount|offCount|earlyCount|tryCount|pointsCount/, line.trim());
-  const count = part('id="diagonal-count"', '접히는 모양 가리기: 할 일 한 줄');
+  const count = part('id="diagonal-count"', 'id="train-count"');
   assert.equal([...count.matchAll(/<strong/g)].length, 1);
   assert.match(visibleText(count), /칠한 칸\s+0\s+칸/);
 });
@@ -121,7 +121,7 @@ test('규칙 설명은 세 문장 안이고, 꼭짓점만 스치면 세지 않�
   // 규칙 글은 왼쪽 칸 맨 위에 있다. 오른쪽 칸에 같은 말을 또 적지 않는다
   assert.doesNotMatch(visibleText(pad), /꼭짓점만 스치면/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 60);
+  assert.equal(guides.length, 61);
   const mine = guides[59];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^가로와 세로를 정하면 선생님이 대각선을 긋고 지나는 칸을 세어요\./);
@@ -238,7 +238,7 @@ test('풀이와 직접 만들기: 지나는 칸을 칠하고 꼭짓점을 찍는
   assert.equal(fill(T.solution['note-hits'], { face: '4×2', n: 4, k: 1 }), '4×2 판, 4칸, 꼭짓점 1곳이에요');
   assert.match(code, /const answerView = \(w, h\) => \(\{ w, h, line: true, marks: sizeOnce\(w, h\)\.cells, hits: hitsOf\(w, h\) \}\);/);
   assert.match(code, /made = \{ line: `\$\{fill\(T\.make\.result, \{ n \}\)\} \$\{hitsLine\(hits\)\}` \};/);
-  const make = part('id="make-diagonal"', '<script');
+  const make = part('id="make-diagonal"', 'id="make-train"');
   for (const id of ['diagonal-make-w-fewer', 'diagonal-make-w', 'diagonal-make-w-more', 'diagonal-make-h-fewer', 'diagonal-make-h', 'diagonal-make-h-more', 'diagonal-make-board', 'diagonal-make-solve', 'diagonal-make-result', 'diagonal-make-play']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -265,10 +265,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 카드는 짝수 화단 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="flowerbed-title"') < html.indexOf('id="diagonal-title"'));
   assert.ok(html.indexOf('id="diagonal-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 짝수 화단 다음)
-  assert.match(read('src/main.js'), /flowerbed: createFlowerbed\(frame\), diagonal: createDiagonal\(frame\) \};/);
+  // 틀이 형식을 안다(짝수 화단 다음)
+  assert.match(read('src/main.js'), /flowerbed: createFlowerbed\(frame\), diagonal: createDiagonal\(frame\), /);
   assert.match(read('src/check-main.js'), /\['diagonal', '대각선이 지나는 칸'\]/);
-  assert.match(read('src/core/smaller.js'), /flowerbed: smallerFlowerbed, diagonal: smallerDiagonal \};/);
+  assert.match(read('src/core/smaller.js'), /flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, /);
   assert.match(code, /smaller: \(round, turn\) => smallerDiagonal\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /\$\('undo'\)\.hidden = false;\s*\$\('reset'\)\.hidden = false;/);
