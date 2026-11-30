@@ -102,6 +102,8 @@ import { smallBoards as smallChordsBoards } from './chords-ladder.js';
 import { checkBoard as checkChords } from './chords.js';
 import { smallBoards as smallFlowerbedBoards, solveOnce as solveFlowerbed } from './flowerbed-ladder.js';
 import { checkBoard as checkFlowerbed } from './flowerbed.js';
+import { smallBoards as smallDiagonalBoards } from './diagonal-ladder.js';
+import { checkBoard as checkDiagonal } from './diagonal.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1232,4 +1234,17 @@ export function smallerFlowerbed(origin, turn = 0) {
   return wrap(pickByTurn(smallFlowerbedBoards(origin), possible, turn));
 }
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed };
+// ---- 대각선이 지나는 칸: 같은 꼴의 더 작은 크기를 칸 누르기로 ----
+
+/**
+ * 같은 꼴의 더 작은 크기를 칸 누르기 판으로 낸다(src/core/diagonal-ladder.js의 smallBoards). 모두 되는 판이다.
+ *   한 줄 띠는 한 칸 짧은 띠, 정사각형은 한 칸 작은 정사각형, 함께 나누어떨어지지 않는 판은 더 작은 그런 판,
+ *   꼭짓점을 지나는 판은 가로와 세로를 함께 나눈 가장 작은 판과 그 두 배. 큰 판과 같은 수 찾기는 그 판(기준 판)의 작은 크기, 표 만들기는 짐작할 크기의 작은 크기.
+ * 3×2, 2×2, 1×2처럼 더 줄일 수 없는 판에는 더 작은 판이 없다.
+ */
+export function smallerDiagonal(origin, turn = 0) {
+  if (!origin.board || checkDiagonal(origin.board) !== null) return null;
+  return wrap(pickByTurn(smallDiagonalBoards(origin), true, turn));
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal };

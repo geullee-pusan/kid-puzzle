@@ -49,8 +49,8 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="flowerbed-pad"', '접히는 모양 가리기: 판의 종류마다');
-const own = [part('id="flowerbed-title"', 'id="make-title"'), part('id="flowerbed-sum"', 'id="why"'), part('id="flowerbed-board"', 'board-foot'), part('id="flowerbed-count"', '접히는 모양 가리기: 할 일 한 줄'), pad, part('id="make-flowerbed"', '<script')]
+const pad = part('id="flowerbed-pad"', 'id="diagonal-pad"');
+const own = [part('id="flowerbed-title"', 'id="diagonal-title"'), part('id="flowerbed-sum"', 'id="diagonal-points"'), part('id="flowerbed-board"', 'id="diagonal-board"'), part('id="flowerbed-count"', 'id="diagonal-count"'), pad, part('id="make-flowerbed"', 'id="make-diagonal"')]
   .map(visibleText)
   .join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
@@ -84,7 +84,7 @@ test('한 일과 사실만 말한다. 판정하는 말, 칭찬 낱말이 없다.
   assert.doesNotMatch(code + board, /Math\.random/);
   // 판 아래에는 심은 꽃, 심을 꽃, 더한 식만 적는다. 무른 수나 해 본 수는 적지 않는다
   for (const line of code.split('\n')) if (/textContent/.test(line)) assert.doesNotMatch(line, /undoCount|resetCount|wrongCount|moveCount|impossibleCount|sumCount|checkCount/, line.trim());
-  const count = part('id="flowerbed-count"', '접히는 모양 가리기: 할 일 한 줄');
+  const count = part('id="flowerbed-count"', 'id="diagonal-count"');
   assert.equal([...count.matchAll(/<strong/g)].length, 2);
   assert.match(visibleText(count), /심은 꽃\s+0\s+송이/);
 });
@@ -103,7 +103,7 @@ test('규칙 설명은 세 문장 안이다. 1단계만 0송이도 짝수라고 
   assert.match(code, /ruleLine: \(round\) => \(isRange\(round\) \? T\.rules\.range : `\$\{fill\(T\.rules\.goal, \{ n: round\.board\.goal \}\)\} \$\{T\.asks\[hasImpossible\(round\) \? 'maybe' : 'plant'\]\}`\),/);
   assert.match(code, /const hasImpossible = \(round\) => round\.mode !== 'plant' && !isRange\(round\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 59);
+  assert.equal(guides.length, 60);
   assert.ok(sentenceCount(guides[58]) <= 3, guides[58]);
   assert.match(guides[58], /^칸을 누르면 돌을 놓고, 다시 누르면 치워요\./);
   assert.match(guides[58], /돌 때문에만 안 되는 화단을 만들 수 있을까요\?$/);
@@ -213,7 +213,7 @@ test('풀이와 직접 만들기: 되는 판은 한 가지 심는 법, 안 되�
   assert.match(code, /const cards = solution\.yes\.filter\(\(n\) => n > 0\)\.map\(\(n\) => boardCard\(\{ \.\.\.bed, flowers: ways\[n\] \}, fill\(T\.solution\.note, \{ n \}\)\)\);/);
   // 꽃의 수가 없는 판은 해 보거나 공책에 남길 것이 없다
   assert.match(code, /if \(!draft \|\| draft\.goal === null \|\| draft\.goal < 1\) return null;/);
-  const make = part('id="make-flowerbed"', '<script');
+  const make = part('id="make-flowerbed"', 'id="make-diagonal"');
   for (const id of ['flowerbed-make-w-fewer', 'flowerbed-make-w', 'flowerbed-make-w-more', 'flowerbed-make-h-fewer', 'flowerbed-make-h', 'flowerbed-make-h-more', 'flowerbed-make-n-fewer', 'flowerbed-make-n', 'flowerbed-make-n-more', 'flowerbed-make-clear', 'flowerbed-make-board', 'flowerbed-make-solve', 'flowerbed-make-result', 'flowerbed-make-play', 'flowerbed-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -233,15 +233,15 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-flowerbed-make" class="menu-item"/);
   assert.match(pad, /id="flowerbed-impossible"[^>]*>불가능해요</);
   assert.match(pad, /id="flowerbed-check"[^>]*disabled>다 골랐어요</);
-  assert.match(part('id="flowerbed-sum"', 'id="why"'), /aria-pressed="false" hidden>줄마다 더해 보기</);
+  assert.match(part('id="flowerbed-sum"', 'id="diagonal-points"'), /aria-pressed="false" hidden>줄마다 더해 보기</);
   assert.equal(T.tool.off, '줄마다 더해 보기');
   // 카드는 원 위 점 잇기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="chords-title"') < html.indexOf('id="flowerbed-title"'));
   assert.ok(html.indexOf('id="flowerbed-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 원 위 점 잇기 다음)
-  assert.match(read('src/main.js'), /chords: createChords\(frame\), flowerbed: createFlowerbed\(frame\) \};/);
+  // 틀이 형식을 안다(원 위 점 잇기 다음)
+  assert.match(read('src/main.js'), /chords: createChords\(frame\), flowerbed: createFlowerbed\(frame\), /);
   assert.match(read('src/check-main.js'), /\['flowerbed', '짝수 화단'\]/);
-  assert.match(read('src/core/smaller.js'), /chords: smallerChords, flowerbed: smallerFlowerbed \};/);
+  assert.match(read('src/core/smaller.js'), /chords: smallerChords, flowerbed: smallerFlowerbed, /);
   assert.match(code, /smaller: \(round, turn\) => smallerFlowerbed\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 무르기와 되돌리기가 있다. 판이 정사각형에 가까워 규칙 글은 왼쪽 칸에 둔다
