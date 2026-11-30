@@ -20663,3 +20663,545 @@ button.rl-len {
   font-size: 22px;
   white-space: nowrap;
 }
+
+/* ---- 모자 퍼즐: 선생님이 알려 준 말, 친구들과 모자, 들은 대답, 남은 그림 ----
+   색만으로 알리지 않는다. 빨간 모자는 세모 모자에 흰 동그라미, 파란 모자는 둥근 모자에 흰 네모, 가린 모자는 점선 동그라미와 물음표다.
+   "알아요"는 굵은 실선 말풍선, "몰라요"는 점선 말풍선이다. 지워진 그림은 빗금과 대각선 줄, 남는 그림은 굵은 테두리,
+   짚은 친구에게 같게 보이는 그림은 굵은 점선 테두리와 눈 표시, 보이는 모자와 다른 그림은 흐린 점 테두리다. 움직이는 그림은 없다. */
+.ht-board.live {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.ht-say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 8px 12px;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+  background: #fff9db;
+  font-size: 20px;
+}
+
+.ht-say-title {
+  font-size: 18px;
+  color: #5c4400;
+}
+
+.ht-say-text {
+  font-weight: 800;
+}
+
+.ht-say-note {
+  width: 100%;
+  font-size: 18px;
+  color: #495057;
+}
+
+.ht-friends {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ht-friends.circle .ht-row {
+  padding: 6px 14px;
+  border: 3px dashed #adb5bd;
+  border-radius: 999px;
+}
+
+.ht-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ht-friend {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 64px;
+  min-height: 120px;
+  margin: 0;
+  padding: 4px 4px 6px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  touch-action: manipulation;
+}
+
+button.ht-friend {
+  border-color: #ced4da;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* 내가 된 친구: 아주 굵은 테두리와 "나" 표 */
+.ht-friend.me {
+  border: 6px solid var(--gold);
+  background: #fff3bf;
+}
+
+/* 짚은 친구: 굵은 점선 테두리와 "보는 눈" 표 */
+.ht-friend.look {
+  outline: 5px dashed #1971c2;
+  outline-offset: -2px;
+}
+
+.ht-friend:focus-visible,
+.ht-picture:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.ht-tags {
+  display: flex;
+  gap: 4px;
+  min-height: 22px;
+}
+
+.ht-tag {
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 22px;
+}
+
+.ht-tag.me {
+  background: var(--gold);
+  color: #212529;
+}
+
+.ht-tag.look {
+  border: 2px dashed #1971c2;
+  color: #1864ab;
+}
+
+.ht-friend .ht-hat {
+  width: 54px;
+  height: 46px;
+}
+
+.ht-face {
+  font-size: 38px;
+  line-height: 1.05;
+}
+
+.ht-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ht-arrow {
+  font-size: 20px;
+  font-weight: 900;
+  color: #495057;
+}
+
+.ht-ends {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 560px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #495057;
+}
+
+.ht-ends.center {
+  justify-content: center;
+}
+
+.ht-end.facing {
+  font-weight: 500;
+}
+
+/* 모자 그림 */
+.ht-hat {
+  display: block;
+}
+
+.ht-art-red {
+  fill: #e03131;
+  stroke: #862e2e;
+  stroke-width: 3;
+}
+
+.ht-art-blue {
+  fill: #1c7ed6;
+  stroke: #1c3f6e;
+  stroke-width: 3;
+}
+
+.ht-art-mark {
+  fill: #fff;
+}
+
+.ht-art-hidden {
+  fill: #f1f3f5;
+  stroke: #868e96;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.ht-art-ask {
+  fill: #495057;
+  font-weight: 900;
+}
+
+/* 들은 대답 */
+.ht-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ht-talk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ht-talk-step {
+  flex: none;
+  min-width: 64px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #495057;
+}
+
+.ht-talk-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ht-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px 6px 1px 2px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 18px;
+}
+
+.ht-bubble-face {
+  font-size: 18px;
+}
+
+/* 알아요: 굵은 실선, 몰라요: 점선 */
+.ht-bubble.know {
+  border: 3px solid #2b8a3e;
+  background: #d3f9d8;
+  font-weight: 900;
+}
+
+.ht-bubble.dunno {
+  border: 2px dashed #868e96;
+  color: #495057;
+}
+
+/* 남은 그림 */
+.ht-pictures {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ht-picture {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 52px;
+  margin: 0;
+  padding: 3px 2px;
+  border: 2px solid #ced4da;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  touch-action: manipulation;
+}
+
+button.ht-picture {
+  cursor: pointer;
+}
+
+.ht-picture-hats {
+  display: flex;
+  gap: 1px;
+}
+
+.ht-picture-one {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ht-picture .ht-hat {
+  width: 30px;
+  height: 26px;
+}
+
+.ht-pictures[data-friends='4'] .ht-picture .ht-hat {
+  width: 25px;
+  height: 22px;
+}
+
+.ht-pictures[data-friends='5'] .ht-picture .ht-hat {
+  width: 24px;
+  height: 21px;
+}
+
+.ht-picture-face {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.ht-picture-note {
+  min-height: 15px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* 지워진 그림: 빗금과 대각선 줄 */
+.ht-picture.gone {
+  border-style: dotted;
+  background: repeating-linear-gradient(135deg, #f1f3f5 0 5px, #fff 5px 10px);
+  color: #868e96;
+}
+
+.ht-picture.gone .ht-picture-hats {
+  opacity: 0.45;
+}
+
+.ht-picture.gone::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: linear-gradient(to top right, transparent calc(50% - 2px), #495057 calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px));
+  pointer-events: none;
+}
+
+/* 견주어 보고 남는 그림: 굵은 테두리 */
+.ht-picture.stay {
+  border: 4px solid #2b8a3e;
+}
+
+/* 보이는 모자와 다른 그림: 흐린 점 테두리 */
+.ht-picture.differ {
+  border-style: dotted;
+  opacity: 0.6;
+}
+
+/* 짚은 친구에게 같게 보이는 그림: 굵은 점선 테두리 */
+.ht-picture.look {
+  outline: 4px dashed #1971c2;
+  outline-offset: -1px;
+}
+
+/* 판 아래: 남은 그림 보기를 끄면 남은 그림의 수의 줄은 자리만 두고 감춘다 */
+.ht-off {
+  visibility: hidden;
+}
+
+.board-foot:has(> #hats-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* 답하는 칸 */
+.ht-question {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ht-picks .btn {
+  min-height: 56px;
+}
+
+.ht-picks .btn[aria-pressed='true'] {
+  border-width: 5px;
+}
+
+/* 내가 맞혀 보기: 색을 말하는 단추에도 모자의 모양 */
+.ht-say-red::before {
+  content: '▲ ';
+}
+
+.ht-say-blue::before {
+  content: '■ ';
+}
+
+/* 작은 그림: 처음 화면, 하던 판, 판 고르기, 만들기 목록, 공책 */
+.ht-board.small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.door-picture > .ht-board.small {
+  align-self: stretch;
+  height: auto;
+}
+
+.ht-mini {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.ht-mini-friend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ht-mini .ht-hat {
+  width: 30px;
+  height: 26px;
+}
+
+.ht-mini .ht-face {
+  font-size: 26px;
+}
+
+.ht-mini .ht-arrow {
+  font-size: 18px;
+}
+
+.resume .ht-mini .ht-hat,
+.level .ht-mini .ht-hat,
+.menu-picture .ht-mini .ht-hat {
+  width: 22px;
+  height: 19px;
+}
+
+.resume .ht-mini .ht-face,
+.level .ht-mini .ht-face,
+.menu-picture .ht-mini .ht-face {
+  font-size: 20px;
+}
+
+.resume.note-picture .ht-mini .ht-hat {
+  width: 34px;
+  height: 30px;
+}
+
+.resume.note-picture .ht-mini .ht-face {
+  font-size: 30px;
+}
+
+/* 풀이와 "왜 그럴까?"의 그림 조각 */
+.ht-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 300px);
+}
+
+.ht-card.big {
+  width: min(100%, 520px);
+}
+
+.ht-card .strip-note {
+  margin-top: 2px;
+  text-align: center;
+}
+
+.ht-why {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.ht-friends.small .ht-friend {
+  min-width: 56px;
+  min-height: 0;
+  padding: 0 2px;
+}
+
+.ht-friends.small .ht-hat {
+  width: 40px;
+  height: 34px;
+}
+
+.ht-friends.small .ht-face {
+  font-size: 28px;
+}
+
+.ht-friends.small .ht-name {
+  font-size: 18px;
+}
+
+.ht-pictures.still {
+  width: 100%;
+}
+
+.ht-talk.still {
+  align-self: stretch;
+}
+
+.ht-table {
+  border-collapse: collapse;
+  font-size: 20px;
+}
+
+.ht-table th,
+.ht-table td {
+  min-width: 110px;
+  padding: 6px 14px;
+  border: 2px solid var(--line);
+  text-align: center;
+}
+
+.ht-table th {
+  background: #f1f3f5;
+}
+
+/* 직접 만들기: 모자를 누르면 색이 바뀐다 */
+/* 판 칸의 다른 그림처럼 넓게 펴지 않는다("맨 뒤", "맨 앞"이 친구 줄의 양 끝에 오게) */
+.board-area > #hats-make-board {
+  width: fit-content;
+  margin: auto;
+}
+
+#hats-make-n {
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.ht-make-picture {
+  display: flex;
+  justify-content: center;
+}

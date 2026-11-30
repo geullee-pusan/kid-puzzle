@@ -90,6 +90,7 @@ function drawCounts() {
     ['seqgrid', '가로세로 수열 퍼즐'],
     ['erase', '지우고 쓰기 예언'],
     ['ruler', '눈금이 가장 적은 자'],
+    ['hats', '모자 퍼즐'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(
