@@ -92,6 +92,7 @@ function drawCounts() {
     ['ruler', '눈금이 가장 적은 자'],
     ['hats', '모자 퍼즐'],
     ['chords', '원 위 점 잇기'],
+    ['flowerbed', '짝수 화단'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

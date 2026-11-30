@@ -50,8 +50,8 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="chords-pad"', '접히는 모양 가리기: 판의 종류마다');
-const own = [part('id="chords-title"', 'id="make-title"'), part('id="chords-board"', 'board-foot'), part('id="chords-count"', '접히는 모양 가리기: 할 일 한 줄'), pad, part('id="chords-swap"', 'id="fair-reason-box"'), part('id="make-chords"', '<script')].map(visibleText).join(' ');
+const pad = part('id="chords-pad"', 'id="flowerbed-pad"');
+const own = [part('id="chords-title"', 'id="flowerbed-title"'), part('id="chords-board"', 'id="flowerbed-board"'), part('id="chords-count"', 'id="flowerbed-count"'), pad, part('id="chords-swap"', 'id="fair-reason-box"'), part('id="make-chords"', 'id="make-flowerbed"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 마지막 "왜 그럴까?" 장과 그 표의 머리말을 뺀 글 */
@@ -102,7 +102,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있고, 이웃�
   for (const key of ['free', 'once']) assert.match(T.rules[key], /더 그을 선이 없을 때 차례가 온 쪽이 져요\.$/);
   assert.match(code, /const ruleKey = \(round\) => \(round\.mode === 'guess' \|\| round\.mode === 'table' \? round\.mode : round\.board\.kind\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 58);
+  assert.equal(guides.length, 59);
   const mine = guides[57];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^점의 수와 규칙을 고르면 선생님이 끝까지 따져 봐요\./);
@@ -224,7 +224,7 @@ test('끝났을 때, 풀이, 직접 만들기의 말: 선의 수와 이기는 �
   // 자물쇠는 넣는 때에 맞는지 정해진다(끝날 때 선의 수가 늘 같은 판만 자물쇠 판이다)
   assert.match(code, /const correct = solution\.fixed && value === solution\.min;/);
   for (const level of [2, 3]) for (let seed = 1; seed <= 12; seed++) assert.equal(generateBoard(level, seed).solution.fixed, true);
-  const make = part('id="make-chords"', '<script');
+  const make = part('id="make-chords"', 'id="make-flowerbed"');
   for (const id of ['chords-make-fewer', 'chords-make-n', 'chords-make-more', 'chords-make-kinds', 'chords-make-board', 'chords-make-solve', 'chords-make-result', 'chords-make-play']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="chords-make-solve"[^>]*>선생님, 누가 이겨요\?</);
   assert.match(make, /id="chords-make-play"[^>]*>내가 해 볼래요</);
@@ -246,10 +246,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 답하는 칸, 끝난 �
   // 카드는 모자 퍼즐 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="hats-title"') < html.indexOf('id="chords-title"'));
   assert.ok(html.indexOf('id="chords-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 모자 퍼즐 다음)
-  assert.match(read('src/main.js'), /hats: createHats\(frame\), chords: createChords\(frame\) \};/);
+  // 틀이 형식을 안다(모자 퍼즐 다음)
+  assert.match(read('src/main.js'), /hats: createHats\(frame\), chords: createChords\(frame\), /);
   assert.match(read('src/check-main.js'), /\['chords', '원 위 점 잇기'\]/);
-  assert.match(read('src/core/smaller.js'), /hats: smallerHats, chords: smallerChords \};/);
+  assert.match(read('src/core/smaller.js'), /hats: smallerHats, chords: smallerChords, /);
   assert.match(code, /smaller: \(round, turn\) => smallerChords\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);

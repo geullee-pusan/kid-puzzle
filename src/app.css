@@ -21508,3 +21508,300 @@ button.ht-picture {
   font-size: 22px;
   white-space: nowrap;
 }
+
+/* ---- 짝수 화단: 흙 칸, 꽃, 돌, 줄 끝의 꽃 수 표, "몇 송이까지"의 띠 ----
+   색만으로 알리지 않는다. 꽃은 분홍 꽃잎 다섯 장과 노란 가운데 동그라미, 돌은 모난 회색 덩이에 금 두 줄이다.
+   줄 끝의 수 표: 짝수 송이인 줄은 속이 빈 동그라미, 홀수 송이인 줄은 속이 찬 까만 네모에 흰 수다. "줄마다 더해 보기"의 테두리는 굵은 금빛 점선이다.
+   띠: 심어 본 수에는 꽃, 안 된다고 고른 수에는 굵은 테두리와 빗금에 가위표. 방금 심거나 뽑은 칸은 0.3초 동안 작아졌다 돌아온다. */
+.fb-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .fb-board,
+.door-picture > .fb-board,
+#make-flowerbed .board-area > .fb-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.fb-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 칸 하나가 너무 커지지 않게 한다 */
+  max-width: calc(var(--w) * 112px);
+  max-height: calc(var(--h) * 112px);
+}
+
+.fb-board.small .fb-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.fb-board.live .fb-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.fb-cell {
+  fill: #f8edd9;
+  stroke: #a07d52;
+  stroke-width: 3;
+}
+
+.fb-cell.rocky {
+  fill: #e9ecef;
+}
+
+.fb-frame {
+  fill: none;
+  stroke: #6b4f2c;
+  stroke-width: 6;
+}
+
+.fb-petal {
+  fill: #f783ac;
+  stroke: #a61e4d;
+  stroke-width: 3;
+}
+
+.fb-heart {
+  fill: #ffd43b;
+  stroke: #a61e4d;
+  stroke-width: 3;
+}
+
+.fb-rock {
+  fill: #868e96;
+  stroke: #343a40;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.fb-crack {
+  fill: none;
+  stroke: #343a40;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.fb-mark {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 9;
+  stroke-dasharray: 14 7;
+}
+
+.fb-tally.even .fb-tally-box {
+  fill: #ffffff;
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+.fb-tally.odd .fb-tally-box {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+.fb-tally-n {
+  font-size: 36px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+}
+
+.fb-tally.odd .fb-tally-n {
+  fill: #ffffff;
+}
+
+.fb-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 6;
+  stroke-dasharray: 10 6;
+}
+
+.fb-board.live [data-cell][role='button'] {
+  cursor: pointer;
+}
+
+.fb-cell-group:focus {
+  outline: none;
+}
+
+.fb-cell-group:focus-visible .fb-cell {
+  stroke: var(--gold);
+  stroke-width: 9;
+}
+
+/* 자국과 표시는 누르는 것을 가로막지 않는다 */
+.fb-flower,
+.fb-stone,
+.fb-frame,
+.fb-mark,
+.fb-tally {
+  pointer-events: none;
+}
+
+.fb-pop {
+  animation: fb-pop 0.3s ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes fb-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-pop {
+    animation: none;
+  }
+}
+
+.board-foot:has(> #flowerbed-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* 띠: 0송이부터 칸 수까지 수마다 단추 하나(한 줄에 여섯) */
+.fb-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 48px));
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.fb-num {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 56px;
+  padding: 2px 0 0;
+  border: 2px solid #adb5bd;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+button.fb-num {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.fb-num:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.fb-num.found {
+  border: 3px solid #a61e4d;
+  background: #fff0f6;
+}
+
+.fb-num.no {
+  border: 4px solid var(--ink);
+  background: repeating-linear-gradient(135deg, #e9ecef 0 6px, #ffffff 6px 12px);
+}
+
+.fb-num-mark {
+  width: 24px;
+  height: 24px;
+}
+
+.fb-cross {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .fb-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .fb-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .fb-board {
+  height: 76px;
+}
+
+.resume.note-picture .fb-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 카드. 판 위의 종이(가로 490픽셀쯤)에 한 줄에 석 장. mid는 두 장, big은 한 장 */
+.fb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 150px);
+}
+
+.fb-card > .fb-board {
+  height: 150px;
+}
+
+.fb-card.mid {
+  width: min(100%, 210px);
+}
+
+.fb-card.mid > .fb-board {
+  height: 190px;
+}
+
+.fb-card.big {
+  width: min(100%, 360px);
+}
+
+.fb-card.big > .fb-board {
+  height: 320px;
+}
+
+.fb-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.fb-board.small .fb-mark {
+  stroke-width: 15;
+  stroke-dasharray: 20 9;
+}
+
+.fb-make-picture .fb-card {
+  width: min(100%, 200px);
+}
+
+.fb-make-picture .fb-card > .fb-board {
+  height: 180px;
+}
+
+/* 직접 만들기 */
+#flowerbed-make-n {
+  font-size: 22px;
+  white-space: nowrap;
+}

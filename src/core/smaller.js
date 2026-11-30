@@ -100,6 +100,8 @@ import { smallBoards as smallHatsBoards } from './hats-ladder.js';
 import { checkBoard as checkHats } from './hats.js';
 import { smallBoards as smallChordsBoards } from './chords-ladder.js';
 import { checkBoard as checkChords } from './chords.js';
+import { smallBoards as smallFlowerbedBoards, solveOnce as solveFlowerbed } from './flowerbed-ladder.js';
+import { checkBoard as checkFlowerbed } from './flowerbed.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1217,4 +1219,17 @@ export function smallerChords(origin, turn = 0) {
   return wrap(pickByTurn({ yes: smallChordsBoards(origin), no: [] }, true, turn));
 }
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords };
+// ---- 짝수 화단: 한 칸 줄인 화단(같은 화단에 더 적은 꽃)에서 같은 물음 ----
+
+/**
+ * 한 칸 줄인 화단에서 원래 수를 넘지 않는 되는 수, 같은 화단에 더 적은 되는 수를 낸다(src/core/flowerbed-ladder.js의 smallBoards).
+ * 안 되는 판에서는 되는 판부터, 같은 까닭으로 안 되는 판과 번갈아 낸다. "몇 송이까지" 판은 한 칸 줄인 화단의 "몇 송이까지" 판이다.
+ * 돌이 없는 3×3 화단의 4송이("몇 송이까지" 판은 3×3 화단)에는 더 작은 판이 없다.
+ */
+export function smallerFlowerbed(origin, turn = 0) {
+  if (!origin.board || checkFlowerbed(origin.board) !== null) return null;
+  const possible = origin.board.goal === null || solveFlowerbed(origin.board).possible;
+  return wrap(pickByTurn(smallFlowerbedBoards(origin), possible, turn));
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed };
