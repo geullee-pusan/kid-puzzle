@@ -21205,3 +21205,306 @@ button.ht-picture {
   display: flex;
   justify-content: center;
 }
+
+/* ---- 원 위 점 잇기: 원 위의 점, 아이와 선생님이 그은 선, 처음부터 그어 둔 선, 그을 수 없던 선과 엇갈린 선, 선이 이어진 점,
+   "왜 그럴까?"의 조각, 표의 줄, 지난 판의 표 ----
+   색만으로 알리지 않는다. 아이의 선은 빨간 굵은 실선, 선생님의 선은 파란 굵은 점선, 처음부터 그어 둔 선은 넓은 회색 띠 위의 검은 실선이다.
+   그을 수 없던 선은 가는 회색 점선, 그 선이 엇갈린 선은 넓은 주황 띠다. 점마다 선 하나인 판에서 선이 이어진 점은 까맣게 칠한다(빈 점은 흰 점).
+   방금 그은 선은 넓은 금빛 띠, 골라 둔 점은 굵은 고리다. 표의 줄은 끝날 때의 선의 수를 모르면 점선 빈칸, 지금 그어 보는 줄은 굵은 테두리다. */
+.cd-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .cd-board,
+.door-picture > .cd-board,
+#make-chords .board-area > .cd-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.cd-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 판이 너무 커지지 않게 한다 */
+  max-width: 560px;
+  max-height: 560px;
+}
+
+.cd-board.small .cd-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.cd-board.live .cd-svg {
+  touch-action: none;
+  user-select: none;
+}
+
+.cd-board.live .cd-point {
+  cursor: pointer;
+}
+
+.cd-ring {
+  fill: none;
+  stroke: #dee2e6;
+}
+
+.cd-line {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.cd-line.kid {
+  stroke: #e03131;
+}
+
+.cd-line.teacher {
+  stroke: #1971c2;
+  stroke-linecap: butt;
+  stroke-dasharray: 20 12;
+}
+
+.cd-line.given,
+.cd-line.plain {
+  stroke: #343a40;
+}
+
+.cd-given {
+  stroke: #adb5bd;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.cd-ghost {
+  stroke: #868e96;
+  stroke-dasharray: 6 8;
+  stroke-linecap: round;
+}
+
+.cd-crossed {
+  stroke: #f08c00;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.cd-fresh {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.cd-face-fill {
+  fill: rgba(134, 142, 150, 0.08);
+  stroke: none;
+}
+
+.cd-face.shade .cd-face-fill {
+  fill: rgba(252, 196, 25, 0.22);
+}
+
+.cd-face-label {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.cd-hit {
+  fill: transparent;
+}
+
+.cd-dot {
+  fill: #ffffff;
+  stroke: var(--ink);
+}
+
+.cd-dot.used {
+  fill: var(--ink);
+}
+
+.cd-pick {
+  fill: rgba(252, 196, 25, 0.35);
+  stroke: #e67700;
+}
+
+.cd-trace {
+  stroke: #868e96;
+  stroke-width: 6;
+  stroke-dasharray: 8 8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* 자국과 표시는 누르는 것을 가로막지 않는다(점이 눌린다) */
+.cd-ring,
+.cd-line,
+.cd-given,
+.cd-ghost,
+.cd-crossed,
+.cd-fresh,
+.cd-face {
+  pointer-events: none;
+}
+
+.cd-point:focus-visible {
+  outline: none;
+}
+
+.cd-point:focus-visible .cd-dot {
+  stroke: var(--gold);
+  stroke-width: 8;
+}
+
+.board-foot:has(> #chords-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* 오른쪽 칸: 자물쇠, 묻는 말, 넣은 수가 한 줄이다. 표의 줄과 숫자판까지 굴리지 않고 보이게 조금 줄인다 */
+#chords-pad .tl-lock-line h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#chords-pad .answer-box {
+  min-width: 72px;
+  height: 52px;
+  margin-left: auto;
+}
+
+#chords-pad .tl-keys .key {
+  min-height: 48px;
+}
+
+/* 표의 줄: 점의 수와 그 아래에 끝날 때의 선의 수(모르면 점선 빈칸). 오른쪽 칸에 숫자판까지 들어가게 한 줄에 셋씩 놓는다 */
+.cd-rows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn.cd-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 4px 6px;
+}
+
+.btn.cd-row[aria-pressed='true'] {
+  border: 5px solid var(--bar);
+  font-weight: 700;
+}
+
+.btn.cd-row.target {
+  border-style: double;
+  border-width: 5px;
+}
+
+.cd-row-value {
+  min-width: 72px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cd-row-value.empty {
+  min-height: 28px;
+  border: 2px dashed #868e96;
+  border-radius: 8px;
+}
+
+/* 지난 판의 표, "왜 그럴까?"의 표 */
+.cd-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+}
+
+.cd-table th,
+.cd-table td {
+  padding: 4px 10px;
+  border: 2px solid var(--line);
+  text-align: center;
+}
+
+.cd-table th {
+  background: #f1f3f5;
+}
+
+.cd-table tr.marked td {
+  font-weight: 700;
+  background: #fff9db;
+}
+
+.cd-past .cd-table {
+  width: 100%;
+}
+
+.cd-table-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .cd-board.small {
+  width: 90px;
+  height: 80px;
+  justify-content: flex-start;
+}
+
+.level .cd-board.small {
+  width: 80px;
+  height: 72px;
+  justify-content: flex-start;
+}
+
+.menu-picture > .cd-board {
+  height: 76px;
+}
+
+.resume.note-picture .cd-board.small {
+  justify-content: center;
+  width: 100%;
+  height: 110px;
+}
+
+/* 다시 보기, 풀이, "왜 그럴까?"의 그림. 그림 세 장까지 판 위의 종이에 나란히 들어간다 */
+.cd-card {
+  width: min(100%, 200px);
+}
+
+.cd-card > .cd-board {
+  height: 190px;
+}
+
+.cd-card.three {
+  width: min(31%, 160px);
+}
+
+.cd-card.three > .cd-board {
+  height: 150px;
+}
+
+.cd-card.big {
+  width: min(100%, 420px);
+}
+
+.cd-card.big > .cd-board {
+  height: 380px;
+}
+
+.cd-card .strip-note {
+  text-align: center;
+}
+
+/* 직접 만들기 */
+#chords-make-n {
+  font-size: 22px;
+  white-space: nowrap;
+}

@@ -91,6 +91,7 @@ function drawCounts() {
     ['erase', '지우고 쓰기 예언'],
     ['ruler', '눈금이 가장 적은 자'],
     ['hats', '모자 퍼즐'],
+    ['chords', '원 위 점 잇기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

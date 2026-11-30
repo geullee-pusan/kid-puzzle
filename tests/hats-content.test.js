@@ -49,8 +49,8 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="hats-pad"', '접히는 모양 가리기: 판의 종류마다');
-const own = [part('id="hats-title"', 'id="make-title"'), part('id="hats-tool"', 'id="why"'), part('id="hats-board"', 'board-foot'), part('id="hats-count"', '접히는 모양 가리기: 할 일 한 줄'), pad, part('id="make-hats"', '<script')].map(visibleText).join(' ');
+const pad = part('id="hats-pad"', '원 위 점 잇기: 게임은 먼저 그을지');
+const own = [part('id="hats-title"', 'id="chords-title"'), part('id="hats-tool"', 'id="why"'), part('id="hats-board"', 'id="chords-board"'), part('id="hats-count"', 'id="chords-count"'), pad, part('id="make-hats"', 'id="make-chords"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 받침이 있는 글자로 끝나는가 */
@@ -117,7 +117,7 @@ test('규칙 설명은 묻는 말까지 세 문장 안이다. 판의 꼴마다 �
   // "적어도 하나"는 약속으로 풀어 쓴다
   assert.equal(T.say['least-note'], '적어도 하나는 하나이거나 더 많다는 뜻이에요.');
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 57);
+  assert.equal(guides.length, 58);
   const mine = guides[56];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^모자를 누르면 빨간 모자와 파란 모자가 바뀌어요\./);
@@ -228,7 +228,7 @@ test('끝났을 때와 틀렸을 때의 말: 누가, 몇 번째, 몇 개, 무슨
   // 내가 맞혀 보기: 모르는데 색을 말하면 남은 그림이 있다는 사실, 알 수 있는데 "몰라요"면 맞는 그림의 수
   assert.match(code, /const guess = choice === 'dunno' \? 'missed' : view\.knows \? 'color' : 'early';/);
   assert.equal(fill(T.wrong.missed, { k: 1 }), '내가 보는 것과 맞는 남은 그림이 1장이에요. 그 그림에서 내 모자를 볼까요?');
-  const make = part('id="make-hats"', '<script');
+  const make = part('id="make-hats"', 'id="make-chords"');
   for (const id of ['hats-make-fewer', 'hats-make-n', 'hats-make-more', 'hats-make-shapes', 'hats-make-says', 'hats-make-least', 'hats-make-exact', 'hats-make-none', 'hats-make-board', 'hats-make-solve', 'hats-make-result', 'hats-make-play', 'hats-make-picture']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="hats-make-solve"[^>]*>선생님, 해 보세요</);
   assert.match(make, /id="hats-make-play"[^>]*>내가 해 볼래요</);
@@ -251,10 +251,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 도구, 답하는 칸, 
   // 카드는 눈금이 가장 적은 자 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="ruler-title"') < html.indexOf('id="hats-title"'));
   assert.ok(html.indexOf('id="hats-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 눈금이 가장 적은 자 다음)
-  assert.match(read('src/main.js'), /ruler: createRuler\(frame\), hats: createHats\(frame\) \};/);
+  // 틀이 형식을 안다(눈금이 가장 적은 자 다음)
+  assert.match(read('src/main.js'), /ruler: createRuler\(frame\), hats: createHats\(frame\), /);
   assert.match(read('src/check-main.js'), /\['hats', '모자 퍼즐'\]/);
-  assert.match(read('src/core/smaller.js'), /ruler: smallerRuler, hats: smallerHats \};/);
+  assert.match(read('src/core/smaller.js'), /ruler: smallerRuler, hats: smallerHats, /);
   assert.match(code, /smaller: \(round, turn\) => smallerHats\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 무르고 되돌릴 것이 없어서 감춘다
