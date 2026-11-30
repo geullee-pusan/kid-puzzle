@@ -95,6 +95,7 @@ function drawCounts() {
     ['flowerbed', '짝수 화단'],
     ['diagonal', '대각선이 지나는 칸'],
     ['train', '기차 비켜 가기'],
+    ['pizza', '직선으로 피자 자르기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

@@ -680,6 +680,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="pizza-title">
+            <h2 id="pizza-title">직선으로 피자 자르기</h2>
+            <div class="door-picture"><div id="home-pizza-sample"></div></div>
+            <p id="home-pizza-ask" class="door-ask">피자를 곧게 자르면 몇 조각까지 될까요?</p>
+            <div class="door-foot">
+              <button id="home-pizza-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-pizza-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -882,6 +892,9 @@
               <li>
                 <button id="home-train-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-train-blank"></span></span><span class="menu-name">기차 비켜 가기</span></button>
               </li>
+              <li>
+                <button id="home-pizza-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-pizza-blank"></span></span><span class="menu-name">직선으로 피자 자르기</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1040,6 +1053,9 @@
           <button id="flowerbed-sum" class="btn wide" type="button" aria-pressed="false" hidden>줄마다 더해 보기</button>
           <!-- 대각선이 지나는 칸: 선이 지나는 판 안쪽의 꼭짓점에 금빛 점을 찍는 도구. 무엇을 알려 주는지는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 글은 대본에서 받는다 -->
           <button id="diagonal-points" class="btn wide" type="button" aria-pressed="false" hidden>꼭짓점 지나는 곳 보기</button>
+          <!-- 직선으로 피자 자르기: 마지막에 자른 선에 금빛 띠를 깔고, 그 선이 앞의 선들과 만나는 점에 네모를 두르고 그 수를 판 아래에 적는 도구.
+               무엇을 알려 주는지는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 글은 대본에서 받는다 -->
+          <button id="pizza-meet" class="btn wide" type="button" aria-pressed="false" hidden>만나는 점 세기</button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1237,6 +1253,8 @@
             <div id="diagonal-board" hidden></div>
             <!-- 기차 비켜 가기: 큰길과 곁길, 갈림목, 기관차와 칸, 흐린 점선의 끝 자리, 고리 단추. 그림은 src/ui/train-board.js가 그린다 -->
             <div id="train-board" hidden></div>
+            <!-- 직선으로 피자 자르기: 테두리(빵 껍질)와 테두리의 점 16개, 자른 선, 빗금 무늬와 번호를 입힌 조각, 만나는 점. 그림은 src/ui/pizza-board.js가 그린다 -->
+            <div id="pizza-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -1542,6 +1560,18 @@
               <span class="block-numbers">
                 <span>움직인 횟수 <strong id="train-runs">0</strong>번</span>
                 <span id="train-best-line" hidden>이 판에서 가장 적게 움직인 것: <strong id="train-best"></strong>번</span>
+              </span>
+            </span>
+            <!-- 직선으로 피자 자르기: 윗줄에 할 일이나 방금 있었던 일 한 줄, 그 아래에 자른 수와 자를 횟수(몇 조각일까요?는 그어 둔 선의 수), 조각의 수,
+                 (가장 많이 자르는 판은) 이 판에서 가장 많이 만든 조각, (도구를 켜면) 마지막 선이 만난 곳의 수. 두 줄 자리를 늘 잡아 두어 판의 크기가 바뀌지 않는다 -->
+            <span id="pizza-count" class="count tile-count block-count" hidden>
+              <span id="pizza-status" class="tile-status" aria-live="polite"></span>
+              <span class="block-numbers">
+                <span id="pizza-cut-line">자른 수 <strong id="pizza-cut">0</strong>번 <span id="pizza-budget"></span></span>
+                <span id="pizza-given-line" hidden>그어 둔 선 <strong id="pizza-given">0</strong>개</span>
+                <span id="pizza-pieces-line">조각 <strong id="pizza-pieces">1</strong>개</span>
+                <span id="pizza-best-line" hidden>가장 많이 만든 것 <strong id="pizza-best"></strong>조각</span>
+                <span id="pizza-meet-line" hidden></span>
               </span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
@@ -2638,6 +2668,39 @@
             <p class="pad-note">같은 기관차가 같은 쪽으로 이어서 가면 한 번으로 세요.</p>
             <button id="train-again" class="btn huge" type="button" hidden>처음 모습으로 다시 해 볼래요</button>
             <button id="train-stop" class="btn huge" type="button" hidden>여기까지 할래요</button>
+          </div>
+          <!-- 직선으로 피자 자르기: 자르는 법, 몇 조각일까요?와 짐작의 자물쇠와 숫자판, 표 만들기의 표와 "다음 줄로", 가장 많이 자르는 판의 "여기까지 할래요".
+               사다리에 안 되는 판이 없어서 안 된다고 답하는 단추가 없다 -->
+          <div id="pizza-pad" class="pad" hidden>
+            <p id="pizza-how" class="pad-note">한 점에서 다른 점으로 끌거나, 두 점을 차례로 눌러요. 테두리에서 만나는 것은 만나는 점으로 세지 않아요.</p>
+            <div id="pizza-lock-box" class="choices" hidden>
+              <div class="tl-lock-line">
+                <span id="pizza-lock" class="tl-lock np-lock" aria-hidden="true"><svg class="tl-lock-svg" viewBox="0 0 60 72"><path class="tl-shackle np-shackle-shut" d="M16,34 V22 a14,14 0 0 1 28,0 V34"></path><path class="tl-shackle np-shackle-open" d="M16,34 V14 a14,14 0 0 1 28,0 V20"></path><rect class="tl-lock-body" x="6" y="32" width="48" height="36" rx="8"></rect><circle class="tl-keyhole" cx="30" cy="48" r="5"></circle></svg></span>
+                <h2 id="pizza-ask"></h2>
+                <strong id="pizza-typed" class="answer-box" aria-live="polite"></strong>
+              </div>
+              <div id="pizza-keys" class="keys tl-keys">
+                <button class="btn key" type="button" data-n="1">1</button>
+                <button class="btn key" type="button" data-n="2">2</button>
+                <button class="btn key" type="button" data-n="3">3</button>
+                <button class="btn key" type="button" data-n="4">4</button>
+                <button class="btn key" type="button" data-n="5">5</button>
+                <button class="btn key" type="button" data-n="6">6</button>
+                <button class="btn key" type="button" data-n="7">7</button>
+                <button class="btn key" type="button" data-n="8">8</button>
+                <button class="btn key" type="button" data-n="9">9</button>
+                <button class="btn key" type="button" data-n="0">0</button>
+                <button class="btn key word" type="button" data-n="erase">지우기</button>
+              </div>
+              <button id="pizza-put" class="btn good huge" type="button" disabled>열어 보기</button>
+            </div>
+            <p id="pizza-guess-line" class="pad-note" hidden></p>
+            <div id="pizza-table-box" class="choices" hidden>
+              <h2>자른 수마다 가장 많은 조각</h2>
+              <div id="pizza-table" class="pz-table-box"></div>
+            </div>
+            <button id="pizza-next" class="btn primary huge" type="button" hidden>다음 줄로</button>
+            <button id="pizza-stop" class="btn huge" type="button" hidden>여기까지 할래요</button>
           </div>
           <!-- 접히는 모양 가리기: 판의 종류마다 상자 하나를 보인다. 모양 하나는 돼요·안 돼요, 여럿 고르기는 "접어 보기", 맞은편은 누르는 법,
                주사위는 숫자판과 "이 수예요", 모두 찾기는 "접어 보기", "모두 지우기", 찾은 모양의 줄과 "여기까지 할래요" -->
@@ -5786,6 +5849,28 @@
               <button id="train-make-next" class="btn" type="button">다음 ▶</button>
             </div>
             <button id="train-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-pizza" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>자른 선</h2>
+          <p id="pizza-make-count" class="pz-make-count"></p>
+          <button id="pizza-make-undo" class="btn wide" type="button">한 번 무르기</button>
+          <button id="pizza-make-clear" class="btn wide" type="button">모두 지우기</button>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">테두리의 두 점을 이어 피자를 일곱 번까지 잘라요. 선생님이 조각과 만나는 점을 세고, 같은 횟수로 가장 많이 몇 조각인지 알려 줘요. 네 번 잘라서 꼭 8조각을 만들 수 있을까요?</p>
+          <div class="board-area"><div id="pizza-make-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="pizza-make-solve" class="btn primary huge" type="button">선생님, 세어 보세요</button>
+            <p id="pizza-make-result" class="make-result" aria-live="polite"></p>
+            <button id="pizza-make-play" class="btn huge" type="button">내가 해 볼래요</button>
           </div>
         </section>
       </main>

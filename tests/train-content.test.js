@@ -49,7 +49,7 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const own = [part('id="train-title"', 'id="make-title"'), part('id="train-board"', 'board-foot'), part('id="train-count"', '접히는 모양 가리기: 할 일 한 줄'), part('id="train-pad"', '접히는 모양 가리기: 판의 종류마다'), part('id="make-train"', '<script')].map(visibleText).join(' ');
+const own = [part('id="train-title"', 'id="pizza-title"'), part('id="train-board"', 'id="pizza-board"'), part('id="train-count"', 'id="pizza-count"'), part('id="train-pad"', 'id="pizza-pad"'), part('id="make-train"', 'id="make-pizza"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 
@@ -96,7 +96,7 @@ test('움직인 횟수: 같은 기관차가 같은 쪽으로 이어서 가면 �
   // 길이 없어 움직이지 못하면 횟수도 이어 가기도 그대로다
   assert.match(code, /if \(result\.problem\) \{\s*\/\/ 길이 없으면 움직이지 않고 사실만 말한다\(이어 가던 움직임은 끊지 않는다\)\s*round\.stopCount \+= 1;/);
   assert.match(T.rules.fewest, /같은 기관차가 같은 쪽으로 이어서 가면 한 번으로 세요\./);
-  assert.match(part('id="train-pad"', '접히는 모양 가리기: 판의 종류마다'), /같은 기관차가 같은 쪽으로 이어서 가면 한 번으로 세요\./);
+  assert.match(part('id="train-pad"', 'id="pizza-pad"'), /같은 기관차가 같은 쪽으로 이어서 가면 한 번으로 세요\./);
 });
 
 test('무르기, 처음으로, 다시 해 보기 뒤에는 앞의 말을 덮는 한마디를 한다', () => {
@@ -122,7 +122,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 앞의 
   assert.match(code, /const ruleKey = \(round\) => \(isRecord\(round\) \? 'fewest' : round\.mode === 'shunt' \? 'shunt' : 'pass'\);/);
   assert.match(code, /ruleLine: \(round\) => T\.rules\[ruleKey\(round\)\],/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 61);
+  assert.equal(guides.length, 62);
   assert.ok(sentenceCount(guides[60]) <= 3, guides[60]);
   assert.match(guides[60], /^큰길 칸을 누르면 갈림목이 그 자리로 와요\./);
   assert.match(guides[60], /곁길을 한 칸 줄이면 횟수가 어떻게 될까요\?$/);
@@ -221,7 +221,7 @@ test('풀이와 직접 만들기: 한 가지 방법을 다섯 번씩 그린다. 
   assert.match(code, /const PER_PAGE = 5;/);
   assert.equal(fill(T.make.never, { n: 1084 }), '모든 경우 1084가지를 다 해 봤는데 비켜 갈 수 없어요.');
   assert.match(code, /const line = result\.possible \? fill\(T\.make\.fewest, \{ k: result\.fewest \}\) : fill\(T\.make\.never, \{ n: result\.states \}\);/);
-  const make = part('id="make-train"', '<script');
+  const make = part('id="make-train"', 'id="make-pizza"');
   for (const id of ['train-make-left-fewer', 'train-make-left', 'train-make-left-more', 'train-make-right-fewer', 'train-make-right', 'train-make-right-more', 'train-make-spur-fewer', 'train-make-spur', 'train-make-spur-more', 'train-make-gap-fewer', 'train-make-gap', 'train-make-gap-more', 'train-make-board', 'train-make-solve', 'train-make-result', 'train-make-replay', 'train-make-prev', 'train-make-step', 'train-make-next', 'train-make-play']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -241,7 +241,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 직접 �
   assert.ok(visibleText(part('id="train-title"', '</section>')).includes(T.home.ask.shunt));
   assert.ok(visibleText(part('id="train-title"', '</section>')).includes(T.title));
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-train-make" class="menu-item"/);
-  const pad = part('id="train-pad"', '접히는 모양 가리기: 판의 종류마다');
+  const pad = part('id="train-pad"', 'id="pizza-pad"');
   assert.match(pad, /id="train-left"[^>]*>◀ 왼쪽</);
   assert.match(pad, /id="train-right"[^>]*>오른쪽 ▶</);
   assert.match(pad, /id="train-switch"[^>]*>갈림목 바꾸기</);
@@ -252,10 +252,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 직접 �
   // 카드는 대각선이 지나는 칸 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="diagonal-title"') < html.indexOf('id="train-title"'));
   assert.ok(html.indexOf('id="train-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 대각선이 지나는 칸 다음)
-  assert.match(read('src/main.js'), /diagonal: createDiagonal\(frame\), train: createTrain\(frame\) \};/);
+  // 틀이 형식을 안다(대각선이 지나는 칸 다음)
+  assert.match(read('src/main.js'), /diagonal: createDiagonal\(frame\), train: createTrain\(frame\), /);
   assert.match(read('src/check-main.js'), /\['train', '기차 비켜 가기'\]/);
-  assert.match(read('src/core/smaller.js'), /diagonal: smallerDiagonal, train: smallerTrain \};/);
+  assert.match(read('src/core/smaller.js'), /diagonal: smallerDiagonal, train: smallerTrain, /);
   assert.match(code, /smaller: \(round, turn\) => smallerTrain\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /\$\('undo'\)\.hidden = false;\s*\$\('reset'\)\.hidden = false;/);
