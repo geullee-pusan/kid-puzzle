@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="squares-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="squares-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="squares-title"', 'id="make-title"'), part('id="squares-slide"', 'id="why"'), part('id="squares-board"', 'board-foot'), count, pad, part('id="make-squares"', '<script')].map(visibleText).join(' ');
+const pad = part('id="squares-pad"', 'id="random-pad"');
+const count = part('id="squares-count"', 'id="random-count"');
+const own = [part('id="squares-title"', 'id="random-title"'), part('id="squares-slide"', 'id="random-book"'), part('id="squares-board"', 'id="random-board"'), count, pad, part('id="make-squares"', 'id="make-random"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const naming = (path) => path.startsWith(`why[${T.why.length - 1}]`);
@@ -113,7 +113,7 @@ test('규칙 설명은 세 문장 안이다. 마주 보는 두 꼭짓점으로 �
   assert.match(T.rules['made-grid'], /빠진 칸이 들어 있는 정사각형은 세지 않아요\./);
   assert.match(T.rules['made-dots'], /빠진 점은 꼭짓점이 될 수 없어요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 67);
+  assert.equal(guides.length, 68);
   const mine = guides[66];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /정사각형이 꼭 10개인 판도 만들 수 있을까요\?$/);
@@ -240,7 +240,7 @@ test('한 크기씩 밀어 보기: 모두 몇 개인지 말하지 않는다. 처
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.slideShown \? 1 : 0\),/);
   assert.match(code, /if \(round\.slideOn\) \{\s*round\.slideShown = true;/);
   assert.match(code, /\$\('squares-slide'\)\.disabled = !live;/);
-  assert.match(part('id="squares-slide"', 'id="why"'), /id="squares-slide" class="btn wide" type="button" aria-pressed="false" hidden>한 크기씩 밀어 보기</);
+  assert.match(part('id="squares-slide"', 'id="random-book"'), /id="squares-slide" class="btn wide" type="button" aria-pressed="false" hidden>한 크기씩 밀어 보기</);
 });
 
 test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 직접 만들기가 있다. 틀에 이어져 있다', () => {
@@ -252,13 +252,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.doesNotMatch(pad, /불가능해요/);
   assert.match(pad, /id="squares-claim"[^>]*>다 찾은 것 같아요</);
   assert.match(pad, /id="squares-open"[^>]*>열어 보기</);
-  // 카드는 거스름돈 다음, 퍼즐 만들기 앞이다
+  // 카드는 거스름돈 다음이다
   assert.ok(html.indexOf('id="change-title"') < html.indexOf('id="squares-title"'));
   assert.ok(html.indexOf('id="squares-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 거스름돈 다음)
-  assert.match(read('src/main.js'), /change: createChange\(frame\), squares: createSquares\(frame\) \};/);
+  // 틀이 형식을 안다(거스름돈 다음)
+  assert.match(read('src/main.js'), /change: createChange\(frame\), squares: createSquares\(frame\), /);
   assert.match(read('src/check-main.js'), /\['squares', '판 속 정사각형 세기'\]/);
-  assert.match(read('src/core/smaller.js'), /change: smallerChange, squares: smallerSquares \};/);
+  assert.match(read('src/core/smaller.js'), /change: smallerChange, squares: smallerSquares, /);
   assert.match(code, /smaller: \(round, turn\) => smallerSquares\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.match(code, /ruleAside: true,/);
 });

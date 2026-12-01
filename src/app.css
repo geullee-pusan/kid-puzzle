@@ -24943,3 +24943,514 @@ button.cg-pile:focus-visible,
   font-size: 22px;
   white-space: nowrap;
 }
+
+/* ---- 아무렇게나 누르기 ----
+   면의 그림: 해는 빛살이 있는 주황 동그라미, 달은 파란 초승달, 동전은 금빛(앞)과 은빛(뒤) 동그라미에 글자. 색만으로 알리지 않는다(모양과 글자가 다르다).
+   같은 면 묶음은 회색 테두리로 두르고 세 번 이상이면 그 수를 적는다. 가장 길게 이어진 묶음은 굵은 금빛 테두리다.
+   컴퓨터가 맞힌 곳은 그 면 아래의 굵은 밑줄이다. 가려 둔 짐작은 빗금 친 덮개에 물음표, 방금 짐작은 맞혔으면 굵은 테두리와 "맞혔어요" 글이다. */
+#random-board {
+  align-self: stretch;
+  max-height: 100%;
+  overflow: auto;
+}
+
+.rd-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.rd-guess-line {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.rd-guess-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 160px;
+  min-height: 136px;
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.rd-guess-card.next {
+  border-style: dashed;
+  background: #f1f3f5;
+}
+
+.rd-guess-card.hit {
+  border: 4px solid var(--ink);
+}
+
+.rd-guess-title {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.rd-guess-lid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: repeating-linear-gradient(45deg, #ced4da 0 6px, #e9ecef 6px 12px);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.rd-guess-icon .rd-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.rd-guess-word {
+  font-size: 22px;
+}
+
+.rd-guess-covered,
+.rd-guess-empty {
+  font-size: 18px;
+}
+
+.rd-row-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.rd-row-box.real {
+  background: #fff9db;
+}
+
+.rd-row-box.picked {
+  border: 3px dashed var(--ink);
+}
+
+.rd-row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rd-row-title {
+  margin: 0;
+  font-size: 19px;
+}
+
+.rd-row-tag {
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 18px;
+}
+
+.rd-row-line {
+  margin: 0;
+  font-size: 18px;
+}
+
+.rd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 4px;
+}
+
+.rd-run {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 3px;
+  border: 2px solid #adb5bd;
+  border-radius: 10px;
+  background: #f8f9fa;
+}
+
+.rd-run.longest {
+  border: 3px solid #b08900;
+  background: #fff3bf;
+}
+
+.rd-run-marks {
+  display: flex;
+  gap: 1px;
+}
+
+.rd-run-n {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rd-mark {
+  display: flex;
+  padding-bottom: 2px;
+  border-bottom: 4px solid transparent;
+}
+
+.rd-mark.hit {
+  border-bottom-color: var(--ink);
+}
+
+.rd-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.rd-row.mid .rd-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.rd-row.small .rd-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.rd-sun {
+  fill: #f59f00;
+}
+
+.rd-ray {
+  stroke: #f59f00;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.rd-moon {
+  fill: #3b5bdb;
+}
+
+.rd-coin-0 {
+  fill: #fcc419;
+  stroke: #b08900;
+  stroke-width: 2;
+}
+
+.rd-coin-1 {
+  fill: #dee2e6;
+  stroke: #868e96;
+  stroke-width: 2;
+}
+
+.rd-coin-letter {
+  font-size: 20px;
+  font-weight: 700;
+  fill: #212529;
+}
+
+/* 오른쪽 칸: 두 큰 단추(1180×820 화면에서 가로 150픽셀쯤, 높이 150픽셀), 고르는 단추, 짐작 고르기, 공책 */
+.rd-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn.rd-press {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.rd-press-icon .rd-icon {
+  width: 72px;
+  height: 72px;
+}
+
+.btn.rd-pick {
+  flex: 1;
+}
+
+.rd-guesses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rd-guesses .rd-unknown {
+  grid-column: 1 / -1;
+}
+
+.rd-book-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rd-book-box h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.rd-book {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rd-book-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background: #f8f9fa;
+}
+
+.rd-book-row.now {
+  border-color: var(--ink);
+  background: #fff3bf;
+}
+
+.rd-book-marks {
+  display: flex;
+  gap: 1px;
+}
+
+.rd-book-marks .rd-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.rd-book-arrow {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.rd-book-counts {
+  display: flex;
+  gap: 10px;
+}
+
+.rd-book-count {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 19px;
+}
+
+.rd-book-count .rd-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.rd-book-count.zero {
+  color: #868e96;
+}
+
+.rd-book-now {
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* 던지기 판: 기다리는 그림, 막대(고른 것과 방금 던진 것은 주황 막대에 점선 테두리와 글) */
+.rd-wait {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.rd-wait .rd-icon {
+  width: 88px;
+  height: 88px;
+}
+
+.rd-wait .rd-caption {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+.rd-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.rd-caption {
+  margin: 0 0 4px;
+  font-size: 18px;
+  word-break: keep-all;
+}
+
+.rd-bar-line {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.rd-bar-name,
+.rd-bar-n {
+  font-size: 18px;
+}
+
+.rd-bar-name {
+  text-align: right;
+}
+
+.rd-bar {
+  height: 20px;
+  border-radius: 4px;
+  background: #f1f3f5;
+}
+
+.rd-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #4dabf7;
+}
+
+.rd-bar-line.marked .rd-bar {
+  outline: 2px dashed var(--ink);
+  outline-offset: 1px;
+}
+
+.rd-bar-line.marked .rd-bar-fill {
+  background: #f59f00;
+}
+
+.rd-bar-tags {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: 6px;
+}
+
+.rd-bar-tag {
+  padding: 0 8px;
+  border: 2px dashed var(--ink);
+  border-radius: 999px;
+  font-size: 18px;
+}
+
+/* 작은 그림(처음 화면, 판 고르기, 하던 판, 공책, 만들기 목록) */
+.rd-mini {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+}
+
+.rd-mini-pair {
+  display: flex;
+  gap: 12px;
+}
+
+.rd-mini-pair .rd-icon {
+  width: 56px;
+  height: 56px;
+}
+
+.rd-mini-row {
+  display: flex;
+  gap: 2px;
+}
+
+.rd-mini-row .rd-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.level .rd-mini-pair .rd-icon,
+.menu-picture .rd-mini-pair .rd-icon,
+.resume .rd-mini-pair .rd-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.level .rd-mini-row .rd-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.resume .rd-mini-row .rd-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* 풀이와 "왜 그럴까?"의 그림 카드 */
+.figure-row.rd-figures {
+  gap: 12px;
+}
+
+.rd-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 340px);
+}
+
+.rd-card.big {
+  width: min(100%, 580px);
+}
+
+.rd-card > .rd-board,
+.rd-card > .rd-bars,
+.rd-card > .rd-book {
+  width: 100%;
+}
+
+.rd-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.rd-faces {
+  display: flex;
+  gap: 18px;
+}
+
+.rd-faces .rd-icon {
+  width: 96px;
+  height: 96px;
+}
+
+/* 직접 만들기 */
+#make-random .btn.rd-press {
+  min-height: 120px;
+}
+
+#random-make-board {
+  align-self: stretch;
+  max-height: 100%;
+  overflow: auto;
+}
+
+.resume.note-picture .rd-mini-row .rd-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.resume.note-picture .rd-mini-pair .rd-icon {
+  width: 56px;
+  height: 56px;
+}

@@ -101,6 +101,7 @@ function drawCounts() {
     ['rhyme', '세는 노래'],
     ['change', '거스름돈'],
     ['squares', '판 속 정사각형 세기'],
+    ['random', '아무렇게나 누르기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(
