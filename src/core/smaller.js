@@ -112,6 +112,8 @@ import { smallBoards as smallTetraBoards, solveOnce as solveTetra } from './tetr
 import { checkBoard as checkTetra } from './tetra.js';
 import { smallBoards as smallBiggerBoards } from './bigger-ladder.js';
 import { checkBoard as checkBigger } from './bigger.js';
+import { smallBoards as smallRhymeBoards } from './rhyme-ladder.js';
+import { checkBoard as checkRhyme } from './rhyme.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1302,4 +1304,16 @@ export function smallerBigger(origin, turn = 0) {
   return wrap(pickByTurn(smallBiggerBoards(origin), true, turn));
 }
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger };
+// ---- 세는 노래: 친구가 적거나 노래가 짧은 원 ----
+
+/**
+ * 원마다 더 작은 꼴을 낸다(src/core/rhyme-ladder.js의 smallBoards). 노래가 원보다 길면 같은 원에서 바퀴를 덜어 낸 노래(시작할 친구가 같다),
+ * 그 밖에는 친구가 하나나 둘 적은 원(바퀴 수와 남는 낱말 수는 그대로), 빼기 판은 친구가 적거나 낱말이 하나 적은 원이다.
+ * 모두 되는 판이다. 더 작은 꼴이 없는 원은 빼고, 남는 원이 없으면 더 작은 판이 없다.
+ */
+export function smallerRhyme(origin, turn = 0) {
+  if (!origin.board || checkRhyme(origin.board) !== null) return null;
+  return wrap(pickByTurn(smallRhymeBoards(origin), true, turn));
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme };

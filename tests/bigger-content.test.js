@@ -49,9 +49,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="bigger-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="bigger-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="bigger-title"', 'id="make-title"'), part('id="bigger-group"', 'id="why"'), part('id="bigger-board"', 'board-foot'), count, pad, part('id="make-bigger"', '<script')].map(visibleText).join(' ');
+const pad = part('id="bigger-pad"', 'id="rhyme-pad"');
+const count = part('id="bigger-count"', 'id="rhyme-count"');
+const own = [part('id="bigger-title"', 'id="rhyme-title"'), part('id="bigger-group"', 'id="rhyme-rounds"'), part('id="bigger-board"', 'id="rhyme-board"'), count, pad, part('id="make-bigger"', 'id="make-rhyme"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 마지막 "왜 그럴까?" 장과 그 그림의 글(이름을 붙이는 곳) */
@@ -103,7 +103,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 직접 
     assert.match(text, /펼쳐 보여 줘요\.$/, key);
   }
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 64);
+  assert.equal(guides.length, 65);
   const mine = guides[63];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^두 수의 곱하는 수\(2~20\)와 곱하는 횟수\(2~100번\)를 골라요\./);
@@ -226,7 +226,7 @@ test('묶어 보기: 무엇을 알려 주는지 말하지 않는다. 처음 켜�
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.groupShown \? 1 : 0\),/);
   assert.match(code, /if \(round\.groupOn\) \{\s*round\.groupShown = true;/);
   assert.match(code, /\$\('bigger-group'\)\.disabled = !playing \|\| open;/);
-  assert.match(part('id="bigger-group"', 'id="why"'), /id="bigger-group" class="btn wide" type="button" aria-pressed="false" hidden>묶어 보기</);
+  assert.match(part('id="bigger-group"', 'id="rhyme-rounds"'), /id="bigger-group" class="btn wide" type="button" aria-pressed="false" hidden>묶어 보기</);
 });
 
 test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 직접 만들기가 있다. 틀에 이어져 있다', () => {
@@ -242,10 +242,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 카드는 네 칸 다섯 가지를 한 번씩 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="tetra-title"') < html.indexOf('id="bigger-title"'));
   assert.ok(html.indexOf('id="bigger-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 네 칸 다섯 가지를 한 번씩 다음)
-  assert.match(read('src/main.js'), /tetra: createTetra\(frame\), bigger: createBigger\(frame\) \};/);
+  // 틀이 형식을 안다(네 칸 다섯 가지를 한 번씩 다음)
+  assert.match(read('src/main.js'), /tetra: createTetra\(frame\), bigger: createBigger\(frame\), /);
   assert.match(read('src/check-main.js'), /\['bigger', '어느 쪽이 클까'\]/);
-  assert.match(read('src/core/smaller.js'), /tetra: smallerTetra, bigger: smallerBigger \};/);
+  assert.match(read('src/core/smaller.js'), /tetra: smallerTetra, bigger: smallerBigger, /);
   assert.match(code, /smaller: \(round, turn\) => smallerBigger\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);

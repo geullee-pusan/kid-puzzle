@@ -98,6 +98,7 @@ function drawCounts() {
     ['pizza', '직선으로 피자 자르기'],
     ['tetra', '네 칸 다섯 가지를 한 번씩'],
     ['bigger', '어느 쪽이 클까'],
+    ['rhyme', '세는 노래'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(
