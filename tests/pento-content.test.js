@@ -49,9 +49,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="pento-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="pento-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="pento-title"', 'id="make-title"'), part('id="pento-check"', 'id="why"'), part('id="pento-board"', 'board-foot'), count, pad, part('id="make-pento"', '<script')].map(visibleText).join(' ');
+const pad = part('id="pento-pad"', 'id="guess3-pad"');
+const count = part('id="pento-count"', 'id="guess3-count"');
+const own = [part('id="pento-title"', 'id="guess3-title"'), part('id="pento-check"', 'id="guess3-notes-tool"'), part('id="pento-board"', 'id="guess3-board"'), count, pad, part('id="make-pento"', 'id="make-guess3"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const whyText = T.why.map((slide) => slide.say);
@@ -115,7 +115,7 @@ test('규칙 설명은 세 문장 안이다. 미리 놓아 둔 판과 직접 만
   assert.match(code, /const hasImpossible = \(round\) => \['fixed', 'made'\]\.includes\(round\.mode\);/);
   assert.match(code, /const hasCheck = \(round\) => \['check', 'big', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 70);
+  assert.equal(guides.length, 71);
   const mine = guides[69];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 쓸 조각을 골라요\./);
@@ -258,7 +258,7 @@ test('풀이와 직접 만들기: 되는 판은 한 가지 덮는 법, 안 되�
   assert.match(code, /const rings = result\.reason === 'hole' \? result\.detail\.regions\[0\] : \[\];/);
   assert.match(code, /if \(n % 5 !== 0\) return say\(fill\(T\.make\.size, \{ n \}\)\);/);
   assert.match(code, /if \(draft\.kinds\.length !== n \/ 5\) return say\(fill\(T\.make\.pieces, \{ n, k: n \/ 5, f: draft\.kinds\.length \}\)\);/);
-  const make = part('id="make-pento"', '<script');
+  const make = part('id="make-pento"', 'id="make-guess3"');
   for (const id of ['pento-make-w-fewer', 'pento-make-w', 'pento-make-w-more', 'pento-make-h-fewer', 'pento-make-h', 'pento-make-h-more', 'pento-make-count', 'pento-make-kinds', 'pento-make-clear', 'pento-make-board', 'pento-make-grid', 'pento-make-tray', 'pento-make-flip', 'pento-make-solve', 'pento-make-result', 'pento-make-play', 'pento-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -278,16 +278,15 @@ test('index.html: 이 형식의 카드, 판과 쟁반, 판 아래, 오른쪽 칸
   assert.ok(visibleText(part('id="pento-title"', '</section>')).includes(T.home.ask.three));
   assert.ok(visibleText(part('id="pento-title"', '</section>')).includes(T.title));
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-pento-make" class="menu-item"/);
-  assert.match(part('id="pento-check"', 'id="why"'), /id="pento-check" class="btn wide" type="button" hidden>끝까지 될까\?</);
+  assert.match(part('id="pento-check"', 'id="guess3-notes-tool"'), /id="pento-check" class="btn wide" type="button" hidden>끝까지 될까\?</);
   assert.match(pad, /id="pento-flip" class="btn primary huge"[^>]*>뒤집기</);
   assert.match(pad, /id="pento-impossible"[^>]*>불가능해요</);
-  // 카드는 새 모으기 다음, 퍼즐 만들기 앞이다
+  // 카드는 새 모으기 다음이다
   assert.ok(html.indexOf('id="birds-title"') < html.indexOf('id="pento-title"'));
-  assert.ok(html.indexOf('id="pento-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 새 모으기 다음)
-  assert.match(read('src/main.js'), /birds: createBirds\(frame\), pento: createPento\(frame\) \};/);
+  // 틀이 형식을 안다(새 모으기 다음)
+  assert.match(read('src/main.js'), /birds: createBirds\(frame\), pento: createPento\(frame\), /);
   assert.match(read('src/check-main.js'), /\['pento', '다섯 칸 조각으로 직사각형'\]/);
-  assert.match(read('src/core/smaller.js'), /birds: smallerBirds, pento: smallerPento \};/);
+  assert.match(read('src/core/smaller.js'), /birds: smallerBirds, pento: smallerPento, /);
   assert.match(code, /smaller: \(round, turn\) => smallerPento\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /\$\('undo'\)\.hidden = false;\s*\$\('reset'\)\.hidden = false;/);

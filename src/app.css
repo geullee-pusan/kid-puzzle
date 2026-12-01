@@ -26142,3 +26142,468 @@ button.cg-pile:focus-visible,
 .pt-make-picture .pt-card > .pt-grid {
   height: 170px;
 }
+
+/* ---- 세 자리 맞히기: 적힌 줄의 표, 숫자 지우기 판, 숨은 줄을 넣는 칸, 물을 줄 ----
+   숫자 추리의 흰 카드와 갈리게 카드는 연보라 바탕에 굵은 아랫선이다. 색만으로 알리지 않는다.
+   맞는 자리 수는 글로 적는다. 물은 줄에는 글자 표시, 견줘 볼 줄은 굵은 테두리, 넣은 줄에서 같은 자리에 같은 숫자인 카드는 두 겹 테두리와 아래 점,
+   지우기 판에서 지운 숫자는 빗금과 점선 테두리, 고른 자리와 고른 물을 줄은 굵은 테두리다. */
+.board-area:has(> #guess3-board:not([hidden])) {
+  align-items: stretch;
+  padding: 2px;
+}
+
+.g3-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.g3-board > #guess3-table {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.g3-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.g3-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border: 2px solid transparent;
+  border-bottom-color: var(--line);
+  border-radius: 8px;
+}
+
+.g3-no {
+  flex: none;
+  min-width: 2.2em;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.g3-flag {
+  display: block;
+  padding: 0 4px;
+  border: 2px solid var(--bar);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.g3-cards {
+  flex: none;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.g3-card {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 46px;
+  border: 2px solid #5f3dc4;
+  border-bottom-width: 5px;
+  border-radius: 8px;
+  background: #f3f0ff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.g3-card.empty {
+  border-style: dashed;
+  border-color: #868e96;
+  background: #fff;
+}
+
+/* 같은 자리에 같은 숫자: 두 겹 테두리와 아래 점 */
+.g3-card.same {
+  border-style: double;
+  border-width: 6px;
+  border-color: #e67700;
+}
+
+.g3-card.same::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e67700;
+}
+
+.g3-say {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  word-break: keep-all;
+}
+
+.g3-left {
+  flex: none;
+  color: var(--bar);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.g3-row.row-asked {
+  background: #e7f5ff;
+}
+
+.g3-row.row-start {
+  background: #f8f9fa;
+}
+
+.g3-row.row-flagged {
+  border: 3px solid #e67700;
+  background: #fff4e6;
+}
+
+.g3-row.row-mine {
+  margin-bottom: 6px;
+  border: 2px dashed #e67700;
+}
+
+.g3-row.row-answer {
+  border: 3px solid var(--good);
+  background: #ebfbee;
+}
+
+.g3-table.small {
+  gap: 2px;
+}
+
+.g3-table.small .g3-row {
+  gap: 6px;
+  padding: 2px 4px;
+}
+
+.g3-table.small .g3-no,
+.g3-table.small .g3-say {
+  font-size: 18px;
+}
+
+.g3-table.small .g3-card,
+.g3-cards.small .g3-card {
+  width: 28px;
+  height: 32px;
+  border-bottom-width: 4px;
+  border-radius: 6px;
+  font-size: 18px;
+}
+
+.g3-cards.small {
+  gap: 3px;
+}
+
+/* 작은 그림(처음 화면, 판 고르기, 하던 판): 줄 번호를 감추고 카드와 글만 */
+.door-picture .g3-table,
+.level-picture .g3-table,
+.menu-picture .g3-table,
+.resume .g3-table {
+  align-items: center;
+}
+
+.menu-picture .g3-row:not(.row-answer) {
+  display: none;
+}
+
+/* 숫자 지우기 판: 자리마다 한 줄, 숫자마다 한 칸(가장 넓은 0~9 판에서도 칸이 44px) */
+.g3-notes {
+  flex: none;
+  padding: 4px 2px;
+  border: 2px dashed #b08900;
+  border-radius: 10px;
+  background: #fff9db;
+}
+
+.g3-notes-row {
+  display: grid;
+  grid-template-columns: 36px repeat(var(--cols), minmax(44px, 56px));
+  justify-content: center;
+  align-items: center;
+}
+
+.g3-notes-row + .g3-notes-row {
+  margin-top: 2px;
+}
+
+.g3-place {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: -1px;
+}
+
+.g3-cell {
+  min-height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #5f3dc4;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button.g3-cell {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.g3-cell.off {
+  border-style: dashed;
+  border-color: #868e96;
+  color: #868e96;
+  background: repeating-linear-gradient(135deg, #fff 0 6px, #dee2e6 6px 8px);
+  text-decoration: line-through 3px;
+}
+
+.g3-notes.small {
+  padding: 2px;
+}
+
+.g3-notes.small .g3-notes-row {
+  grid-template-columns: 36px repeat(var(--cols), minmax(0, 30px));
+}
+
+.g3-notes.small .g3-cell {
+  min-height: 30px;
+  font-size: 18px;
+}
+
+/* 오른쪽 칸: 숨은 줄을 넣는 칸, 숫자판, 물을 줄 */
+.g3-slots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.g3-slot {
+  width: 60px;
+  height: 64px;
+  border: 2px solid #5f3dc4;
+  border-bottom-width: 5px;
+  border-radius: 10px;
+  background: #f3f0ff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 32px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.g3-slot.empty {
+  border-style: dashed;
+  background: #fff;
+}
+
+.g3-slot.on {
+  border: 5px solid var(--accent);
+  box-shadow: 0 0 0 4px #d0ebff;
+}
+
+.g3-keys {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.g3-keys .key.word {
+  font-size: 20px;
+}
+
+.g3-offers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn.g3-offer {
+  display: flex;
+  justify-content: center;
+}
+
+.btn.g3-offer[aria-pressed='true'] {
+  border: 5px solid var(--accent);
+  background: #e7f5ff;
+}
+
+/* 지우기 판을 펼치면 표의 줄을 낮게 그린다 */
+.g3-board.with-notes .g3-row {
+  padding: 0 8px;
+}
+
+.g3-board.with-notes .g3-table:not(.small) .g3-card {
+  width: 34px;
+  height: 34px;
+  border-bottom-width: 4px;
+  font-size: 22px;
+}
+
+/* 경우 나누기의 줄(그림) */
+.g3-cases {
+  margin: 6px 0 0;
+  padding-left: 22px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* 그림 한 장 */
+.g3-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 490px);
+}
+
+/* 직접 만들기 */
+#make-guess3 .side {
+  gap: 8px;
+}
+
+#make-guess3 .side h2 {
+  margin: 0;
+}
+
+.g3-shape strong {
+  flex: 1;
+  font-size: 19px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+#make-guess3 .g3-slot {
+  width: 48px;
+  height: 52px;
+  font-size: 26px;
+}
+
+.g3-picks {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn.g3-pick {
+  min-height: 52px;
+  padding: 4px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.btn.g3-pick[aria-pressed='true'] {
+  border: 4px solid var(--bar);
+  background: #e7f5ff;
+  font-weight: 700;
+}
+
+#make-guess3 .key {
+  min-height: 52px;
+}
+
+.g3-make-picture {
+  display: flex;
+  justify-content: center;
+}
+
+/* 만드는 표는 위에서부터 쌓는다 */
+.board-area:has(> #guess3-make-board) {
+  align-items: flex-start;
+  overflow: auto;
+}
+
+/* 처음 화면의 카드: 그림 칸이 낮아서 첫 줄 하나만, 줄 번호 없이 그린다(칸이 더 낮으면 카드를 줄인다) */
+.door-picture .g3-row:nth-child(n + 2),
+.door-picture .g3-no {
+  display: none;
+}
+
+.door-picture .g3-row {
+  border: 0;
+}
+
+.door-picture .g3-say {
+  line-height: 1.15;
+}
+
+@container (max-height: 44px) {
+  .door-picture .g3-table.small .g3-row {
+    padding: 0 4px;
+  }
+  .door-picture .g3-table.small .g3-card {
+    width: 24px;
+    height: 24px;
+    border-bottom-width: 3px;
+  }
+}
+
+/* 오른쪽 칸이 물을 줄과 넣는 칸을 함께 담도록 조금 낮게 그린다(누르는 자리는 52px 이상) */
+#guess3-pad .choices {
+  gap: 8px;
+}
+
+#guess3-pad h2 {
+  margin: 0;
+}
+
+#guess3-pad .key {
+  min-height: 52px;
+}
+
+#guess3-pad .g3-slot {
+  height: 58px;
+}
+
+.btn.g3-offer .g3-card {
+  width: 38px;
+  height: 40px;
+  font-size: 24px;
+}
+
+.btn.g3-offer {
+  min-height: 52px;
+  padding: 2px;
+}
+
+/* 판 고르기와 하던 판의 그림: 줄 번호 없이, 글은 한 줄로 */
+.level-picture .g3-no,
+.resume .g3-no {
+  display: none;
+}
+
+.level-picture .g3-say,
+.resume .g3-say {
+  white-space: nowrap;
+}
+
+/* 하던 판 띠: 마지막 줄과 넣던 줄만 옆으로 나란히 */
+.resume:not(.note-picture) .g3-table {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.resume:not(.note-picture) .g3-row:not(.row-answer):not(:nth-last-child(2)) {
+  display: none;
+}
