@@ -113,7 +113,7 @@ test('규칙 설명은 세 문장 안이다. 판의 꼴마다 있다. 직접 만
   }
   assert.match(code, /if \(key === 'golomb'\) return fill\(T\.rules\.golomb, \{ k: round\.board\.count \}\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 72);
+  assert.equal(guides.length, 73);
   const mine = guides[55];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^자의 길이를 골라요\./);

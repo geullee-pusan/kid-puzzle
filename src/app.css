@@ -26943,3 +26943,653 @@ button.g3-cell {
 .lu-make-line .lu-picture .lu-svg {
   max-height: 180px;
 }
+
+/* ---- 문지기와 문: 문이 늘어선 복도, 작은 문 칸, 문 하나와 문지기들, 짝 지어 보기, 직접 만들기 ----
+   색만으로 알리지 않는다. 열린 문은 문짝이 옆으로 접혀 어두운 문간이 보이고, 닫힌 문은 문짝과 손잡이가 문간을 덮는다.
+   가린 문은 빗금 천과 물음표, 깃발을 꽂은 문은 깃발과 금빛 점선 테두리, 받지 않은 문과 문지기는 점선 테두리,
+   짝을 보는 문은 두 겹 테두리, 찾은 문지기는 두 겹 테두리와 체크 표시, 짝이 없는 문지기는 굵은 두 겹 테두리와 글이다.
+   문지기가 걸어가는 모습은 늦춤 시간(--d)을 문마다 다르게 준 움직임이다. 시계를 쓰지 않는다. */
+.board-area:has(> #doors-board:not([hidden])) {
+  align-items: stretch;
+  padding: 2px;
+}
+
+/* 복도는 칸의 가운데에(위아래로 남는 자리는 나눠 둔다) */
+#doors-board {
+  width: 100%;
+  min-height: 0;
+  align-self: center;
+}
+
+.dr-corridor {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 64px));
+  justify-content: center;
+  align-content: center;
+  gap: 8px 4px;
+  width: 100%;
+}
+
+.dr-door {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 3px 0 4px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #1f2933;
+  font: inherit;
+}
+
+button.dr-door {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+button.dr-door:focus-visible {
+  outline: 4px solid #1c7ed6;
+  outline-offset: 1px;
+}
+
+.dr-no {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dr-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.dr-frame {
+  position: relative;
+  display: block;
+  width: 78%;
+  height: 50px;
+  overflow: hidden;
+  border: 3px solid #6b4423;
+  border-bottom-width: 0;
+  border-radius: 8px 8px 0 0;
+  background: #2f3640;
+}
+
+.dr-panel {
+  position: absolute;
+  inset: 0;
+  background: #d4a373;
+  transform-origin: left center;
+}
+
+/* 손잡이 */
+.dr-panel::after {
+  content: '';
+  position: absolute;
+  right: 16%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #6b4423;
+}
+
+.dr-door.open .dr-panel {
+  transform: scaleX(0.2);
+}
+
+.dr-door.open .dr-panel::after {
+  display: none;
+}
+
+.dr-door.covered .dr-panel {
+  background: repeating-linear-gradient(45deg, #dee2e6 0 6px, #adb5bd 6px 12px);
+}
+
+.dr-door.covered .dr-panel::after {
+  display: none;
+}
+
+.dr-cloth {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1f2933;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dr-door.marked {
+  border: 3px dashed #b08900;
+  background: #fff9db;
+}
+
+.dr-door.chosen {
+  border: 6px double #1c7ed6;
+}
+
+.dr-door.refused {
+  border: 3px dashed #a61e4d;
+}
+
+/* 금: 넷까지는 세로 금, 다섯째는 비스듬히 긋는다 */
+.dr-tally {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 6px;
+  min-height: 16px;
+}
+
+.dr-group {
+  position: relative;
+  display: inline-flex;
+  gap: 3px;
+  height: 16px;
+}
+
+.dr-bar {
+  width: 3px;
+  height: 16px;
+  border-radius: 1px;
+  background: #1f2933;
+}
+
+.dr-slash {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 7px;
+  height: 3px;
+  background: #1f2933;
+  transform: rotate(-32deg);
+}
+
+/* 움직임: 문짝이 열리고 닫힌다. 늦춤 시간 동안은 앞의 모습 그대로다 */
+.dr-door.dr-to-open .dr-panel {
+  animation: dr-opening 0.35s ease var(--d) backwards;
+}
+
+.dr-door.dr-to-shut .dr-panel {
+  animation: dr-shutting 0.35s ease var(--d) backwards;
+}
+
+.dr-door.dr-touch.shut .dr-panel,
+.dr-door.dr-touch.covered .dr-panel {
+  animation: dr-nudge-shut 0.35s ease var(--d) backwards;
+}
+
+.dr-door.dr-touch.open .dr-panel {
+  animation: dr-nudge-open 0.35s ease var(--d) backwards;
+}
+
+@keyframes dr-opening {
+  from {
+    transform: none;
+  }
+  to {
+    transform: scaleX(0.2);
+  }
+}
+
+@keyframes dr-shutting {
+  from {
+    transform: scaleX(0.2);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes dr-nudge-shut {
+  50% {
+    transform: scaleX(0.7);
+  }
+}
+
+@keyframes dr-nudge-open {
+  from {
+    transform: scaleX(0.2);
+  }
+  50% {
+    transform: scaleX(0.6);
+  }
+  to {
+    transform: scaleX(0.2);
+  }
+}
+
+.dr-new {
+  animation: dr-pop 0.25s ease var(--d) backwards;
+}
+
+.dr-slash.dr-new {
+  animation-name: dr-fade;
+}
+
+@keyframes dr-pop {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes dr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 문을 만지러 온 문지기 */
+.dr-visitor {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  font-size: 30px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  animation: dr-visit 0.6s ease var(--d) both;
+}
+
+@keyframes dr-visit {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  25%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* 작은 문 칸(문이 서른 개보다 많을 때): 한 줄에 열 칸, 금은 긋지 않는다 */
+.dr-corridor.compact {
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 2px 3px;
+}
+
+.dr-corridor.compact .dr-door {
+  gap: 1px;
+  padding: 1px 0 2px;
+  border-width: 2px;
+}
+
+.dr-corridor.compact .dr-frame {
+  width: 56%;
+  height: 22px;
+  border-width: 2px;
+  border-bottom-width: 0;
+  border-radius: 5px 5px 0 0;
+}
+
+.dr-corridor.compact .dr-panel::after {
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+}
+
+.dr-corridor.compact .dr-door.chosen {
+  border: 5px double #1c7ed6;
+}
+
+/* 이 문은 누가 만질까요?: 위에 문 하나, 아래에 문지기들 */
+.dr-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.dr-target {
+  display: flex;
+  justify-content: center;
+}
+
+.dr-door.big {
+  min-width: 104px;
+}
+
+.dr-door.big .dr-no {
+  font-size: 26px;
+}
+
+.dr-door.big .dr-frame {
+  width: 66px;
+  height: 84px;
+}
+
+.dr-keepers {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+
+.dr-keeper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 50px;
+  margin: 0;
+  padding: 2px 0;
+  border: 3px solid #9aa5b1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2933;
+  font: inherit;
+}
+
+button.dr-keeper {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.dr-keeper:focus-visible {
+  outline: 4px solid #1c7ed6;
+  outline-offset: 1px;
+}
+
+.dr-keeper-face {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.dr-keeper-no {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.dr-keeper.found {
+  border: 6px double #2b8a3e;
+  background: #ebfbee;
+}
+
+/* 찾은 문지기의 체크 표시 */
+.dr-keeper.found::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  right: 3px;
+  width: 6px;
+  height: 12px;
+  border: solid #2b8a3e;
+  border-width: 0 4px 4px 0;
+  transform: rotate(45deg);
+}
+
+.dr-keeper.refused {
+  border: 3px dashed #a61e4d;
+}
+
+/* 짝 지어 보기(오른쪽 칸)와 "왜 그럴까?"의 짝 */
+.dr-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.dr-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  background: #e9ecef;
+}
+
+.dr-pair.alone {
+  flex-basis: 100%;
+}
+
+.dr-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  min-height: 52px;
+  padding: 2px 4px;
+  border: 3px solid #52606d;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.dr-chip.alone {
+  border: 7px double #1f2933;
+  background: #fff9db;
+}
+
+.dr-chip.off {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.dr-chip.empty {
+  border-style: dashed;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.dr-link {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: #52606d;
+}
+
+.dr-alone-note {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.dr-keeper-line {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* "왜 그럴까?"의 문 하나가 바뀌어 가는 모습 */
+.dr-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+
+.dr-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 60px;
+}
+
+.dr-step-who {
+  min-height: 26px;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.dr-step-no {
+  min-height: 22px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dr-step .dr-door {
+  width: 100%;
+}
+
+.dr-step .dr-frame {
+  width: 40px;
+  height: 60px;
+}
+
+.dr-arrow {
+  align-self: center;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: #52606d;
+}
+
+/* "왜 그럴까?"와 풀이의 그림 */
+.dr-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 600px);
+}
+
+.dr-figure > div {
+  width: 100%;
+}
+
+.dr-figure .dr-pairs {
+  justify-content: center;
+}
+
+.dr-figure .dr-corridor.compact .dr-door {
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+}
+
+.dr-figure .dr-corridor.compact .dr-frame {
+  height: 12px;
+}
+
+/* 처음 화면, 판 고르기, 하던 판 띠, 공책의 작은 그림: 번호와 금 없이 문만(깃발은 보인다) */
+.dr-corridor.small {
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 2px;
+}
+
+.dr-corridor.small .dr-tally {
+  display: none;
+}
+
+.dr-corridor.small .dr-no {
+  min-height: 0;
+  font-size: 0;
+}
+
+.dr-corridor.small .dr-door {
+  min-height: 0;
+  padding: 0;
+  border-width: 1px;
+}
+
+.dr-corridor.small .dr-frame {
+  width: 80%;
+  height: 16px;
+  border-width: 2px;
+  border-bottom-width: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+.dr-corridor.small.compact .dr-frame {
+  height: 6px;
+  border-width: 1px;
+}
+
+.dr-corridor.small .dr-panel::after,
+.dr-corridor.small .dr-cloth {
+  display: none;
+}
+
+.dr-who.small .dr-door.big {
+  min-width: 0;
+}
+
+.dr-who.small .dr-door.big .dr-frame {
+  width: 44px;
+  height: 56px;
+}
+
+.dr-who.small .dr-tally {
+  display: none;
+}
+
+.door-picture > .dr-corridor,
+.door-picture > .dr-who {
+  align-self: center;
+}
+
+.level .dr-corridor.small,
+.level .dr-who.small {
+  width: 200px;
+}
+
+.resume .dr-corridor.small {
+  width: 180px;
+}
+
+/* 공책의 그림은 하던 판 띠보다 크게, 문이 서른 개까지면 번호도 적는다 */
+.resume.note-picture .dr-corridor.small {
+  display: grid;
+  width: 280px;
+  gap: 3px;
+}
+
+.resume.note-picture .dr-corridor.small:not(.compact) .dr-no {
+  font-size: 18px;
+}
+
+.resume.note-picture .dr-corridor.small:not(.compact) .dr-frame {
+  height: 34px;
+}
+
+.resume.note-picture .dr-corridor.small.compact .dr-frame {
+  height: 10px;
+}
+
+.menu-picture .dr-corridor.small {
+  width: 100%;
+}
+
+/* 직접 만들기: 왼쪽 칸에 문의 수와 걷는 문지기, 가운데에 선생님이 보낸 복도 */
+/* 문이 백 개면 열 줄이 칸보다 길어서(규칙 글이 위에 있다) 위아래로 굴린다. 문 칸은 44px보다 작아지지 않는다 */
+.board-area.dr-make-area {
+  align-items: flex-start;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+#doors-make-board {
+  width: 100%;
+}
+
+.dr-tens .btn {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.btn.dr-keep {
+  font-size: 20px;
+}

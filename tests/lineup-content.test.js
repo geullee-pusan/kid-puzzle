@@ -48,9 +48,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="lineup-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="lineup-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="lineup-title"', 'id="make-title"'), part('id="lineup-tool"', 'id="why"'), part('id="lineup-board"', 'board-foot'), count, pad, part('id="make-lineup"', '<script')].map(visibleText).join(' ');
+const pad = part('id="lineup-pad"', 'id="doors-pad"');
+const count = part('id="lineup-count"', 'id="doors-count"');
+const own = [part('id="lineup-title"', 'id="doors-title"'), part('id="lineup-tool"', 'id="doors-tool"'), part('id="lineup-board"', 'id="doors-board"'), count, pad, part('id="make-lineup"', 'id="make-doors"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 이름(생각의 이름과 수학의 이름)은 끝 장에만 */
@@ -112,7 +112,7 @@ test('규칙 설명은 세 문장 안이고, 화살표가 이긴 팀에서 진 �
   assert.match(T.rules.insert, /받침이 있는 팀은 움직이지 않아요\./);
   assert.match(code, /ruleLine: \(round\) => T\.rules\[round\.board\.kind\],/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 72);
+  assert.equal(guides.length, 73);
   const mine = guides[71];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^팀의 수를 고르고, 두 팀마다 누가 이겼는지 정해요\./);
@@ -226,7 +226,7 @@ test('끼워 넣기 자리 보기: 고른 팀과 겨룬 사실만 적고(어디�
   assert.deepEqual(T.tags, { win: '이김', lose: '짐' });
   assert.match(code, /const facts = versusOf\(round\.board, round\.line, round\.picked\);/);
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.toolShown \? 1 : 0\),/);
-  assert.match(part('id="lineup-tool"', 'id="why"'), /id="lineup-tool" class="btn wide" type="button" aria-pressed="false" hidden>끼워 넣기 자리 보기</);
+  assert.match(part('id="lineup-tool"', 'id="doors-tool"'), /id="lineup-tool" class="btn wide" type="button" aria-pressed="false" hidden>끼워 넣기 자리 보기</);
   assert.doesNotMatch(T.status.versus, /자리|세워|넣어/);
   // 글(이김, 짐)과 두 겹 테두리, 점선 테두리(색만으로 알리지 않는다)
   assert.match(css, /\.lu-card\.under \{[^}]*stroke-dasharray/);
@@ -238,7 +238,7 @@ test('모두 찾기와 직접 만들기: 찾은 줄을 모으고, 선생님은 �
   assert.match(code, /const total = countLines\(board\);/);
   assert.match(code, /const line = insertionLine\(board\);/);
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-lineup"', '<script');
+  const make = part('id="make-lineup"', 'id="make-doors"');
   for (const id of ['lineup-make-fewer', 'lineup-make-teams', 'lineup-make-more', 'lineup-make-board', 'lineup-make-pairs', 'lineup-make-solve', 'lineup-make-result', 'lineup-make-play', 'lineup-make-line']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="lineup-make-solve"[^>]*>선생님, 세워 보세요</);
   assert.match(make, /id="lineup-make-play"[^>]*>내가 해 볼래요</);
@@ -254,13 +254,12 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   }
   assert.ok(visibleText(part('id="lineup-title"', '</section>')).includes(T.home.ask.small));
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-lineup-make" class="menu-item"/);
-  // 카드는 세 자리 맞히기 다음, 퍼즐 만들기 앞이다
+  // 카드는 세 자리 맞히기 다음이다
   assert.ok(html.indexOf('id="guess3-title"') < html.indexOf('id="lineup-title"'));
-  assert.ok(html.indexOf('id="lineup-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 세 자리 맞히기 다음)
-  assert.match(read('src/main.js'), /guess3: createGuess3\(frame\), lineup: createLineup\(frame\) \};/);
+  // 틀이 형식을 안다(세 자리 맞히기 다음)
+  assert.match(read('src/main.js'), /guess3: createGuess3\(frame\), lineup: createLineup\(frame\), /);
   assert.match(read('src/check-main.js'), /\['lineup', '한 줄 세우기'\]/);
-  assert.match(read('src/core/smaller.js'), /guess3: smallerGuess3, lineup: smallerLineup \};/);
+  assert.match(read('src/core/smaller.js'), /guess3: smallerGuess3, lineup: smallerLineup, /);
   assert.match(code, /smaller: \(round, turn\) => smallerLineup\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /\$\('undo'\)\.hidden = false;\s*\$\('reset'\)\.hidden = false;/);
@@ -270,6 +269,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 그림 이름은 lu-로 시작한다(다른 형식의 이름과 겹치지 않는다)
   for (const name of new Set([...board.matchAll(/'(lu-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('lu-'));
   assert.doesNotMatch(read('src/app.css').replace(/\/\* ---- 한 줄 세우기[\s\S]*$/, ''), /\.lu-/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 문지기와 문/, ''), /\.lu-/);
 });
 
 test('화면: 그림의 점, 줄의 카드와 자리, 직접 만들기의 두 팀 단추가 1180×820 화면에서 44픽셀을 넘는다(일곱 팀 판까지)', () => {
