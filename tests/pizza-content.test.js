@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="pizza-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="pizza-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="pizza-title"', 'id="make-title"'), part('id="pizza-meet"', 'id="why"'), part('id="pizza-board"', 'board-foot'), count, pad, part('id="make-pizza"', '<script')].map(visibleText).join(' ');
+const pad = part('id="pizza-pad"', 'id="tetra-pad"');
+const count = part('id="pizza-count"', 'id="tetra-count"');
+const own = [part('id="pizza-title"', 'id="tetra-title"'), part('id="pizza-meet"', 'id="tetra-colour"'), part('id="pizza-board"', 'id="tetra-board"'), count, pad, part('id="make-pizza"', 'id="make-tetra"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 마지막 "왜 그럴까?" 장과 그 표의 식(수학의 이름과 식을 붙이는 곳) */
@@ -132,7 +132,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 직접 
   // 첫 단계의 규칙은 가장 많이 자르기다. 몇 조각까지 되는지는 말하지 않는다
   assert.doesNotMatch(T.rules.most, /\d/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 62);
+  assert.equal(guides.length, 63);
   const mine = guides[61];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^테두리의 두 점을 이어 피자를 일곱 번까지 잘라요\./);
@@ -265,7 +265,7 @@ test('풀이와 직접 만들기: 한 가지 자르기를 조각과 만나는 �
   // 직접 만든 판의 그림: 그은 선, 조각, 만나는 점(선생님이 센 뒤에 조각을 칠한다)
   const cuts = readCuts('0-8 4-12 2-10 1-6');
   assert.deepEqual([eulerPieces(cuts), bruteMeetCount(cuts), mostOf(4)], [9, 3, 11]);
-  const make = part('id="make-pizza"', '<script');
+  const make = part('id="make-pizza"', 'id="make-tetra"');
   for (const id of ['pizza-make-count', 'pizza-make-undo', 'pizza-make-clear', 'pizza-make-board', 'pizza-make-solve', 'pizza-make-result', 'pizza-make-play']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="pizza-make-solve"[^>]*>선생님, 세어 보세요</);
   assert.match(make, /id="pizza-make-play"[^>]*>내가 해 볼래요</);
@@ -281,17 +281,17 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(visibleText(part('id="pizza-title"', '</section>')).includes(T.home.ask.most));
   assert.ok(visibleText(part('id="pizza-title"', '</section>')).includes(T.title));
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-pizza-make" class="menu-item"/);
-  assert.match(part('id="pizza-meet"', 'id="why"'), /aria-pressed="false" hidden>만나는 점 세기</);
+  assert.match(part('id="pizza-meet"', 'id="tetra-colour"'), /aria-pressed="false" hidden>만나는 점 세기</);
   assert.equal(T.tool.off, '만나는 점 세기');
   // 사다리에 안 되는 판이 없어서 "불가능해요" 단추가 없다
   assert.doesNotMatch(pad, /불가능/);
   // 카드는 기차 비켜 가기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="train-title"') < html.indexOf('id="pizza-title"'));
   assert.ok(html.indexOf('id="pizza-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 기차 비켜 가기 다음)
-  assert.match(read('src/main.js'), /train: createTrain\(frame\), pizza: createPizza\(frame\) \};/);
+  // 틀이 형식을 안다(기차 비켜 가기 다음)
+  assert.match(read('src/main.js'), /train: createTrain\(frame\), pizza: createPizza\(frame\), /);
   assert.match(read('src/check-main.js'), /\['pizza', '직선으로 피자 자르기'\]/);
-  assert.match(read('src/core/smaller.js'), /train: smallerTrain, pizza: smallerPizza \};/);
+  assert.match(read('src/core/smaller.js'), /train: smallerTrain, pizza: smallerPizza, /);
   assert.match(code, /smaller: \(round, turn\) => smallerPizza\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /\$\('undo'\)\.hidden = false;\s*\$\('reset'\)\.hidden = false;/);

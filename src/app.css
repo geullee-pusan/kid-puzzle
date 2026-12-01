@@ -22828,3 +22828,352 @@ button.dx-option {
   min-width: 80px;
   height: 46px;
 }
+
+/* ---- 네 칸 다섯 가지를 한 번씩: 판, 놓인 조각, 바둑판 색칠, 쟁반, 끄는 조각, 칠하는 판 ----
+   색만으로 알리지 않는다. 조각은 종류마다 색이 다르고 굵은 테두리로 하나씩 가른다. 색칠은 진한 칸에 동그라미, 옅은 칸에 세모를 함께 그린다.
+   마름모(펼쳐 보는 칸)는 금빛 마름모, 짚는 칸은 굵은 점선 테두리, 끄는 동안 놓일 자리는 굵은 테두리(놓을 수 없으면 점선)다.
+   판과 쟁반에서는 끌어도 화면이 굴러가지 않는다(touch-action: none). 판의 칸은 1180×820 화면에서 가장 큰 판(가로 10칸)도 44px을 넘는다. */
+.board-area > #tetra-board {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+#tetra-grid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tt-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tt-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 칸 하나가 너무 커지지 않게 한다 */
+  max-width: calc(var(--w) * 104px);
+  max-height: calc(var(--h) * 104px);
+}
+
+.tt-grid.small .tt-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.tt-grid.live .tt-svg {
+  touch-action: none;
+  user-select: none;
+}
+
+.tt-cell {
+  fill: #fff8e6;
+  stroke: #adb5bd;
+  stroke-width: 3;
+}
+
+.tt-cell.tt-c0 {
+  fill: #a5b4c4;
+}
+
+.tt-cell.tt-c1 {
+  fill: #fdfdfd;
+}
+
+.tt-cell.painted {
+  fill: #5c7cfa;
+  stroke: #364fc7;
+}
+
+.tt-cell.blank {
+  fill: #f8f9fa;
+  stroke: #ced4da;
+}
+
+.tt-piece {
+  stroke: #212529;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.tt-kind-long {
+  fill: #74c0fc;
+}
+
+.tt-kind-square {
+  fill: #ffd43b;
+}
+
+.tt-kind-tee {
+  fill: #b197fc;
+}
+
+.tt-kind-bend {
+  fill: #8ce99a;
+}
+
+.tt-kind-zig {
+  fill: #ffa8a8;
+}
+
+.tt-mark {
+  fill: none;
+  stroke: #1f2933;
+  stroke-width: 5;
+}
+
+.tt-mark.on-piece {
+  fill: rgb(255 255 255 / 0.7);
+  stroke: #1f2933;
+}
+
+.tt-ring {
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 8;
+  stroke-dasharray: 14 7;
+}
+
+.tt-pivot {
+  fill: var(--gold);
+  stroke: #7a4b00;
+  stroke-width: 6;
+}
+
+.tt-ghost {
+  fill: rgb(28 126 214 / 0.18);
+  stroke: var(--accent);
+  stroke-width: 9;
+  stroke-linejoin: round;
+}
+
+.tt-ghost.bad {
+  fill: rgb(224 49 49 / 0.12);
+  stroke: #e03131;
+  stroke-dasharray: 16 10;
+}
+
+.tt-piece,
+.tt-mark,
+.tt-ring,
+.tt-pivot,
+.tt-ghost {
+  pointer-events: none;
+}
+
+.tt-cell-group:focus-visible {
+  outline: none;
+}
+
+.tt-cell-group:focus-visible .tt-cell {
+  stroke: var(--gold);
+  stroke-width: 8;
+}
+
+/* 쟁반: 조각마다 단추 하나(1180×820 화면에서 88px) */
+.tt-tray {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tt-slot {
+  width: 88px;
+  height: 88px;
+  padding: 4px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.tt-slot.selected {
+  border: 4px solid var(--bar);
+  background: #e7f5ff;
+}
+
+.tt-slot.placed {
+  border-style: dashed;
+  cursor: default;
+}
+
+.tt-slot.placed .tt-piece {
+  fill: #f1f3f5;
+  stroke: #adb5bd;
+  stroke-dasharray: 18 12;
+}
+
+.tt-slot-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tt-slot:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* 끄는 동안 손가락 위에 뜨는 조각 */
+.tt-float {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.85;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.3));
+}
+
+.tt-float svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 판 아래: 할 일 한 줄과 수 두 줄의 자리를 늘 잡아 둔다(색칠을 켜도 판의 크기가 바뀌지 않는다) */
+.board-foot:has(> #tetra-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+#tetra-count .block-numbers {
+  min-height: 48px;
+  align-content: flex-start;
+  gap: 0 18px;
+}
+
+/* 오른쪽 칸: 조각 하나 바꾸기의 단추(한 줄에 다섯), 모든 경우의 작은 판(한 줄에 둘) */
+.tt-swap-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn.tt-swap-item {
+  min-height: 56px;
+  padding: 2px;
+}
+
+.btn.tt-swap-item svg {
+  display: block;
+  width: 100%;
+  height: 48px;
+}
+
+.btn.tt-swap-item[aria-pressed='true'] {
+  border: 4px solid var(--bar);
+  background: #e7f5ff;
+}
+
+#tetra-swap-box h2,
+#tetra-cases-box h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+#tetra-swap-box .pad-note {
+  margin: 0;
+}
+
+.figure-row.tt-cases-row {
+  gap: 8px;
+}
+
+/* 풀이, "왜 그럴까?", 모든 경우의 그림 */
+.tt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 판 위의 종이에 한 줄에 석 장(사이 28px) */
+  width: min(calc((100% - 60px) / 3), 200px);
+}
+
+.tt-card > .tt-grid {
+  height: 130px;
+}
+
+.tt-card.mid {
+  width: min(46%, 300px);
+}
+
+.tt-card.mid > .tt-grid {
+  height: 200px;
+}
+
+.tt-card.big {
+  width: min(100%, 440px);
+}
+
+.tt-card.big > .tt-grid {
+  height: 320px;
+}
+
+.tt-card.mini {
+  width: calc(50% - 4px);
+}
+
+.tt-card.mini > .tt-grid {
+  height: 100px;
+}
+
+.tt-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기, 처음 화면의 작은 그림 */
+.door-picture > .tt-grid {
+  height: 100%;
+}
+
+.resume .tt-grid.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .tt-grid.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .tt-grid {
+  height: 76px;
+}
+
+.resume.note-picture .tt-grid.small {
+  width: 100%;
+  height: 110px;
+}
+
+/* 직접 만들기 */
+#make-tetra .board-area > .tt-grid {
+  align-self: stretch;
+  height: auto;
+}
+
+.tt-make-count {
+  margin: 0;
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.tt-make-picture {
+  display: flex;
+  justify-content: center;
+}
+
+.tt-make-picture .tt-card {
+  width: 100%;
+}

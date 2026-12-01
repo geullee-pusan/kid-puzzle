@@ -96,6 +96,7 @@ function drawCounts() {
     ['diagonal', '대각선이 지나는 칸'],
     ['train', '기차 비켜 가기'],
     ['pizza', '직선으로 피자 자르기'],
+    ['tetra', '네 칸 다섯 가지를 한 번씩'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

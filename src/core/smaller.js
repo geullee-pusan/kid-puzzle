@@ -108,6 +108,8 @@ import { smallBoards as smallTrainBoards } from './train-ladder.js';
 import { checkBoard as checkTrain } from './train.js';
 import { smallBoards as smallPizzaBoards } from './pizza-ladder.js';
 import { checkBoard as checkPizza } from './pizza.js';
+import { smallBoards as smallTetraBoards, solveOnce as solveTetra } from './tetra-ladder.js';
+import { checkBoard as checkTetra } from './tetra.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1275,5 +1277,16 @@ export function smallerPizza(origin, turn = 0) {
   if (!origin.board || checkPizza(origin.board) !== null) return null;
   return wrap(pickByTurn(smallPizzaBoards(origin), true, turn));
 }
+// ---- 네 칸 다섯 가지를 한 번씩: 조각 두세 개로 덮는 더 작은 모양 ----
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza };
+/**
+ * 조각 두세 개로 덮는 더 작은 모양에서 같은 물음을 낸다(src/core/tetra-ladder.js의 smallBoards).
+ * 덮이는 판에서는 그 판의 한 가지 덮는 법에서 조각 셋이나 둘로 된 이어진 부분, 조각 하나 바꾸기 판에서는 조각 셋의 작은 직사각형에서 바꾸기,
+ * 안 되는 판에서는 덮이는 작은 판부터, 같은 까닭으로 안 되는 작은 판과 번갈아 낸다. 조각이 셋 이하인 판에는 더 작은 판이 없다.
+ */
+export function smallerTetra(origin, turn = 0) {
+  if (!origin.board || checkTetra(origin.board) !== null) return null;
+  return wrap(pickByTurn(smallTetraBoards(origin), solveTetra(origin.board).possible, turn));
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra };
