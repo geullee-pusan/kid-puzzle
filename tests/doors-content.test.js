@@ -83,13 +83,33 @@ test('한 일과 사실만 말한다. 판정하는 말, 칭찬 낱말이 없다.
   assert.equal(fill(T.play.other, { k: 3, no: '3, 6, 9' }), '3번 문지기는 3, 6, 9…번 문만 만져요.');
   assert.equal(fill(T.play['who-no'], { k: 5, no: '5, 10, 15', n: 12 }), '5번 문지기는 5, 10, 15…번 문을 만져요. 12번 문은 만지지 않아요.');
   assert.match(code, /stops\.length > 3 \? fill\(T\.play\.other, \{ k: keeper, no: listText\(stops\.slice\(0, 3\)\) \}\) : fill\(T\.play\['other-few'\], \{ k: keeper, no: listText\(stops\) \}\)/);
-  assert.match(code, /fill\(T\.play\['who-no'\], \{ k: keeper, no: listText\(stopsUntil\(keeper, door\)\), n: door \}\)/);
+  assert.ok(code.includes("fill(T.play['who-no'], { k: keeper, no: listText(shortStops(stopsUntil(keeper, door))), n: door })"));
+  // 길면 앞의 셋과 끝의 둘만: 2번 문지기와 45번 문은 2, 4, 6, …, 44, 46
+  assert.ok(code.includes('const shortStops = (stops) => (stops.length > 5 ? [...stops.slice(0, 3), T.words.more, ...stops.slice(-2)] : stops);'));
+  assert.equal(T.words.more, '…');
   // 판이 끝나는 곳은 하나뿐이다
   assert.equal([...code.matchAll(/frame\.finish\(/g)].length, 1);
   // "불가능해요" 단추가 없다(어느 판이나 끝이 있다)
   assert.doesNotMatch(pad, /불가능해요/);
   // 판 아래에는 누른 수, 무른 수를 적지 않는다
   for (const line of code.split('\n')) if (/textContent/.test(line)) assert.doesNotMatch(line, /undoCount|resetCount|wrongCount|moveCount|tapCount|offCount|tryCount/, line.trim());
+});
+
+test('받지 않은 문이나 꼭 맞지 않은 깃발에 한 말은, 판이 움직이면 지금 판의 사실 한 줄로 덮는다', () => {
+  assert.equal(fill(T.play.tapped, { k: 2, n: 4 }), '2번 문지기가 4번 문을 만졌어요.');
+  assert.equal(fill(T.play.sent, { k: 3 }), '3번 문지기가 지나갔어요.');
+  assert.equal(fill(T.play['flag-on'], { n: 4 }), '4번 문에 깃발을 꽂았어요.');
+  assert.equal(fill(T.play['flag-off'], { n: 4 }), '4번 문의 깃발을 뺐어요.');
+  assert.equal(fill(T.play['who-yes'], { k: 3, n: 12 }), '3번 문지기는 12번 문을 만져요.');
+  // 덮는 말은 그 뒤에 더 움직여도 틀린 말이 되지 않는 사실이다(지금까지의 수를 세지 않는다)
+  for (const key of ['tapped', 'sent', 'flag-on', 'flag-off', 'who-yes']) assert.doesNotMatch(T.play[key], /\{k\}개|\{k\}명|지금까지/);
+  // 앞의 한 일에 대한 말은 모두 sayAbout으로 하고, 판을 움직이는 곳마다 moved를 부른다
+  assert.equal([...code.matchAll(/sayAbout\(/g)].length, 4);
+  assert.match(code, /afterWalk\(round\);\s*if \(!round\.done\) moved\(fill\(T\.play\.tapped, \{ k: state\.keeper, n: door \}\)\);/);
+  assert.match(code, /afterWalk\(round\);\s*if \(!round\.done\) moved\(fill\(T\.play\.sent, \{ k: keeper \}\)\);/);
+  assert.ok(code.includes("moved(fill(T.play[marksNow(round).includes(door) ? 'flag-on' : 'flag-off'], { n: door }));"));
+  assert.ok(code.includes("moved(fill(T.play['who-yes'], { k: keeper, n: door }));"));
+  assert.match(code, /function moved\(line\) \{\s*if \(!told\) return;\s*told = false;\s*frame\.say\(line\);/);
 });
 
 test('무르기와 처음으로 뒤에는 앞의 말을 덮는 한마디를 한다. 판 아래의 한 줄과 받지 않은 문도 지운다', () => {

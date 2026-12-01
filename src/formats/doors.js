@@ -67,6 +67,7 @@ export function createDoors(frame) {
   const { $, log } = frame;
   let flash = null; // 판 아래에 잠깐 적는 한 줄. 다음에 무엇을 하면 지운다
   let refused = null; // 방금 받지 않은 문(또는 문지기). 다음에 무엇을 하면 지운다
+  let told = false; // 선생님이 방금 앞의 한 일에 대한 말(받지 않은 문, 꼭 맞지 않은 깃발)을 했는가. 판이 움직이면 그 말을 새 사실로 덮는다
   let fresh = null; // 방금 한 일의 움직임: 'walk'(문지기를 보냈다), 'sweep'(가린 천을 걷거나 자물쇠가 열렸다). 한 번 그릴 때만 움직인다
   let moving = false; // 지금 움직이는 중인가("바로 보기" 단추)
   let draft = null; // 직접 만들기에서 만들던 판 { n, keep, upto }
@@ -311,6 +312,7 @@ export function createDoors(frame) {
       frame.note('mark', { door });
       draw();
       frame.persist();
+      moved(fill(T.play[marksNow(round).includes(door) ? 'flag-on' : 'flag-off'], { n: door }));
       return;
     }
     if (board.kind !== 'walk') return;
@@ -331,14 +333,31 @@ export function createDoors(frame) {
       refused = door;
       draw();
       frame.keep();
-      frame.say(fact === 'again' ? fill(T.play.again, { k: state.keeper, n: door }) : otherLine(board, state.keeper));
+      sayAbout(fact === 'again' ? fill(T.play.again, { k: state.keeper, n: door }) : otherLine(board, state.keeper));
       return;
     }
     step(round, { tap: door });
     round.tapCount += 1;
     frame.note('tap', { door, keeper: state.keeper });
     afterWalk(round);
+    if (!round.done) moved(fill(T.play.tapped, { k: state.keeper, n: door }));
   }
+
+  /** 앞의 한 일에 대한 말을 했다 */
+  function sayAbout(line) {
+    told = true;
+    frame.say(line);
+  }
+
+  /** 판이 움직였다: 앞의 한 일에 대한 말이 남아 있으면 지금 판의 사실 한 줄로 덮는다 */
+  function moved(line) {
+    if (!told) return;
+    told = false;
+    frame.say(line);
+  }
+
+  /** 문지기가 만지는 문이 길면 앞의 셋과 끝의 둘만(사이는 "…") */
+  const shortStops = (stops) => (stops.length > 5 ? [...stops.slice(0, 3), T.words.more, ...stops.slice(-2)] : stops);
 
   /** 받지 않은 문: 지금 문지기가 만지는 문(셋이 넘으면 앞의 셋과 "…") */
   function otherLine(board, keeper) {
@@ -364,6 +383,7 @@ export function createDoors(frame) {
     frame.note('start', { marks: walkOf(round).marks });
     draw();
     frame.persist();
+    told = false;
     frame.say(T.play.started);
   }
 
@@ -371,11 +391,13 @@ export function createDoors(frame) {
   function send(all) {
     const { round } = frame;
     if (!round || round.done || round.board.kind !== 'walk' || walkOf(round).phase !== 'walk') return;
+    const { keeper } = walkOf(round);
     step(round, all ? 'all' : 'walk');
     round.sendCount += 1;
     frame.note('send', { all });
     fresh = 'walk';
     afterWalk(round);
+    if (!round.done) moved(fill(T.play.sent, { k: keeper }));
   }
 
   /** "바로 보기": 움직임을 멈추고 지금 모습을 그린다 */
@@ -422,7 +444,7 @@ export function createDoors(frame) {
     const parts = [];
     if (wrong.length > 0) parts.push(fill(T.play['odd-wrong'], { n: wrong.length }));
     if (missing.length > 0) parts.push(fill(T.play['odd-missing'], { n: missing.length }));
-    frame.say(parts.join(' '));
+    sayAbout(parts.join(' '));
   }
 
   // ---- 이 문은 누가 만질까요? ----
@@ -445,7 +467,7 @@ export function createDoors(frame) {
       refused = keeper;
       draw();
       frame.keep();
-      frame.say(fill(T.play['who-no'], { k: keeper, no: listText(stopsUntil(keeper, door)), n: door }));
+      sayAbout(fill(T.play['who-no'], { k: keeper, no: listText(shortStops(stopsUntil(keeper, door))), n: door }));
       return;
     }
     step(round, { keeper });
@@ -454,9 +476,10 @@ export function createDoors(frame) {
       complete(round, listText([...found, keeper].sort((a, b) => a - b)));
       return;
     }
-    flash = fill(T.status['who-found'], { k: keeper, no: listText(stopsOf(keeper, door)) });
+    flash = fill(T.status['who-found'], { k: keeper, no: listText(shortStops(stopsOf(keeper, door))) });
     draw();
     frame.persist();
+    moved(fill(T.play['who-yes'], { k: keeper, n: door }));
   }
 
   // ---- 자물쇠: 열린 문은 몇 개일까요? ----
@@ -520,6 +543,7 @@ export function createDoors(frame) {
     draw();
     frame.persist();
     // 앞의 모습에 한 말(받지 않은 문, 닫힌 문의 수)은 이제 맞지 않을 수 있으니 덮는다
+    told = false;
     frame.say(T.play.undo);
   }
 
@@ -533,6 +557,7 @@ export function createDoors(frame) {
     frame.note('reset');
     draw();
     frame.persist();
+    told = false;
     frame.say(T.play.reset);
   }
 
@@ -852,6 +877,7 @@ export function createDoors(frame) {
       flash = null;
       refused = null;
       fresh = null;
+      told = false;
     },
     draw,
     ended() {
