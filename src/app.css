@@ -23917,3 +23917,562 @@ button.dx-option {
 #make-rhyme .ry-song-box {
   max-height: 18%;
 }
+
+/* ---- 거스름돈: 위에 선생님 지갑(점선 테두리), 가운데 계산대, 아래에 내 지갑(실선 테두리). 동전은 가지마다 무더기와 "×개수" ----
+   색만으로 알리지 않는다: 동전에는 금액을 적고, 고른 무더기는 굵은 파란 테두리와 위로 올린 모습, 도구의 사실 줄은 금빛 바탕과 테두리다 */
+.cg-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.cg-purse {
+  padding: 6px 10px;
+  border: 2px solid #c05621;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cg-purse.teacher {
+  border: 2px dashed #1c7ed6;
+}
+
+.cg-purse-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 19px;
+}
+
+.cg-purse-name {
+  font-weight: 700;
+}
+
+.cg-purse-sum {
+  color: var(--muted);
+}
+
+.cg-purse-last {
+  flex-basis: 100%;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #fff9db;
+  box-shadow: 0 0 0 2px #b08900;
+  font-weight: 700;
+}
+
+.cg-piles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 76px;
+  padding-top: 4px;
+}
+
+.cg-pile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 64px;
+  min-height: 76px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+
+button.cg-pile {
+  border-color: var(--line);
+  background: #f8f9fa;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cg-pile.picked {
+  border: 4px solid var(--accent);
+  background: #e7f5ff;
+  transform: translateY(-6px);
+}
+
+button.cg-pile:focus-visible,
+.cg-take-coin:focus-visible,
+.cg-tray-chip:focus-visible,
+.cg-add-coin:focus-visible {
+  outline: 4px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cg-pile .cg-coin-svg {
+  width: 48px;
+  height: 48px;
+}
+
+.cg-pile-count,
+.cg-chip-count {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.cg-pile-each {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #fff9db;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.cg-empty {
+  font-size: 19px;
+  color: var(--muted);
+}
+
+.cg-coin-svg {
+  display: block;
+}
+
+.cg-rim {
+  stroke-width: 4;
+}
+
+.cg-v1,
+.cg-v5 {
+  fill: #f0b98d;
+  stroke: #8a4b1f;
+}
+
+.cg-v2,
+.cg-v10 {
+  fill: #e9ecef;
+  stroke: #495057;
+}
+
+.cg-inner {
+  fill: none;
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.cg-value {
+  fill: #1f2933;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+/* 계산대: 낸 동전 → 받은 거스름돈 */
+.cg-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #f1f3f5;
+}
+
+.cg-counter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 16px;
+}
+
+.cg-shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.cg-shop-name {
+  margin-right: 4px;
+}
+
+.cg-shop .cg-coin-svg {
+  width: 26px;
+  height: 26px;
+}
+
+.cg-counter-note {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.cg-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+}
+
+.cg-slot {
+  width: 52px;
+  height: 52px;
+  border: 2px dashed var(--line);
+  border-radius: 50%;
+}
+
+.cg-paid .cg-coin-svg {
+  width: 52px;
+  height: 52px;
+}
+
+.cg-arrow {
+  width: 48px;
+  height: 24px;
+}
+
+.cg-arrow path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cg-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cg-chip .cg-coin-svg {
+  width: 40px;
+  height: 40px;
+}
+
+.cg-none {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* 오른쪽 칸: 거스름돈 고르기(받을 동전 단추는 지름 60px, 담은 동전 칩은 높이 52px), 주고받은 것 */
+.cg-back-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+}
+
+.cg-back-box h3,
+.cg-log-box h3 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.cg-chooser {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cg-take {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cg-take-coin {
+  width: 60px;
+  height: 60px;
+  padding: 2px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cg-take-coin .cg-coin-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cg-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 60px;
+  padding: 4px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+}
+
+.cg-tray-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 64px;
+  min-height: 52px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cg-tray-chip .cg-coin-svg {
+  width: 44px;
+  height: 44px;
+}
+
+.cg-log-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cg-log {
+  max-height: 180px;
+  margin: 0;
+  padding-left: 30px;
+  overflow: auto;
+  font-size: 18px;
+}
+
+/* 종이 위의 그림("왜 그럴까?", 다시 보기, 풀이)과 표 */
+.cg-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.cg-card.big {
+  width: min(100%, 540px);
+}
+
+.cg-card-picture {
+  width: 100%;
+}
+
+.cg-note {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 한 장에 그림이 둘인 종이: 계산대와 지갑을 옆으로 놓아 낮게 그린다 */
+.cg-board.card {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.cg-board.card > * {
+  flex: 1 1 140px;
+}
+
+.cg-board.card .cg-counter-note {
+  display: none;
+}
+
+.cg-board.card .cg-counter {
+  justify-content: center;
+}
+
+.cg-board.card .cg-pile {
+  width: 52px;
+  min-height: 64px;
+}
+
+.cg-board.card .cg-pile .cg-coin-svg,
+.cg-board.card .cg-paid .cg-coin-svg {
+  width: 40px;
+  height: 40px;
+}
+
+.cg-board.card .cg-piles {
+  min-height: 64px;
+}
+
+.cg-table {
+  margin: 0 auto;
+  border-collapse: collapse;
+  font-size: 20px;
+}
+
+.cg-table th,
+.cg-table td {
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.cg-table-coin .cg-coin-svg {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+}
+
+/* 작은 그림(처음 화면, 하던 판 띠, 판 고르기, 만들기 목록, 공책): 글 없이 동전만 한 닢씩 */
+.cg-board.small {
+  gap: 4px;
+}
+
+.cg-board.small .cg-purse {
+  padding: 2px 4px;
+  border-width: 1px;
+}
+
+.cg-board.small .cg-piles {
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 0;
+}
+
+.cg-board.small .cg-coin-svg {
+  width: 26px;
+  height: 26px;
+}
+
+.cg-one {
+  display: inline-flex;
+}
+
+/* 처음 화면의 카드는 그림 칸이 낮아서 두 지갑을 옆으로 놓는다 */
+.door-picture > #home-change-sample .cg-board.small {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+}
+
+.door-picture > #home-change-sample .cg-board.small .cg-coin-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.resume .cg-board.small,
+.level .cg-board.small {
+  width: 90px;
+}
+
+.resume .cg-board.small .cg-coin-svg,
+.level .cg-board.small .cg-coin-svg {
+  width: 14px;
+  height: 14px;
+}
+
+.menu-picture .cg-board.small .cg-coin-svg {
+  width: 16px;
+  height: 16px;
+}
+
+.resume.note-picture .cg-board.small {
+  width: 100%;
+}
+
+.resume.note-picture .cg-board.small .cg-coin-svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* 직접 만들기: 가게의 동전과 먼저 낼 사람 단추(왼쪽 칸에 넷이 한 줄), 지갑에 넣는 동전 단추(지름 48px) */
+.cg-make-kinds {
+  display: flex;
+  gap: 6px;
+}
+
+.btn.cg-make-kind {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.btn.cg-make-kind[aria-pressed='true'] {
+  border: 3px solid var(--accent);
+  background: #e7f5ff;
+  color: var(--ink);
+}
+
+#change-make-kinds .btn.cg-make-kind[aria-pressed='false'] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.cg-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line);
+}
+
+.cg-add-coin {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cg-add-coin::after {
+  content: '+';
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.cg-add-coin .cg-coin-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* 직접 만들기는 지갑마다 넣는 단추 줄이 있어서 무더기를 조금 작게 그린다 */
+#make-change .cg-piles {
+  min-height: 64px;
+}
+
+#make-change .cg-pile {
+  width: 56px;
+  min-height: 64px;
+}
+
+#make-change .cg-pile .cg-coin-svg {
+  width: 40px;
+  height: 40px;
+}

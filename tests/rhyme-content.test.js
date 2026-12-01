@@ -49,9 +49,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="rhyme-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="rhyme-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="rhyme-title"', 'id="make-title"'), part('id="rhyme-rounds"', 'id="why"'), part('id="rhyme-board"', 'board-foot'), count, pad, part('id="make-rhyme"', '<script')].map(visibleText).join(' ');
+const pad = part('id="rhyme-pad"', 'id="change-pad"');
+const count = part('id="rhyme-count"', 'id="change-count"');
+const own = [part('id="rhyme-title"', 'id="change-title"'), part('id="rhyme-rounds"', 'id="change-last"'), part('id="rhyme-board"', 'id="change-board"'), count, pad, part('id="make-rhyme"', 'id="make-change"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const naming = (path) => path.startsWith(`why[${T.why.length - 1}]`);
@@ -120,7 +120,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 직접 
   }
   for (const key of ['leave', 'made-leave']) assert.match(T.rules[key], /빠져요\..*마지막까지 남은 친구가 술래예요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 65);
+  assert.equal(guides.length, 66);
   const mine = guides[64];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^친구 수\(3~12명\)와 노래 낱말 수\(1~60개\)를 고르고, 원에서 깃발 친구를 눌러요\./);
@@ -221,7 +221,7 @@ test('바퀴 덜어 보기: 누구부터 짚을지 말하지 않는다. 처음 �
   assert.match(code, /if \(round\.roundsOn\) \{\s*round\.roundsShown = true;/);
   assert.match(code, /\$\('rhyme-rounds'\)\.hidden = item\.leave;/);
   assert.match(code, /\$\('rhyme-rounds'\)\.disabled = !playing;/);
-  assert.match(part('id="rhyme-rounds"', 'id="why"'), /id="rhyme-rounds" class="btn wide" type="button" aria-pressed="false" hidden>바퀴 덜어 보기</);
+  assert.match(part('id="rhyme-rounds"', 'id="change-last"'), /id="rhyme-rounds" class="btn wide" type="button" aria-pressed="false" hidden>바퀴 덜어 보기</);
   // 바퀴의 줄과 남은 낱말의 줄은 이름이 붙고, 남은 낱말의 줄은 점선 상자다
   assert.match(css, /\.ry-lap\.rest \{[^}]*border-style: dashed;/);
   assert.match(board, /row\.append\(el\('span', 'ry-lap-name', full \? rounds\.names\[lap\] : rounds\.rest\)\);/);
@@ -237,15 +237,15 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 카드는 어느 쪽이 클까 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="bigger-title"') < html.indexOf('id="rhyme-title"'));
   assert.ok(html.indexOf('id="rhyme-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 어느 쪽이 클까 다음)
-  assert.match(read('src/main.js'), /bigger: createBigger\(frame\), rhyme: createRhyme\(frame\) \};/);
+  // 틀이 형식을 안다(어느 쪽이 클까 다음)
+  assert.match(read('src/main.js'), /bigger: createBigger\(frame\), rhyme: createRhyme\(frame\), /);
   assert.match(read('src/check-main.js'), /\['rhyme', '세는 노래'\]/);
-  assert.match(read('src/core/smaller.js'), /bigger: smallerBigger, rhyme: smallerRhyme \};/);
+  assert.match(read('src/core/smaller.js'), /bigger: smallerBigger, rhyme: smallerRhyme, /);
   assert.match(code, /smaller: \(round, turn\) => smallerRhyme\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.match(code, /ruleAside: true,/);
   // 직접 만들기: 놀이 두 가지를 고르는 단추와 −, + 단추
-  assert.deepEqual([...part('id="make-rhyme"', '<script').matchAll(/data-leave="(\w+)"[^>]*>([^<]+)</g)].map((match) => [match[1], match[2]]), [['no', '세기만 해요'], ['yes', '세어 가며 빼요']]);
-  assert.equal([...part('id="make-rhyme"', '<script').matchAll(/class="btn ry-make-btn"/g)].length, 6);
+  assert.deepEqual([...part('id="make-rhyme"', 'id="make-change"').matchAll(/data-leave="(\w+)"[^>]*>([^<]+)</g)].map((match) => [match[1], match[2]]), [['no', '세기만 해요'], ['yes', '세어 가며 빼요']]);
+  assert.equal([...part('id="make-rhyme"', 'id="make-change"').matchAll(/class="btn ry-make-btn"/g)].length, 6);
 });
 
 test('화면: 친구(12명까지), 직접 만들기의 단추가 1180×820 화면에서 44픽셀을 넘는다. 색만으로 알리지 않는다', () => {

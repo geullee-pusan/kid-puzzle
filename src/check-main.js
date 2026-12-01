@@ -99,6 +99,7 @@ function drawCounts() {
     ['tetra', '네 칸 다섯 가지를 한 번씩'],
     ['bigger', '어느 쪽이 클까'],
     ['rhyme', '세는 노래'],
+    ['change', '거스름돈'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(
