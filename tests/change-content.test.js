@@ -49,9 +49,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="change-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="change-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="change-title"', 'id="make-title"'), part('id="change-last"', 'id="why"'), part('id="change-board"', 'board-foot'), count, pad, part('id="make-change"', '<script')].map(visibleText).join(' ');
+const pad = part('id="change-pad"', 'id="squares-pad"');
+const count = part('id="change-count"', 'id="squares-count"');
+const own = [part('id="change-title"', 'id="squares-title"'), part('id="change-last"', 'id="squares-slide"'), part('id="change-board"', 'id="squares-board"'), count, pad, part('id="make-change"', 'id="make-squares"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const naming = (path) => path.startsWith(`why[${T.why.length - 1}]`);
@@ -98,7 +98,7 @@ test('규칙 설명은 세 문장 안이다. 낸 동전보다 적게 받는 것�
   }
   assert.match(T.rules.bare, /1원이 없어요/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 66);
+  assert.equal(guides.length, 67);
   const mine = guides[65];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^가게의 동전을 고르고, 두 지갑에 동전을 여섯 닢까지 넣어요\./);
@@ -205,7 +205,7 @@ test('끝까지 세어 보기: 무엇을 낼지 말하지 않는다. 처음 켜�
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.lastShown \? 1 : 0\),/);
   assert.match(code, /if \(round\.lastOn\) \{\s*round\.lastShown = true;/);
   assert.match(code, /\$\('change-last'\)\.disabled = !playing;/);
-  assert.match(part('id="change-last"', 'id="why"'), /id="change-last" class="btn wide" type="button" aria-pressed="false" hidden>끝까지 세어 보기</);
+  assert.match(part('id="change-last"', 'id="squares-slide"'), /id="change-last" class="btn wide" type="button" aria-pressed="false" hidden>끝까지 세어 보기</);
   // 도구의 사실 줄은 금빛 바탕과 테두리, 동전마다의 횟수는 무더기 아래에 적는다
   assert.match(css, /\.cg-purse-last \{[^}]*box-shadow: 0 0 0 2px #b08900;/);
   assert.match(board, /if \(view\.each && view\.eachLine\) pile\.append/);
@@ -224,14 +224,14 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 카드는 세는 노래 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="rhyme-title"') < html.indexOf('id="change-title"'));
   assert.ok(html.indexOf('id="change-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 세는 노래 다음)
-  assert.match(read('src/main.js'), /rhyme: createRhyme\(frame\), change: createChange\(frame\) \};/);
+  // 틀이 형식을 안다(세는 노래 다음)
+  assert.match(read('src/main.js'), /rhyme: createRhyme\(frame\), change: createChange\(frame\), /);
   assert.match(read('src/check-main.js'), /\['change', '거스름돈'\]/);
-  assert.match(read('src/core/smaller.js'), /rhyme: smallerRhyme, change: smallerChange \};/);
+  assert.match(read('src/core/smaller.js'), /rhyme: smallerRhyme, change: smallerChange, /);
   assert.match(code, /smaller: \(round, turn\) => smallerChange\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.match(code, /ruleAside: true,/);
   // 직접 만들기: 가게의 동전 넷, 먼저 낼 사람 둘
-  assert.deepEqual([...part('id="make-change"', '<script').matchAll(/data-coin="(\d+)"[^>]*>([^<]+)</g)].map((match) => [match[1], match[2]]), [['1', '1원'], ['2', '2원'], ['5', '5원'], ['10', '10원']]);
+  assert.deepEqual([...part('id="make-change"', 'id="make-squares"').matchAll(/data-coin="(\d+)"[^>]*>([^<]+)</g)].map((match) => [match[1], match[2]]), [['1', '1원'], ['2', '2원'], ['5', '5원'], ['10', '10원']]);
   // 무르기와 처음으로는 혼자 하는 판에만 있다
   assert.match(code, /\$\('undo'\)\.hidden = !solo;\s*\$\('reset'\)\.hidden = !solo;/);
 });
