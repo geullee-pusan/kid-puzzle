@@ -49,9 +49,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="dframe-pad"', 'id="fold-pad"');
-const foot = part('id="dframe-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="dframe-title"', 'id="make-title"'), part('id="dframe-tool"', 'id="why"'), part('id="dframe-board"', 'board-foot'), foot, pad, part('id="make-dframe"', '<script')].map(visibleText).join(' ');
+const pad = part('id="dframe-pad"', 'id="snake-pad"');
+const foot = part('id="dframe-count"', 'id="snake-count"');
+const own = [part('id="dframe-title"', 'id="snake-title"'), part('id="dframe-tool"', 'id="snake-tool"'), part('id="dframe-board"', 'id="snake-board"'), foot, pad, part('id="make-dframe"', 'id="make-snake"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 
@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이다. 끌어 놓고 누르면 양쪽 끝�
   // "불가능해요"는 안 되는 판이 섞이는 판에만 있다
   assert.match(code, /const hasImpossible = \(round\) => \['target', 'big', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 76);
+  assert.equal(guides.length, 77);
   const mine = guides[75];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^도미노를 눌러 고르고, 다시 누르면 빠져요\./);
@@ -242,7 +242,7 @@ test('풀이와 직접 만들기: 되는 판은 한 가지 방법, 안 되는 �
   assert.match(code, /if \(!draft \|\| draft\.picks\.length < countOf\(draft\.n\) \|\| !picksOk\(draft\.n, draft\.picks\)\) return null;/);
   // 따져 준 뒤에 판을 고치면 앞의 판에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-dframe"', '<script');
+  const make = part('id="make-dframe"', 'id="make-snake"');
   for (const id of ['dframe-make-size', 'dframe-make-need', 'dframe-make-count', 'dframe-make-clear', 'dframe-make-picker', 'dframe-make-solve', 'dframe-make-result', 'dframe-make-play', 'dframe-make-picture']) assert.ok(make.includes(`id="${id}"`), id);
   assert.deepEqual([...make.matchAll(/data-size="(\d)"/g)].map((match) => Number(match[1])), [3, 4, 5]);
   assert.match(make, /id="dframe-make-solve"[^>]*>선생님, 따져 보세요</);
@@ -261,14 +261,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸(쟁반), 
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-dframe-make" class="menu-item"/);
   assert.match(pad, /id="dframe-impossible"[^>]*>불가능해요</);
   assert.match(pad, /id="dframe-stop"[^>]*hidden>여기까지 할래요</);
-  assert.match(part('id="dframe-tool"', 'id="why"'), /aria-pressed="false" hidden>네 변 모두 더하기</);
-  // 카드는 의자 돌리기 다음, 퍼즐 만들기 앞이다
+  assert.match(part('id="dframe-tool"', 'id="snake-tool"'), /aria-pressed="false" hidden>네 변 모두 더하기</);
+  // 카드는 의자 돌리기 다음이다
   assert.ok(html.indexOf('id="chair-title"') < html.indexOf('id="dframe-title"'));
-  assert.ok(html.indexOf('id="dframe-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 의자 돌리기 다음)
-  assert.match(read('src/main.js'), /chair: createChair\(frame\), dframe: createDframe\(frame\) \};/);
+  // 틀이 형식을 안다(의자 돌리기 다음)
+  assert.match(read('src/main.js'), /chair: createChair\(frame\), dframe: createDframe\(frame\), /);
   assert.match(read('src/check-main.js'), /\['dframe', '도미노 창문'\]/);
-  assert.match(read('src/core/smaller.js'), /chair: smallerChair, dframe: smallerDframe \};/);
+  assert.match(read('src/core/smaller.js'), /chair: smallerChair, dframe: smallerDframe, /);
   assert.match(code, /smaller: \(round, turn\) => smallerDframe\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -279,6 +278,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸(쟁반), 
   for (const name of new Set([...board.matchAll(/'(df-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('df-'));
   const before = read('src/app.css').replace(/\/\* ---- 도미노 창문[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.df-|#dframe-|#make-dframe/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 제 몸에 닿지 않는 가장 긴 뱀/, ''), /\.df-|#dframe-|#make-dframe/);
 });
 
 test('화면: 도미노 자리의 칸이 가장 큰 5×5 창틀에서도, 쟁반과 고르는 칸의 도미노도 1180×820 화면에서 44픽셀을 넘는다. 표시는 색만이 아니다', async () => {

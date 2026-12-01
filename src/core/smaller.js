@@ -136,6 +136,8 @@ import { smallBoards as smallChairBoards, solveOnce as solveChair } from './chai
 import { checkBoard as checkChair } from './chair.js';
 import { smallBoards as smallDframeBoards, solveOnce as solveDframe } from './dframe-ladder.js';
 import { checkBoard as checkDframe } from './dframe.js';
+import { smallBoards as smallSnakeBoards } from './snake-ladder.js';
+import { checkBoard as checkSnake } from './snake.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1469,4 +1471,15 @@ export function smallerDframe(origin, turn = 0) {
   return wrap(pickByTurn(smallDframeBoards(origin), solveDframe(origin.board).possible, turn));
 }
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds, pento: smallerPento, guess3: smallerGuess3, lineup: smallerLineup, doors: smallerDoors, pentogame: smallerPentogame, chair: smallerChair, dframe: smallerDframe };
+// ---- 제 몸에 닿지 않는 가장 긴 뱀: 빈칸이 더 적은 같은 종류의 판 ----
+
+/**
+ * 가로나 세로를 줄인 같은 종류의 판(줄 판은 더 짧은 줄 판, 출발 칸이 정해진 판은 같은 갈래의 출발 칸, 돌이 있는 판은 돌이 있는 판).
+ * 빈칸이 다섯 칸보다 적은 판은 내지 않는다(src/core/snake-ladder.js의 smallBoards). 안 되는 판이 없는 형식이라 되는 판만 낸다.
+ */
+export function smallerSnake(origin, turn = 0) {
+  if (!origin.board || checkSnake(origin.board) !== null) return null;
+  return wrap(pickByTurn(smallSnakeBoards(origin), true, turn));
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds, pento: smallerPento, guess3: smallerGuess3, lineup: smallerLineup, doors: smallerDoors, pentogame: smallerPentogame, chair: smallerChair, dframe: smallerDframe, snake: smallerSnake };

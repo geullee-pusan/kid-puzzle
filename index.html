@@ -830,6 +830,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="snake-title">
+            <h2 id="snake-title">제 몸에 닿지 않는 가장 긴 뱀</h2>
+            <div class="door-picture"><div id="home-snake-sample"></div></div>
+            <p id="home-snake-ask" class="door-ask">몸에 닿지 않는 가장 긴 뱀을 그릴 수 있을까요?</p>
+            <div class="door-foot">
+              <button id="home-snake-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-snake-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1077,6 +1087,9 @@
               <li>
                 <button id="home-dframe-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-dframe-blank"></span></span><span class="menu-name">도미노 창문</span></button>
               </li>
+              <li>
+                <button id="home-snake-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-snake-blank"></span></span><span class="menu-name">제 몸에 닿지 않는 가장 긴 뱀</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1282,6 +1295,9 @@
           <!-- 도미노 창문: 모서리 칸을 굵은 점선으로 짚고 판 아래에 창틀의 점 모두, 모서리 네 칸의 점, 네 변을 모두 더한 수를 적는 도구.
                될지 안 될지, 세 수 사이의 관계는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 글은 대본에서 받는다 -->
           <button id="dframe-tool" class="btn wide" type="button" aria-pressed="false" hidden>네 변 모두 더하기</button>
+          <!-- 제 몸에 닿지 않는 가장 긴 뱀: 몸에 옆으로 닿아 뱀이 이제 쓸 수 없는 빈칸에 빗금을 긋고 판 아래에 그 수를 적는 도구.
+               무엇을 하라고는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 글은 대본에서 받는다 -->
+          <button id="snake-tool" class="btn wide" type="button" aria-pressed="false" hidden>닿는 칸 보기</button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1534,6 +1550,9 @@
             <!-- 도미노 창문: 가운데가 빈 네모 창틀(점선 도미노 자리), 놓인 도미노(점), 변 바깥 가운데에 변마다의 합.
                  쟁반은 오른쪽 칸에 있고, 도미노를 끌어 자리에 놓는다. 그림은 src/ui/dframe-board.js가 그린다 -->
             <div id="dframe-board" hidden></div>
+            <!-- 제 몸에 닿지 않는 가장 긴 뱀: 모눈 칸, 돌, 출발 칸(굵은 점선 동그라미), 뱀(가늘어지는 꼬리, 칸마다 무늬, 눈이 있는 머리).
+                 머리에서 이웃한 칸으로 끌거나 다음 칸을 누르면 뱀이 자란다. 그림은 src/ui/snake-board.js가 그린다 -->
+            <div id="snake-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -1962,6 +1981,16 @@
                 <span id="dframe-best-line" hidden><span id="dframe-best-max">지금까지 만든 가장 큰 합</span><span id="dframe-best-min" hidden>지금까지 만든 가장 작은 합</span> <strong id="dframe-best"></strong></span>
                 <span id="dframe-sum-line" class="df-off">점 모두 <strong id="dframe-all"></strong>, 모서리 네 칸 <strong id="dframe-corner"></strong></span>
                 <span id="dframe-four-line" class="df-off">네 변을 모두 더하면 <strong id="dframe-four"></strong></span>
+              </span>
+            </span>
+            <!-- 제 몸에 닿지 않는 가장 긴 뱀: 윗줄에 할 일이나 사실 한 줄(받지 않은 까닭, 머리가 더 갈 칸이 없는지), 그 아래에 지금 뱀의 길이와
+                 지금까지 그린 가장 긴 뱀. "닿는 칸 보기"를 켜면 몸에 닿는 빈칸의 수. 시계는 없다 -->
+            <span id="snake-count" class="count tile-count block-count" hidden>
+              <span id="snake-status" class="tile-status" aria-live="polite"></span>
+              <span class="block-numbers">
+                <span>뱀의 길이 <strong id="snake-length">0</strong>칸</span>
+                <span id="snake-best-line" hidden>지금까지 가장 긴 뱀 <strong id="snake-best"></strong>칸</span>
+                <span id="snake-touched-line" class="sn-off">몸에 닿는 빈칸 <strong id="snake-touched"></strong>칸</span>
               </span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
@@ -3437,6 +3466,36 @@
             <div id="dframe-maybe" class="choices">
               <p class="pad-note">안 되는 판 같으면 ‘불가능해요’ 단추를 눌러요.</p>
               <button id="dframe-impossible" class="btn huge" type="button">불가능해요</button>
+            </div>
+          </div>
+          <!-- 제 몸에 닿지 않는 가장 긴 뱀: 그리는 법, 줄 판의 표와 짐작(맞다 다르다 하지 않는다), "여기까지 할래요" -->
+          <div id="snake-pad" class="pad" hidden>
+            <div id="snake-how">
+              <h2>그리는 법</h2>
+              <p class="pad-note">머리에서 옆 칸으로 끌거나 다음 칸을 눌러요. 바로 뒤 칸으로 되돌아 끌면 한 칸 줄어요.</p>
+            </div>
+            <div id="snake-strip" class="sn-strip" hidden>
+              <table class="sn-table">
+                <caption id="snake-table-title"></caption>
+                <tbody id="snake-table-rows"></tbody>
+              </table>
+              <div id="snake-guess-box" class="choices">
+                <h2 id="snake-guess-ask"></h2>
+                <p class="pad-note">짐작은 적어 두기만 해요.</p>
+                <div class="stepper sn-guess">
+                  <button id="snake-guess-fewer" class="btn" type="button" aria-label="한 칸 적게">−</button>
+                  <strong id="snake-guess-value" aria-live="polite"></strong>
+                  <button id="snake-guess-more" class="btn" type="button" aria-label="한 칸 많게">＋</button>
+                </div>
+                <div class="sn-guess-buttons">
+                  <button id="snake-guess-go" class="btn good huge" type="button">짐작 적기</button>
+                  <button id="snake-guess-skip" class="btn huge" type="button">모르겠어요</button>
+                </div>
+              </div>
+              <p id="snake-guess-line" class="pad-note best-line" hidden></p>
+            </div>
+            <div class="choices">
+              <button id="snake-stop" class="btn huge" type="button" hidden>여기까지 할래요</button>
             </div>
           </div>
           <div id="fold-pad" class="pad" hidden>
@@ -7062,6 +7121,45 @@
             <button id="dframe-make-play" class="btn huge" type="button">내가 해 볼래요</button>
             <!-- 선생님이 그린 그림: 되는 판은 가장 작은 합의 창문 한 가지, 어느 끝을 놓아도 안 되는 판은 모서리를 짚은 창틀 -->
             <div id="dframe-make-picture" class="df-make-picture"></div>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-snake" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>판의 크기</h2>
+          <div class="stepper named">
+            <span>가로</span>
+            <button id="snake-make-w-fewer" class="btn" type="button" aria-label="가로 한 칸 줄이기">−</button>
+            <strong id="snake-make-w"></strong>
+            <button id="snake-make-w-more" class="btn" type="button" aria-label="가로 한 칸 늘리기">＋</button>
+          </div>
+          <div class="stepper named">
+            <span>세로</span>
+            <button id="snake-make-h-fewer" class="btn" type="button" aria-label="세로 한 칸 줄이기">−</button>
+            <strong id="snake-make-h"></strong>
+            <button id="snake-make-h-more" class="btn" type="button" aria-label="세로 한 칸 늘리기">＋</button>
+          </div>
+          <h2>칸을 누르면</h2>
+          <div id="snake-make-tool" class="segment column">
+            <button class="btn" type="button" data-tool="rock" aria-pressed="true">돌 놓기, 빼기</button>
+            <button class="btn" type="button" data-tool="start" aria-pressed="false">출발 칸 정하기, 빼기</button>
+          </div>
+          <button id="snake-make-clear" class="btn wide" type="button">돌 모두 빼기</button>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">칸을 눌러 돌과 출발 칸을 놓아요. 다 만들면 선생님이 가장 긴 뱀이 몇 칸인지 알려 줘요. 돌 하나로 가장 긴 뱀을 얼마나 줄일 수 있을까요?</p>
+          <div class="board-area"><div id="snake-make-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="snake-make-solve" class="btn primary huge" type="button">선생님, 풀어 보세요</button>
+            <p id="snake-make-result" class="make-result" aria-live="polite"></p>
+            <button id="snake-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+            <!-- 선생님이 그린 그림: 가장 긴 뱀 하나 -->
+            <div id="snake-make-picture" class="sn-make-picture"></div>
           </div>
         </section>
       </main>

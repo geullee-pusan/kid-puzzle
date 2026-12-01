@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이고, 같은 숫자가 여러 번 나와�
   assert.match(T.rules.ask, /늘 숨은 줄이 가장 많이 남는 쪽으로 답해요/);
   assert.match(code, /ruleLine: \(round\) => fill\(T\.rules\[isAsk\(round\) \? 'ask' : 'table'\], \{ n: round\.board\.places, f: rangeOf\(round\.board\.digits\) \}\),/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 76);
+  assert.equal(guides.length, 77);
   const mine = guides[70];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 꼴을 고르고, 줄과 맞는 자리의 수를 넣어요\./);

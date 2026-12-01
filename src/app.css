@@ -28360,3 +28360,367 @@ button.dr-keeper:focus-visible {
 #make-dframe .side h2 {
   margin: 0;
 }
+
+/* ---- 제 몸에 닿지 않는 가장 긴 뱀: 모눈 칸, 돌, 출발 칸, 뱀(꼬리, 몸, 무늬, 머리), 닿는 칸의 빗금, 받지 않은 칸, 줄 판의 표와 짐작, 직접 만들기 ----
+   색만으로 알리지 않는다. 머리는 눈 두 개와 갈라진 혀, 꼬리는 가늘어지는 끝, 몸의 칸마다 동그란 무늬가 있다.
+   돌은 굵은 테두리의 둥근 돌, 출발 칸은 굵은 점선 동그라미, 닿는 칸은 빗금, 받지 않은 칸은 굵은 점선 네모와 X, 닿는 몸의 칸은 두 겹 고리다.
+   칸(100)은 1180×820 화면에서 가장 큰 6×6 판과 가장 긴 9×2 줄 판에서도 44px을 넘는다.
+   받지 않은 칸과 닿는 몸의 칸은 짧게 두 번 깜빡인 뒤 그대로 남는다(움직임을 줄이는 설정이면 깜빡이지 않는다). */
+.sn-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .sn-board,
+.door-picture > .sn-board,
+#make-snake .board-area > .sn-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.sn-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 판이 너무 커지지 않게 한다 */
+  max-width: 640px;
+  max-height: 640px;
+}
+
+.sn-board.small .sn-svg {
+  max-width: none;
+  max-height: none;
+}
+
+/* 끄는 동안 화면이 굴러가지 않는다 */
+.sn-board.live .sn-svg {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sn-board.live [role='button'] {
+  cursor: pointer;
+}
+
+.sn-cell {
+  fill: #f4f1e6;
+  stroke: #c9c1a8;
+  stroke-width: 3;
+}
+
+.sn-frame {
+  fill: none;
+  stroke: #495057;
+  stroke-width: 8;
+}
+
+.sn-rock {
+  fill: #9a9a92;
+  stroke: #3f3f3a;
+  stroke-width: 6;
+}
+
+.sn-rock-shine {
+  fill: none;
+  stroke: #e9ecef;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.sn-start {
+  fill: rgb(25 113 194 / 0.1);
+  stroke: #1971c2;
+  stroke-width: 6;
+  stroke-dasharray: 12 8;
+}
+
+/* 닿는 칸: 빗금 */
+.sn-hatch {
+  fill: none;
+  stroke: #c92a2a;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.sn-block {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 5;
+  stroke-dasharray: 10 8;
+}
+
+/* 뱀 */
+.sn-body {
+  fill: none;
+  stroke: #2f9e44;
+  stroke-width: 50;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sn-belly {
+  fill: none;
+  stroke: #8ce99a;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sn-tail {
+  fill: #2f9e44;
+}
+
+.sn-spot {
+  fill: #1b5e20;
+  stroke: #d3f9d8;
+  stroke-width: 3;
+}
+
+.sn-head {
+  fill: #2b8a3e;
+  stroke: #1b5e20;
+  stroke-width: 5;
+}
+
+.sn-eye {
+  fill: #fff;
+  stroke: #1b5e20;
+  stroke-width: 2;
+}
+
+.sn-pupil {
+  fill: #1f2933;
+}
+
+.sn-tongue {
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sn-snake.faint {
+  opacity: 0.35;
+}
+
+.sn-ring {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 9;
+  stroke-dasharray: 20 8;
+}
+
+/* 받지 않은 칸(굵은 점선 네모와 X)과 그 칸에 닿는 몸의 칸(두 겹 고리) */
+.sn-refused-box {
+  fill: rgb(224 49 49 / 0.12);
+  stroke: #c92a2a;
+  stroke-width: 7;
+  stroke-dasharray: 14 8;
+}
+
+.sn-refused-x {
+  fill: none;
+  stroke: #c92a2a;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.sn-touch {
+  fill: none;
+  stroke: #e8590c;
+  stroke-width: 6;
+}
+
+.sn-touch.inner {
+  stroke-dasharray: 8 6;
+}
+
+.sn-refused,
+.sn-touch {
+  animation: sn-blink 0.3s ease-in-out 2;
+}
+
+@keyframes sn-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-refused,
+  .sn-touch {
+    animation: none;
+  }
+}
+
+/* 표시는 누르는 것을 가로막지 않는다 */
+.sn-frame,
+.sn-rock-group,
+.sn-start,
+.sn-hatch,
+.sn-block,
+.sn-snake,
+.sn-ring,
+.sn-refused,
+.sn-touch {
+  pointer-events: none;
+}
+
+.sn-cell-group:focus {
+  outline: none;
+}
+
+.sn-cell-group:focus-visible .sn-cell {
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+
+.board-foot:has(> #snake-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* "닿는 칸 보기"를 끄면 닿는 칸의 수는 자리만 두고 감춘다 */
+.sn-off {
+  visibility: hidden;
+}
+
+/* 줄 판의 표와 짐작 */
+.sn-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 18px;
+}
+
+.sn-table caption {
+  font-weight: 700;
+  text-align: left;
+  margin-bottom: 4px;
+}
+
+.sn-table th,
+.sn-table td {
+  border: 2px solid #ced4da;
+  padding: 0 10px;
+  text-align: center;
+}
+
+.sn-table tr.sn-now td {
+  border-width: 4px;
+  border-color: #1f2933;
+  font-weight: 700;
+}
+
+.sn-guess {
+  justify-content: center;
+}
+
+.sn-guess strong {
+  min-width: 72px;
+  text-align: center;
+  font-size: 24px;
+}
+
+/* 짐작 적기와 모르겠어요는 한 줄에(가로 9칸 줄 판의 긴 표가 있어도 오른쪽 칸이 넘치지 않게) */
+.sn-guess-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#snake-guess-box h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .sn-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .sn-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .sn-board {
+  height: 76px;
+}
+
+.resume.note-picture .sn-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 카드. 판 위의 종이(그림 줄 469px, 사이 28px)에 한 줄에 두 장, big은 한 장.
+   그림이 석 장인 장(두 칸씩 두 줄인 네모)은 표가 둘째 줄로 내려간다 */
+.sn-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 210px);
+}
+
+.sn-card > .sn-board {
+  height: 170px;
+}
+
+.sn-card.mid {
+  width: min(100%, 210px);
+}
+
+.sn-card.mid > .sn-board {
+  height: 190px;
+}
+
+.sn-card.big {
+  width: min(100%, 420px);
+}
+
+.sn-card.big > .sn-board {
+  height: 300px;
+}
+
+.sn-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.sn-table-card .sn-table {
+  width: auto;
+}
+
+.sn-make-picture .sn-card {
+  width: min(100%, 300px);
+}
+
+.sn-make-picture .sn-card > .sn-board {
+  height: 200px;
+}
+
+#make-snake .side,
+#make-snake .choices {
+  gap: 8px;
+}
+
+#make-snake .side h2 {
+  margin: 0;
+}
+
+#make-snake .stepper .btn {
+  min-width: 52px;
+  min-height: 52px;
+}
