@@ -49,9 +49,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="tetra-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="tetra-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="tetra-title"', 'id="make-title"'), part('id="tetra-colour"', 'id="why"'), part('id="tetra-board"', 'board-foot'), count, pad, part('id="make-tetra"', '<script')].map(visibleText).join(' ');
+const pad = part('id="tetra-pad"', 'id="bigger-pad"');
+const count = part('id="tetra-count"', 'id="bigger-count"');
+const own = [part('id="tetra-title"', 'id="bigger-title"'), part('id="tetra-colour"', 'id="bigger-group"'), part('id="tetra-board"', 'id="bigger-board"'), count, pad, part('id="make-tetra"', 'id="make-bigger"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const whyText = T.why.map((slide) => slide.say);
@@ -120,7 +120,7 @@ test('규칙 설명은 세 문장 안이다. 덮이는 판에만 "불가능해�
   assert.match(code, /const hasImpossible = \(round\) => \['rect', 'mixed', 'tough', 'made'\]\.includes\(round\.mode\) && !round\.board\.swap;/);
   assert.match(code, /if \(round\.board\.swap\) return fill\(T\.rules\.swap, \{ face \}\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 63);
+  assert.equal(guides.length, 64);
   assert.ok(sentenceCount(guides[62]) <= 3, guides[62]);
   assert.match(guides[62], /^칸을 누르거나 끌어서 한 덩어리로 이어진 20칸을 칠해요\./);
   assert.match(guides[62], /안 덮이는 모양도 만들 수 있을까요\?$/);
@@ -296,10 +296,10 @@ test('index.html: 이 형식의 카드, 판과 쟁반, 판 아래, 오른쪽 칸
   // 카드는 직선으로 피자 자르기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="pizza-title"') < html.indexOf('id="tetra-title"'));
   assert.ok(html.indexOf('id="tetra-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 직선으로 피자 자르기 다음)
-  assert.match(read('src/main.js'), /pizza: createPizza\(frame\), tetra: createTetra\(frame\) \};/);
+  // 틀이 형식을 안다(직선으로 피자 자르기 다음)
+  assert.match(read('src/main.js'), /pizza: createPizza\(frame\), tetra: createTetra\(frame\), /);
   assert.match(read('src/check-main.js'), /\['tetra', '네 칸 다섯 가지를 한 번씩'\]/);
-  assert.match(read('src/core/smaller.js'), /pizza: smallerPizza, tetra: smallerTetra \};/);
+  assert.match(read('src/core/smaller.js'), /pizza: smallerPizza, tetra: smallerTetra, /);
   assert.match(code, /smaller: \(round, turn\) => smallerTetra\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /\$\('undo'\)\.hidden = false;\s*\$\('reset'\)\.hidden = false;/);

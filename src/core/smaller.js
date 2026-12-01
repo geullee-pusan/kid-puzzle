@@ -110,6 +110,8 @@ import { smallBoards as smallPizzaBoards } from './pizza-ladder.js';
 import { checkBoard as checkPizza } from './pizza.js';
 import { smallBoards as smallTetraBoards, solveOnce as solveTetra } from './tetra-ladder.js';
 import { checkBoard as checkTetra } from './tetra.js';
+import { smallBoards as smallBiggerBoards } from './bigger-ladder.js';
+import { checkBoard as checkBigger } from './bigger.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1288,5 +1290,16 @@ export function smallerTetra(origin, turn = 0) {
   if (!origin.board || checkTetra(origin.board) !== null) return null;
   return wrap(pickByTurn(smallTetraBoards(origin), solveTetra(origin.board).possible, turn));
 }
+// ---- 어느 쪽이 클까: 곱하는 수는 그대로, 횟수를 줄인 같은 답의 물음 ----
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra };
+/**
+ * 곱하는 수는 그대로 두고 횟수를 줄인 물음들의 판을 낸다(src/core/bigger-ladder.js의 smallBoards). 고르기는 큰 쪽(또는 같아요)이 그대로이고,
+ * 두 횟수를 함께 나누는 수가 있으면 그 수로 나눈 꼴(2를 100번과 3을 60번 → 2를 5번과 3을 3번)부터, 숫자 세기는 횟수를 10번, 20번 줄인 꼴이다.
+ * 모두 답이 있는 판이다. 더 작은 꼴이 없는 물음은 빼고, 남는 물음이 없으면(1단계의 판은 대개 그렇다) 더 작은 판이 없다.
+ */
+export function smallerBigger(origin, turn = 0) {
+  if (!origin.board || checkBigger(origin.board) !== null) return null;
+  return wrap(pickByTurn(smallBiggerBoards(origin), true, turn));
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger };

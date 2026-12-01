@@ -23177,3 +23177,370 @@ button.dx-option {
 .tt-make-picture .tt-card {
   width: 100%;
 }
+
+/* ---- 어느 쪽이 클까: 두 수의 카드(쪽 이름, 이름, 곱하는 수의 칩, 묶어 보기, 펼친 수) ---- */
+/* 판은 판 자리의 높이를 다 쓰고, 펼친 수가 길면 판 안에서 위아래로 굴린다(가로로는 넘치지 않는다) */
+.board-area > #bigger-board {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.bq-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.bq-pair.one {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.bq-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #f8f9fa;
+}
+
+/* 더 큰 쪽: 굵은 테두리와 "더 커요" 글 */
+.bq-card.marked {
+  border: 4px solid var(--ink);
+  background: #fff9db;
+}
+
+.bq-side {
+  margin: 0;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.bq-name {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  line-height: 1.25;
+}
+
+.bq-head {
+  font-size: 32px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bq-tail {
+  font-size: 20px;
+}
+
+/* 곱하는 수의 칩: 20개까지는 수가 적힌 동그라미, 그보다 많으면 글 없는 점 */
+.bq-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bq-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 4px;
+  border: 2px solid #495057;
+  border-radius: 16px;
+  background: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bq-chips.dots {
+  gap: 3px;
+}
+
+.bq-chips.dots .bq-chip {
+  min-width: 12px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-width: 0;
+  border-radius: 50%;
+  background: #495057;
+}
+
+/* 묶음: 테두리 상자. 남는 칩은 점선 상자 */
+.bq-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 100%;
+  padding: 3px;
+  border: 3px solid var(--accent);
+  border-radius: 10px;
+}
+
+.bq-group.rest {
+  border-style: dashed;
+  border-color: #868e96;
+}
+
+/* 묶어 보기: 묶는 개수 단추와 묶음의 사실 */
+.bq-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 2px dashed var(--line);
+}
+
+.bq-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn.bq-step-btn {
+  min-width: 52px;
+  min-height: 48px;
+  padding: 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.bq-step-size {
+  flex: 1;
+  text-align: center;
+  font-size: 20px;
+}
+
+.bq-note {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+/* 펼친 수: 두 쪽이 같은 글자 크기다. 세 자리 덩어리 사이에서만 줄을 바꾼다 */
+.bq-digits {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+  row-gap: 2px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.bq-chunk {
+  white-space: nowrap;
+}
+
+.bq-size-1 {
+  font-size: 52px;
+}
+
+.bq-size-2 {
+  font-size: 44px;
+}
+
+.bq-size-3 {
+  font-size: 36px;
+}
+
+.bq-size-4 {
+  font-size: 30px;
+}
+
+.bq-size-5 {
+  font-size: 26px;
+}
+
+.bq-size-6 {
+  font-size: 22px;
+}
+
+.bq-size-7 {
+  font-size: 18px;
+}
+
+.bq-count {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bq-tag {
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* 오른쪽 칸: 자물쇠, 묻는 말, 넣은 수 */
+#bigger-pad .tl-lock-line h2 {
+  margin: 0;
+  font-size: 20px;
+  word-break: keep-all;
+}
+
+#bigger-pad .answer-box {
+  min-width: 72px;
+  height: 52px;
+  margin-left: auto;
+}
+
+#bigger-pad .tl-keys .key {
+  min-height: 52px;
+}
+
+/* 풀이와 "왜 그럴까?"의 그림 */
+.figure-row.bq-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.bq-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bq-figure .strip-note {
+  text-align: center;
+}
+
+.bq-why-table {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.bq-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  font-size: 20px;
+}
+
+.bq-table th,
+.bq-table td {
+  padding: 4px 10px;
+  border: 2px solid var(--line);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.bq-table th {
+  background: #f1f3f5;
+}
+
+.bq-table td.wide {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.bq-table td.wide .bq-chunk + .bq-chunk {
+  margin-left: 0.3em;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기, 처음 화면의 작은 그림 */
+.bq-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.bq-mini-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bq-mini-box {
+  fill: #f8f9fa;
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.bq-mini-head {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.bq-mini-tail,
+.bq-mini-mark {
+  fill: var(--muted);
+}
+
+.bq-mini-mark {
+  font-weight: 700;
+}
+
+.door-picture > #home-bigger-sample {
+  height: 100%;
+}
+
+.resume .bq-mini {
+  width: 90px;
+  height: 80px;
+}
+
+.level .bq-mini {
+  width: 120px;
+  height: 64px;
+}
+
+.menu-picture .bq-mini {
+  height: 76px;
+}
+
+.resume.note-picture .bq-mini {
+  width: 100%;
+  height: 110px;
+}
+
+/* 직접 만들기: 쪽마다 곱하는 수와 횟수, 바꾸는 단추 */
+.bq-make-value {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bq-make-row {
+  display: flex;
+  gap: 6px;
+}
+
+.btn.bq-make-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#make-bigger .board-area > div {
+  align-self: stretch;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
