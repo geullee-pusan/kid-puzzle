@@ -48,9 +48,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="guess3-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="guess3-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="guess3-title"', 'id="make-title"'), part('id="guess3-notes-tool"', 'id="why"'), part('id="guess3-board"', 'board-foot'), count, pad, part('id="make-guess3"', '<script')].map(visibleText).join(' ');
+const pad = part('id="guess3-pad"', 'id="lineup-pad"');
+const count = part('id="guess3-count"', 'id="lineup-count"');
+const own = [part('id="guess3-title"', 'id="lineup-title"'), part('id="guess3-notes-tool"', 'id="lineup-tool"'), part('id="guess3-board"', 'id="lineup-board"'), count, pad, part('id="make-guess3"', 'id="make-lineup"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 
@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이고, 같은 숫자가 여러 번 나와�
   assert.match(T.rules.ask, /늘 숨은 줄이 가장 많이 남는 쪽으로 답해요/);
   assert.match(code, /ruleLine: \(round\) => fill\(T\.rules\[isAsk\(round\) \? 'ask' : 'table'\], \{ n: round\.board\.places, f: rangeOf\(round\.board\.digits\) \}\),/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 71);
+  assert.equal(guides.length, 72);
   const mine = guides[70];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 꼴을 고르고, 줄과 맞는 자리의 수를 넣어요\./);
@@ -210,7 +210,7 @@ test('숫자 지우기 판: 아이의 메모라서 판이 스스로 지우지 �
   assert.match(code, /function tapNote\(at, digit\) \{/);
   assert.match(code, /onTap: playing \? tapNote : undefined,/);
   assert.match(code, /hintsOpened: round\.hintsOpened,/);
-  assert.match(part('id="guess3-notes-tool"', 'id="why"'), /id="guess3-notes-tool" class="btn wide" type="button" aria-pressed="false" hidden>숫자 지우기 판</);
+  assert.match(part('id="guess3-notes-tool"', 'id="lineup-tool"'), /id="guess3-notes-tool" class="btn wide" type="button" aria-pressed="false" hidden>숫자 지우기 판</);
   // 지운 칸은 빗금과 점선 테두리, 줄긋기(색만으로 알리지 않는다)
   assert.match(css, /\.g3-cell\.off \{[^}]*border-style: dashed;[^}]*repeating-linear-gradient[^}]*text-decoration: line-through/);
 });
@@ -231,7 +231,7 @@ test('직접 만들기: 맞는 숨은 줄이 없으면 함께 맞출 수 없는 
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
   // 해 볼 수 있는 판은 숨은 줄이 하나뿐인 표뿐이다
   assert.match(code, /if \(candidatesOf\(places, digits, draft\.rows\)\.length !== 1\) return null;/);
-  const make = part('id="make-guess3"', '<script');
+  const make = part('id="make-guess3"', 'id="make-lineup"');
   for (const id of ['guess3-make-prev', 'guess3-make-shape', 'guess3-make-next', 'guess3-make-slots', 'guess3-make-keys', 'guess3-make-counts', 'guess3-make-add', 'guess3-make-board', 'guess3-make-count', 'guess3-make-undo', 'guess3-make-clear', 'guess3-make-solve', 'guess3-make-result', 'guess3-make-play', 'guess3-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -252,14 +252,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 숫자판은 숫자 0~9와 지우기(숫자 추리의 숫자판과 다른 이름표 data-key를 쓴다)
   const keys = part('id="guess3-keys"', 'id="guess3-submit"');
   assert.deepEqual([...keys.matchAll(/data-key="(\w+)"/g)].map((match) => match[1]), ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'erase']);
-  assert.doesNotMatch(keys + part('id="make-guess3"', '<script'), /data-digit=/);
-  // 카드는 다섯 칸 조각으로 직사각형 다음, 퍼즐 만들기 앞이다
+  assert.doesNotMatch(keys + part('id="make-guess3"', 'id="make-lineup"'), /data-digit=/);
+  // 카드는 다섯 칸 조각으로 직사각형 다음이다
   assert.ok(html.indexOf('id="pento-title"') < html.indexOf('id="guess3-title"'));
-  assert.ok(html.indexOf('id="guess3-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 다섯 칸 조각으로 직사각형 다음)
-  assert.match(read('src/main.js'), /pento: createPento\(frame\), guess3: createGuess3\(frame\) \};/);
+  // 틀이 형식을 안다(다섯 칸 조각으로 직사각형 다음)
+  assert.match(read('src/main.js'), /pento: createPento\(frame\), guess3: createGuess3\(frame\), /);
   assert.match(read('src/check-main.js'), /\['guess3', '세 자리 맞히기'\]/);
-  assert.match(read('src/core/smaller.js'), /pento: smallerPento, guess3: smallerGuess3 \};/);
+  assert.match(read('src/core/smaller.js'), /pento: smallerPento, guess3: smallerGuess3, /);
   assert.match(code, /smaller: \(round, turn\) => smallerGuess3\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /\$\('undo'\)\.hidden = false;\s*\$\('reset'\)\.hidden = false;/);

@@ -126,6 +126,8 @@ import { smallBoards as smallPentoBoards, solveOnce as solvePento } from './pent
 import { checkBoard as checkPento } from './pento.js';
 import { smallBoards as smallGuess3Boards } from './guess3-ladder.js';
 import { checkBoard as checkGuess3 } from './guess3.js';
+import { smallBoards as smallLineupBoards } from './lineup-ladder.js';
+import { checkBoard as checkLineup } from './lineup.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1399,5 +1401,16 @@ export function smallerGuess3(origin, turn = 0) {
   if (!origin.board || checkGuess3(origin.board) !== null) return null;
   return wrap(pickByTurn(smallGuess3Boards(origin), true, turn));
 }
+// ---- 한 줄 세우기: 팀이 적은 같은 종류의 판 ----
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds, pento: smallerPento, guess3: smallerGuess3 };
+/**
+ * 빈 줄에서 세우는 판은 같은 결과에서 두 팀을 뺀 판(세 팀까지), 모두 찾기 판은 한 팀을 뺀 판,
+ * 끼워 넣기 판은 이 판의 팀 넷으로 만든 끼워 넣기 판(src/core/lineup-ladder.js의 smallBoards).
+ * 어느 판이나 세울 수 있으니 모두 되는 판이다. 세 팀 판은 더 줄일 수 없어서 없다.
+ */
+export function smallerLineup(origin, turn = 0) {
+  if (!origin.board || checkLineup(origin.board) !== null) return null;
+  return wrap(pickByTurn(smallLineupBoards(origin), true, turn));
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds, pento: smallerPento, guess3: smallerGuess3, lineup: smallerLineup };

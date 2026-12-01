@@ -26607,3 +26607,339 @@ button.g3-cell {
 .resume:not(.note-picture) .g3-row:not(.row-answer):not(:nth-last-child(2)) {
   display: none;
 }
+
+/* ---- 한 줄 세우기: 팀과 화살표의 그림, 팀이 선 줄, 찾은 줄, 직접 만들기의 두 팀 단추 ----
+   색만으로 알리지 않는다. 고른 팀은 굵은 금빛 점선 고리(줄에서는 점선 테두리), 줄에 선 팀은 그림의 점에 차례 번호,
+   움직이지 않는 팀은 카드 아래 받침, 이웃이 바르면 체크 표시, 아니면 "거꾸로" 글과 점선 밑줄,
+   "끼워 넣기 자리 보기"는 글(이김, 짐)과 두 겹 테두리(이긴 팀)·점선 테두리(진 팀)다. */
+.board-area:has(> #lineup-board:not([hidden])) {
+  align-items: stretch;
+  padding: 2px;
+}
+
+.lu-board {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+}
+
+.lu-board > #lineup-picture {
+  flex: 1;
+  min-height: 0;
+}
+
+.lu-board > #lineup-line {
+  flex: none;
+}
+
+.lu-picture,
+.lu-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lu-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lu-board .lu-picture .lu-svg {
+  max-height: 560px;
+}
+
+.lu-board .lu-line .lu-svg {
+  height: auto;
+  max-height: 180px;
+}
+
+.lu-picture.live .lu-svg,
+.lu-line.live .lu-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.lu-arrow line {
+  stroke: #52606d;
+}
+
+.lu-arrow polygon {
+  fill: #52606d;
+}
+
+.lu-arrow.strong line {
+  stroke: #1f2933;
+}
+
+.lu-arrow.strong polygon {
+  fill: #1f2933;
+}
+
+.lu-arrow.faint {
+  opacity: 0.2;
+}
+
+.lu-dot {
+  fill: #ffffff;
+  stroke: #1f2933;
+  stroke-width: 4;
+}
+
+.lu-dot.placed {
+  fill: #e9ecef;
+}
+
+.lu-picked-ring,
+.lu-card-picked {
+  fill: none;
+  stroke: #b08900;
+  stroke-width: 7;
+  stroke-dasharray: 12 8;
+}
+
+.lu-order {
+  fill: #1f2933;
+}
+
+.lu-order-no {
+  fill: #ffffff;
+  font-weight: 700;
+}
+
+.lu-wins {
+  fill: #1f2933;
+  font-weight: 700;
+}
+
+.lu-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.lu-hit:focus,
+.lu-gap:focus {
+  outline: none;
+}
+
+.lu-hit:focus-visible {
+  outline: none;
+  stroke: #1c7ed6;
+  stroke-width: 5;
+}
+
+.lu-slot {
+  fill: none;
+  stroke: #9aa5b1;
+  stroke-width: 3;
+  stroke-dasharray: 10 8;
+}
+
+.lu-card {
+  fill: #ffffff;
+  stroke: #1f2933;
+  stroke-width: 4;
+}
+
+.lu-card.under {
+  stroke-dasharray: 10 7;
+}
+
+.lu-card-inner {
+  fill: none;
+  stroke: #1f2933;
+  stroke-width: 3;
+}
+
+.lu-base {
+  fill: #1f2933;
+}
+
+.lu-tag {
+  fill: #1f2933;
+  font-weight: 700;
+}
+
+.lu-tag.under {
+  fill: #52606d;
+}
+
+.lu-check {
+  fill: none;
+  stroke: #2b8a3e;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lu-back {
+  fill: #a61e4d;
+  font-weight: 700;
+}
+
+.lu-back-line {
+  stroke: #a61e4d;
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
+}
+
+.lu-gap {
+  cursor: pointer;
+}
+
+.lu-gap rect {
+  fill: #fff9db;
+  stroke: #b08900;
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+}
+
+.lu-gap-head {
+  fill: #b08900;
+}
+
+.lu-gap-stem {
+  stroke: #b08900;
+  stroke-width: 5;
+}
+
+.lu-gap:focus-visible {
+  outline: none;
+}
+
+.lu-gap:focus-visible rect {
+  stroke: #1c7ed6;
+  stroke-width: 8;
+}
+
+/* 찾은 줄(오른쪽 칸)과 작은 줄 */
+.lu-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 330px;
+  overflow: auto;
+}
+
+.lu-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lu-row-face {
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+/* "왜 그럴까?"와 풀이의 그림 */
+.lu-card-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 420px);
+}
+
+.lu-card-figure > div {
+  width: 100%;
+}
+
+.lu-card-figure .lu-picture .lu-svg {
+  max-height: 250px;
+}
+
+.lu-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.lu-card-figure .lu-line .lu-svg {
+  height: auto;
+  max-height: 90px;
+}
+
+/* 처음 화면, 판 고르기, 하던 판 띠의 작은 그림 */
+.door-picture > .lu-picture,
+.door-picture > .lu-line {
+  align-self: stretch;
+  height: auto;
+}
+
+.level .lu-picture.small {
+  width: 120px;
+  height: 120px;
+}
+
+.resume .lu-picture.small {
+  width: 60px;
+  height: 60px;
+}
+
+.level .lu-line.small {
+  width: 200px;
+}
+
+.resume .lu-line.small {
+  width: 180px;
+  height: 60px;
+}
+
+/* 공책의 그림은 하던 판 띠보다 크게 */
+.resume.note-picture .lu-picture.small {
+  width: 110px;
+  height: 110px;
+}
+
+.resume.note-picture .lu-line.small {
+  width: 220px;
+  height: auto;
+}
+
+.menu-picture .lu-picture.small {
+  height: 100%;
+}
+
+/* 직접 만들기: 왼쪽 칸에 그림, 가운데에 두 팀마다 단추 하나(누르면 화살표가 바뀐다) */
+.board-area.lu-make-area {
+  align-items: flex-start;
+}
+
+#lineup-make-board {
+  height: 220px;
+}
+
+.lu-pairs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn.lu-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 2px 6px;
+  font-size: 28px;
+}
+
+.lu-pair-arrow {
+  font-weight: 700;
+}
+
+.lu-make-line .lu-card-figure {
+  width: 100%;
+}
+
+.lu-make-line .lu-picture .lu-svg {
+  max-height: 180px;
+}

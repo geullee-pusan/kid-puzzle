@@ -124,7 +124,7 @@ test('규칙 설명은 묻는 것까지 세 문장 안이다. 규칙마다, 묻�
   // 규칙 글에는 까닭(합, 홀짝이 그대로)을 적지 않는다
   for (const rule of Object.values(T.rules)) assert.doesNotMatch(rule, /그대로|바뀌지|늘 |홀수|짝수/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 71);
+  assert.equal(guides.length, 72);
   const mine = guides[54];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^숫자를 누르고 올리기를 누르면 칠판에 수가 적히고, 칠판의 수를 누르면 빠져요\./);

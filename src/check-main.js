@@ -105,6 +105,7 @@ function drawCounts() {
     ['birds', '새 모으기'],
     ['pento', '다섯 칸 조각으로 직사각형'],
     ['guess3', '세 자리 맞히기'],
+    ['lineup', '한 줄 세우기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(
