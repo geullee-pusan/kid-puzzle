@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="pentogame-pad"', 'id="fold-pad"');
-const count = part('id="pentogame-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="pentogame-title"', 'id="make-title"'), part('id="pentogame-room"', 'id="why"'), part('id="pentogame-board"', 'board-foot'), count, pad, part('id="pentogame-swap"', '</div>'), part('id="make-pentogame"', '<script')].map(visibleText).join(' ');
+const pad = part('id="pentogame-pad"', 'id="chair-pad"');
+const count = part('id="pentogame-count"', 'id="chair-count"');
+const own = [part('id="pentogame-title"', 'id="chair-title"'), part('id="pentogame-room"', 'id="chair-tool"'), part('id="pentogame-board"', 'id="chair-board"'), count, pad, part('id="pentogame-swap"', '</div>'), part('id="make-pentogame"', 'id="make-chair"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 수학의 이름은 끝 장에만 */
@@ -114,7 +114,7 @@ test('규칙 설명은 세 문장 안이고, 번갈아 놓는 것, 놓을 곳이
   assert.match(T.rules.last, /어느 조각도 들어갈 곳이 없게/);
   assert.match(T.rules.side, /먼저 둘지 나중에 둘지 골라요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 74);
+  assert.equal(guides.length, 75);
   const mine = guides[73];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 쓸 조각을 골라요\./);
@@ -233,7 +233,7 @@ test('남은 자리 수 보기: 쟁반의 조각마다 놓을 수 있는 자리�
   assert.deepEqual([T.room.off, T.room.on, fill(T.room.count, { n: 4 })], ['남은 자리 수 보기', '남은 자리 수 감추기', '4곳']);
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.roomShown \? 1 : 0\),/);
   assert.match(code, /const rooms = round\.roomOn && playing \? roomCounts\(board, trail\) : null;/);
-  assert.match(part('id="pentogame-room"', 'id="why"'), /id="pentogame-room" class="btn wide" type="button" aria-pressed="false" hidden>남은 자리 수 보기</);
+  assert.match(part('id="pentogame-room"', 'id="chair-tool"'), /id="pentogame-room" class="btn wide" type="button" aria-pressed="false" hidden>남은 자리 수 보기</);
   // 놓을 곳이 없는 조각의 수는 점선 테두리로도 다르다(색만으로 알리지 않는다)
   assert.match(css, /\.pgm-room\.none \{[^}]*border-style: dashed;/);
 });
@@ -254,19 +254,18 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   }
   assert.ok(visibleText(part('id="pentogame-title"', '</section>')).includes(T.home.ask.play));
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-pentogame-make" class="menu-item"/);
-  const make = part('id="make-pentogame"', '<script');
+  const make = part('id="make-pentogame"', 'id="make-chair"');
   for (const id of ['pentogame-make-w', 'pentogame-make-h', 'pentogame-make-count', 'pentogame-make-kinds', 'pentogame-make-clear', 'pentogame-make-grid', 'pentogame-make-tray', 'pentogame-make-flip', 'pentogame-make-solve', 'pentogame-make-result', 'pentogame-make-play', 'pentogame-make-picture']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="pentogame-make-solve"[^>]*>선생님, 따져 보세요</);
   assert.match(make, /id="pentogame-make-play"[^>]*>내가 해 볼래요</);
   assert.match(pad, /id="pentogame-first"[^>]*>먼저 둘래요</);
   assert.match(pad, /id="pentogame-second"[^>]*>나중에 둘래요</);
-  // 카드는 문지기와 문 다음, 퍼즐 만들기 앞이다
+  // 카드는 문지기와 문 다음이다
   assert.ok(html.indexOf('id="doors-title"') < html.indexOf('id="pentogame-title"'));
-  assert.ok(html.indexOf('id="pentogame-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 문지기와 문 다음)
-  assert.match(read('src/main.js'), /doors: createDoors\(frame\), pentogame: createPentogame\(frame\) \};/);
+  // 틀이 형식을 안다(문지기와 문 다음)
+  assert.match(read('src/main.js'), /doors: createDoors\(frame\), pentogame: createPentogame\(frame\), /);
   assert.match(read('src/check-main.js'), /\['pentogame', '번갈아 놓기 게임'\]/);
-  assert.match(read('src/core/smaller.js'), /doors: smallerDoors, pentogame: smallerPentogame \};/);
+  assert.match(read('src/core/smaller.js'), /doors: smallerDoors, pentogame: smallerPentogame, /);
   assert.match(code, /smaller: \(round, turn\) => smallerPentogame\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -278,6 +277,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(pgm-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('pgm-'));
   const before = read('src/app.css').replace(/\/\* ---- 번갈아 놓기 게임[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.pgm-|#pentogame-/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 의자 돌리기/, ''), /\.pgm-|#pentogame-/);
 });
 
 test('화면: 판의 칸, 쟁반의 조각, 직접 만들기의 단추가 1180×820 화면에서 44픽셀을 넘는다(6×6 판까지)', () => {

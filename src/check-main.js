@@ -108,6 +108,7 @@ function drawCounts() {
     ['lineup', '한 줄 세우기'],
     ['doors', '문지기와 문'],
     ['pentogame', '번갈아 놓기 게임'],
+    ['chair', '의자 돌리기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

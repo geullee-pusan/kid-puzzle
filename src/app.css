@@ -27712,3 +27712,338 @@ button.dr-keeper:focus-visible {
   width: 52px;
   height: 52px;
 }
+
+/* ---- 의자 돌리기: 위에서 내려다본 방(모눈 바닥, 상자), 의자와 점선 자리, 귀퉁이 동그라미, 흐린 의자, 바닥 칠하기, 직접 만들기 ----
+   색만으로 알리지 않는다. 의자는 등받이(굵은 막대)가 붙은 변으로 방향이 보이고, 점선 자리는 같은 모양의 굵은 점선이다.
+   상자는 X자 끈을 두른 네모, 고른 귀퉁이는 굵은 테두리와 큰 점, 흐린 의자는 점선이다. 바닥 칠하기는 두 색에 동그라미와 세모를 그린다.
+   귀퉁이 동그라미(지름 80)와 칸(100)은 1180×820 화면에서 가장 큰 6×6 방에서도 44px을 넘는다(재 보니 47.6px과 59.6px).
+   돌린 의자는 축 귀퉁이를 중심으로 0.35초 돌아 들어온다(움직임을 줄이는 설정이면 돌지 않는다). */
+.cr-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .cr-board,
+.door-picture > .cr-board,
+#make-chair .board-area > .cr-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.cr-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 방이 너무 커지지 않게 한다 */
+  max-width: 640px;
+  max-height: 640px;
+}
+
+.cr-board.small .cr-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.cr-board.live .cr-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.cr-cell {
+  fill: #f3e7d3;
+  stroke: #c9b79c;
+  stroke-width: 3;
+}
+
+.cr-cell.cr-c0 {
+  fill: #a5b4c4;
+}
+
+.cr-cell.cr-c1 {
+  fill: #fdfdfd;
+}
+
+.cr-mark {
+  fill: none;
+  stroke: #1f2933;
+  stroke-width: 5;
+}
+
+.cr-mark.on-chair {
+  fill: rgb(255 255 255 / 0.75);
+}
+
+.cr-wall {
+  fill: none;
+  stroke: #495057;
+  stroke-width: 10;
+}
+
+.cr-box {
+  fill: #c08a4f;
+  stroke: #6b4423;
+  stroke-width: 5;
+}
+
+.cr-box-tie {
+  fill: none;
+  stroke: #6b4423;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.cr-chair .cr-seat {
+  fill: #ffa94d;
+  stroke: #a6460f;
+  stroke-width: 5;
+}
+
+.cr-chair .cr-back {
+  fill: #a6460f;
+  stroke: #5c2706;
+  stroke-width: 4;
+}
+
+.cr-leg {
+  fill: #5c2706;
+}
+
+/* 점선 자리: 같은 모양의 굵은 점선 */
+.cr-target .cr-seat,
+.cr-target .cr-back {
+  fill: rgb(255 255 255 / 0.35);
+  stroke: #1971c2;
+  stroke-width: 5;
+  stroke-dasharray: 12 8;
+}
+
+.cr-target .cr-back {
+  fill: rgb(25 113 194 / 0.35);
+}
+
+/* 고른 귀퉁이로 돌릴 수 있는 곳: 흐린 점선 의자 */
+.cr-ghost-hit {
+  fill: rgb(252 196 25 / 0.12);
+  stroke: var(--gold);
+  stroke-width: 5;
+  stroke-dasharray: 14 8;
+}
+
+.cr-ghost .cr-seat,
+.cr-ghost .cr-back {
+  fill: rgb(255 169 77 / 0.35);
+  stroke: #a6460f;
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
+}
+
+.cr-ghost .cr-back {
+  fill: rgb(166 70 15 / 0.45);
+}
+
+/* 굽은 화살표: 시계 방향은 실선, 반대 방향은 점선 */
+.cr-arrow {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cr-arrow.ccw {
+  stroke-dasharray: 12 8;
+}
+
+.cr-pivot {
+  fill: #1971c2;
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+/* 귀퉁이 동그라미(누르는 자리) */
+.cr-handle {
+  fill: rgb(255 255 255 / 0.12);
+  stroke: #1971c2;
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
+}
+
+.cr-handle-dot {
+  fill: #1971c2;
+}
+
+.cr-corner.on .cr-handle {
+  fill: rgb(252 196 25 / 0.25);
+  stroke: #1f2933;
+  stroke-width: 6;
+  stroke-dasharray: none;
+}
+
+.cr-corner.on .cr-handle-dot {
+  fill: #1f2933;
+}
+
+.cr-dot {
+  fill: #2b8a3e;
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.cr-ring {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 10;
+  stroke-dasharray: 20 8;
+}
+
+.cr-board.live [role='button'] {
+  cursor: pointer;
+}
+
+.cr-corner:focus,
+.cr-ghost-group:focus,
+.cr-cell-group:focus {
+  outline: none;
+}
+
+.cr-corner:focus-visible .cr-handle,
+.cr-ghost-group:focus-visible .cr-ghost-hit,
+.cr-cell-group:focus-visible .cr-cell {
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+
+/* 자국과 표시는 누르는 것을 가로막지 않는다 */
+.cr-mark,
+.cr-wall,
+.cr-target,
+.cr-ghost,
+.cr-chair-group,
+.cr-arrow,
+.cr-pivot,
+.cr-dot,
+.cr-ring {
+  pointer-events: none;
+}
+
+/* 돌린 의자: 축 귀퉁이를 중심으로 돌기 전 자리에서부터 돌아 들어온다 */
+.cr-turned {
+  animation: cr-turn 0.35s ease-out;
+  transform-box: view-box;
+}
+
+@keyframes cr-turn {
+  from {
+    transform: rotate(var(--cr-from));
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-turned {
+    animation: none;
+  }
+}
+
+.board-foot:has(> #chair-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* "바닥 칠하기"를 끄면 칸 모양과 등받이 갈래는 자리만 두고 감춘다 */
+.cr-off {
+  visibility: hidden;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .cr-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .cr-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .cr-board {
+  height: 76px;
+}
+
+.resume.note-picture .cr-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+.cr-board.small .cr-wall {
+  stroke-width: 14;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 카드. 판 위의 종이에 한 줄에 석 장, mid는 두 장, big은 한 장 */
+.cr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 180px);
+}
+
+.cr-card > .cr-board {
+  height: 140px;
+}
+
+.cr-card.mid {
+  width: min(100%, 300px);
+}
+
+.cr-card.mid > .cr-board {
+  height: 220px;
+}
+
+.cr-card.big {
+  width: min(100%, 420px);
+}
+
+.cr-card.big > .cr-board {
+  height: 300px;
+}
+
+.cr-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.cr-make-picture .cr-card {
+  width: min(100%, 300px);
+}
+
+.cr-make-picture .cr-card > .cr-board {
+  height: 190px;
+}
+
+#make-chair .side,
+#make-chair .choices {
+  gap: 8px;
+}
+
+#make-chair .side h2 {
+  margin: 0;
+}
+
+#make-chair .stepper .btn {
+  min-width: 52px;
+  min-height: 52px;
+}
+
+/* 작은 그림(풀이, "왜 그럴까?")에서는 화살표와 축 점을 굵게 그린다(작게 줄여도 보이게) */
+.cr-board.small .cr-arrow {
+  stroke-width: 12;
+}
+
+.cr-board.small .cr-pivot {
+  r: 20px;
+}

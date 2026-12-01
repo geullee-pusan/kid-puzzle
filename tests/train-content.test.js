@@ -122,7 +122,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 앞의 
   assert.match(code, /const ruleKey = \(round\) => \(isRecord\(round\) \? 'fewest' : round\.mode === 'shunt' \? 'shunt' : 'pass'\);/);
   assert.match(code, /ruleLine: \(round\) => T\.rules\[ruleKey\(round\)\],/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 74);
+  assert.equal(guides.length, 75);
   assert.ok(sentenceCount(guides[60]) <= 3, guides[60]);
   assert.match(guides[60], /^큰길 칸을 누르면 갈림목이 그 자리로 와요\./);
   assert.match(guides[60], /곁길을 한 칸 줄이면 횟수가 어떻게 될까요\?$/);
