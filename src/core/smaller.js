@@ -120,6 +120,8 @@ import { smallBoards as smallSquaresBoards } from './squares-ladder.js';
 import { checkBoard as checkSquares } from './squares.js';
 import { smallBoards as smallRandomBoards } from './random-ladder.js';
 import { checkBoard as checkRandom } from './random.js';
+import { smallBoards as smallBirdsBoards, solveOnce as solveBirds } from './birds-ladder.js';
+import { checkBoard as checkBirds } from './birds.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1358,4 +1360,16 @@ export function smallerRandom(origin, turn = 0) {
   return list.length > 0 ? wrap(list[turn % list.length]) : null;
 }
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom };
+// ---- 새 모으기: 나무가 적거나 새가 적은 같은 종류의 판 ----
+
+/**
+ * 한 그루에 한 마리 판은 나무가 더 적은 한 그루에 한 마리 판, 그 밖의 판은 나무나 새를 하나둘 줄여 새를 다시 앉힌 판이다(src/core/birds-ladder.js의 smallBoards).
+ * 되는 판에서는 가장 적은 수가 많지 않은 되는 판만, 안 되는 판에서는 되는 판부터 같은 종류의 안 되는 판과 번갈아 낸다.
+ * 나무 3그루에 한 마리씩인 판처럼 더 줄일 수 없으면 없다.
+ */
+export function smallerBirds(origin, turn = 0) {
+  if (!origin.board || checkBirds(origin.board) !== null) return null;
+  return wrap(pickByTurn(smallBirdsBoards(origin), solveBirds(origin.board).possible, turn));
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds };

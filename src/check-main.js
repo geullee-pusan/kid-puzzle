@@ -102,6 +102,7 @@ function drawCounts() {
     ['change', '거스름돈'],
     ['squares', '판 속 정사각형 세기'],
     ['random', '아무렇게나 누르기'],
+    ['birds', '새 모으기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

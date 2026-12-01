@@ -25454,3 +25454,308 @@ button.cg-pile:focus-visible,
   width: 56px;
   height: 56px;
 }
+
+/* ---- 새 모으기: 한 줄로 선 나무들(아래에 번호), 나무에 앉은 새들과 새의 수 ----
+   색만으로 알리지 않는다. 고른 새는 나무 위로 떠 있고 점선 테두리, 그 나무는 굵은 금빛 테두리, 갈 수 있는 나무와 둘째 새를 고를 나무는 금빛 점선 테두리다.
+   첫째 걸음으로 막 날아간 새는 점선 테두리이고 날아간 길은 화살표와 칸 수다. 정해 둔 나무에는 깃발, 모인 나무(그림)는 두 겹 굵은 점선 테두리다.
+   "번호 더하기"를 켜면 나무 번호 아래에 점선 네모와 합을 그린다. 움직이는 그림은 없다. */
+.bd-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .bd-board,
+.door-picture > .bd-board,
+#make-birds .board-area > .bd-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.bd-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 판이 너무 커지지 않게 한다 */
+  max-width: 760px;
+  max-height: 520px;
+}
+
+.bd-board.small .bd-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.bd-board.live .bd-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* 누르는 자리(나무 한 그루의 세로 띠). 보이지 않지만 누를 수 있다 */
+.bd-col {
+  fill: transparent;
+}
+
+.bd-ground {
+  stroke: #8d6e4a;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.bd-trunk {
+  fill: #a0703f;
+  stroke: #5c3d1e;
+  stroke-width: 4;
+}
+
+.bd-crown {
+  fill: #b2f2bb;
+  stroke: #2b8a3e;
+  stroke-width: 5;
+}
+
+.bd-body {
+  fill: #74c0fc;
+  stroke: #1864ab;
+  stroke-width: 3;
+}
+
+.bd-tail {
+  fill: #339af0;
+  stroke: #1864ab;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.bd-wing {
+  fill: none;
+  stroke: #1864ab;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.bd-beak {
+  fill: #fab005;
+  stroke: #e67700;
+  stroke-width: 2;
+}
+
+.bd-eye {
+  fill: var(--ink);
+}
+
+.bd-bird.fresh .bd-body,
+.bd-bird.fresh .bd-tail,
+.bd-bird.lifted .bd-body,
+.bd-bird.lifted .bd-tail {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-dasharray: 6 4;
+}
+
+.bd-many {
+  fill: var(--ink);
+  font-size: 34px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 6;
+}
+
+.bd-plate {
+  fill: #fff;
+  stroke: #495057;
+  stroke-width: 4;
+}
+
+.bd-number {
+  fill: var(--ink);
+  font-size: 42px;
+  font-weight: 700;
+}
+
+.bd-if {
+  fill: #fff9db;
+  stroke: #495057;
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+}
+
+.bd-if-value {
+  fill: var(--ink);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.bd-pole {
+  stroke: #495057;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.bd-flag {
+  fill: #ff6b6b;
+  stroke: #c92a2a;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.bd-from {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+
+.bd-target {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 8;
+  stroke-dasharray: 16 10;
+}
+
+.bd-ring {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 12;
+  stroke-dasharray: 24 8;
+}
+
+.bd-arrow {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bd-far-plate {
+  fill: #fff;
+  stroke: #1971c2;
+  stroke-width: 5;
+}
+
+.bd-far {
+  fill: #1971c2;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.bd-board.live [data-tree][role='button'] {
+  cursor: pointer;
+}
+
+.bd-tree:focus {
+  outline: none;
+}
+
+.bd-tree:focus-visible .bd-crown {
+  stroke: var(--gold);
+  stroke-width: 12;
+}
+
+/* 자국과 표시는 누르는 것을 가로막지 않는다 */
+.bd-ground,
+.bd-bird,
+.bd-many,
+.bd-from,
+.bd-target,
+.bd-ring,
+.bd-arrow,
+.bd-far-plate,
+.bd-far,
+.bd-pole,
+.bd-flag {
+  pointer-events: none;
+}
+
+.board-foot:has(> #birds-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* "번호 더하기"를 끄면 번호의 합은 자리만 두고 감춘다 */
+.bd-off {
+  visibility: hidden;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .bd-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .bd-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .bd-board {
+  height: 76px;
+}
+
+.resume.note-picture .bd-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 작은 그림에서는 수와 화살표를 크고 굵게 그린다(작게 줄여도 읽히게) */
+.bd-board.small .bd-number {
+  font-size: 56px;
+}
+
+.bd-board.small .bd-arrow {
+  stroke-width: 14;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 카드. 판 위의 종이에 한 줄에 석 장, mid는 두 장, big은 한 장 */
+.bd-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 180px);
+}
+
+.bd-card > .bd-board {
+  height: 120px;
+}
+
+.bd-card.mid {
+  width: min(100%, 300px);
+}
+
+.bd-card.mid > .bd-board {
+  height: 220px;
+}
+
+.bd-card.big {
+  width: min(100%, 420px);
+}
+
+.bd-card.big > .bd-board {
+  height: 280px;
+}
+
+.bd-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.bd-make-picture .bd-card {
+  width: min(100%, 300px);
+}
+
+.bd-make-picture .bd-card > .bd-board {
+  height: 190px;
+}
+
+#make-birds .side,
+#make-birds .choices {
+  gap: 10px;
+}
+
+#make-birds .stepper .btn {
+  min-width: 56px;
+  min-height: 56px;
+}

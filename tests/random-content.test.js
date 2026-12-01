@@ -49,9 +49,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="random-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="random-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="random-title"', 'id="make-title"'), part('id="random-book"', 'id="why"'), part('id="random-board"', 'board-foot'), count, pad, part('id="make-random"', '<script')].map(visibleText).join(' ');
+const pad = part('id="random-pad"', 'id="birds-pad"');
+const count = part('id="random-count"', 'id="birds-count"');
+const own = [part('id="random-title"', 'id="birds-title"'), part('id="random-book"', 'id="birds-tool"'), part('id="random-board"', 'id="birds-board"'), count, pad, part('id="make-random"', 'id="make-birds"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const naming = (path) => path.startsWith(`why[${T.why.length - 1}]`);
@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이다. 직접 만들기의 안내 글도 �
   assert.match(T.rules.least, /공책이 보이지 않아요\.$/);
   assert.match(T.rules.pick, /사람이 동전을 던지는 척하며 적은 줄이에요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 68);
+  assert.equal(guides.length, 69);
   const mine = guides[67];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^앞과 뒤를 눌러 동전 줄을 20개에서 60개까지 만들어요\./);
@@ -238,7 +238,7 @@ test('컴퓨터의 공책: 무엇을 짐작할지 말하지 않는다. 처음 �
   assert.match(code, /if \(round\.bookOn\) \{\s*round\.bookShown = true;/);
   assert.match(code, /const showsBook = \(round\) => round\.board\.kind === 'press' && \(round\.board\.goal === 'fool' \|\| \(round\.board\.goal === 'free' && round\.bookOn\)\);/);
   assert.match(code, /const tool = board\.kind === 'press' && board\.goal === 'free';/);
-  assert.match(part('id="random-book"', 'id="why"'), /id="random-book" class="btn wide" type="button" aria-pressed="false" hidden>컴퓨터의 공책</);
+  assert.match(part('id="random-book"', 'id="birds-tool"'), /id="random-book" class="btn wide" type="button" aria-pressed="false" hidden>컴퓨터의 공책</);
 });
 
 test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 직접 만들기가 있다. 틀에 이어져 있다', () => {
@@ -251,13 +251,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(pad, /id="random-press-0"[^>]*><span class="rd-press-icon"><\/span><span class="rd-press-name">해</);
   assert.match(pad, /id="random-press-1"[^>]*><span class="rd-press-icon"><\/span><span class="rd-press-name">달</);
   assert.deepEqual([...part('id="random-guesses"', 'id="random-guess-line"').matchAll(/data-k="(\w+)"/g)].map((match) => match[1]), ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'none']);
-  // 카드는 판 속 정사각형 세기 다음, 퍼즐 만들기 앞이다
+  // 카드는 판 속 정사각형 세기 다음이다
   assert.ok(html.indexOf('id="squares-title"') < html.indexOf('id="random-title"'));
   assert.ok(html.indexOf('id="random-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 판 속 정사각형 세기 다음)
-  assert.match(read('src/main.js'), /squares: createSquares\(frame\), random: createRandom\(frame\) \};/);
+  // 틀이 형식을 안다(판 속 정사각형 세기 다음)
+  assert.match(read('src/main.js'), /squares: createSquares\(frame\), random: createRandom\(frame\), /);
   assert.match(read('src/check-main.js'), /\['random', '아무렇게나 누르기'\]/);
-  assert.match(read('src/core/smaller.js'), /squares: smallerSquares, random: smallerRandom \};/);
+  assert.match(read('src/core/smaller.js'), /squares: smallerSquares, random: smallerRandom, /);
   assert.match(code, /smaller: \(round, turn\) => smallerRandom\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.match(code, /ruleAside: true,/);
 });
