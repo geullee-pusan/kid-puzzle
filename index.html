@@ -820,6 +820,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="dframe-title">
+            <h2 id="dframe-title">도미노 창문</h2>
+            <div class="door-picture"><div id="home-dframe-sample"></div></div>
+            <p id="home-dframe-ask" class="door-ask">도미노로 네 변의 합이 같은 창문을 만들 수 있을까요?</p>
+            <div class="door-foot">
+              <button id="home-dframe-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-dframe-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1064,6 +1074,9 @@
               <li>
                 <button id="home-chair-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-chair-blank"></span></span><span class="menu-name">의자 돌리기</span></button>
               </li>
+              <li>
+                <button id="home-dframe-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-dframe-blank"></span></span><span class="menu-name">도미노 창문</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1266,6 +1279,9 @@
           <!-- 의자 돌리기: 바닥을 두 색(동그라미 칸, 세모 칸)으로 칠하고 판 아래에 의자와 점선 자리의 칸 모양과 등받이 갈래를 적는 도구.
                될지 안 될지는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 글은 대본에서 받는다 -->
           <button id="chair-tool" class="btn wide" type="button" aria-pressed="false" hidden>바닥 칠하기</button>
+          <!-- 도미노 창문: 모서리 칸을 굵은 점선으로 짚고 판 아래에 창틀의 점 모두, 모서리 네 칸의 점, 네 변을 모두 더한 수를 적는 도구.
+               될지 안 될지, 세 수 사이의 관계는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 글은 대본에서 받는다 -->
+          <button id="dframe-tool" class="btn wide" type="button" aria-pressed="false" hidden>네 변 모두 더하기</button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1515,6 +1531,9 @@
             <!-- 의자 돌리기: 위에서 내려다본 방(모눈 바닥, X자 끈을 두른 상자), 의자(앉는 판과 굵은 등받이)와 점선 의자 자리.
                  의자 귀퉁이의 동그라미를 누르면 그 귀퉁이로 돌릴 수 있는 곳에 흐린 의자가 생기고, 흐린 의자를 누르면 돌아간다. 그림은 src/ui/chair-board.js가 그린다 -->
             <div id="chair-board" hidden></div>
+            <!-- 도미노 창문: 가운데가 빈 네모 창틀(점선 도미노 자리), 놓인 도미노(점), 변 바깥 가운데에 변마다의 합.
+                 쟁반은 오른쪽 칸에 있고, 도미노를 끌어 자리에 놓는다. 그림은 src/ui/dframe-board.js가 그린다 -->
+            <div id="dframe-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -1931,6 +1950,18 @@
                 <span id="chair-best-line" hidden>가장 적게 돌려 놓은 횟수 <strong id="chair-best"></strong>번</span>
                 <span id="chair-pair-line" class="cr-off">의자: <strong id="chair-pair"></strong></span>
                 <span id="chair-goal-line" class="cr-off">점선 자리: <strong id="chair-goal"></strong></span>
+              </span>
+            </span>
+            <!-- 도미노 창문: 윗줄에 할 일이나 사실 한 줄(방금 한 일, 네 변이 아직 다 같지 않은지), 그 아래에 창틀에 놓은 도미노의 수.
+                 정한 합이 있는 판은 그 합, 가장 큰 합·가장 작은 합 판은 지금까지 만든 합. "네 변 모두 더하기"를 켜면 세 수를 적는다. 시계는 없다 -->
+            <span id="dframe-count" class="count tile-count block-count" hidden>
+              <span id="dframe-status" class="tile-status" aria-live="polite"></span>
+              <span class="block-numbers">
+                <span>놓은 도미노 <strong id="dframe-placed">0</strong>장, 도미노 자리 <strong id="dframe-need">4</strong>곳</span>
+                <span id="dframe-target-line" hidden>변마다 맞출 합 <strong id="dframe-target"></strong></span>
+                <span id="dframe-best-line" hidden><span id="dframe-best-max">지금까지 만든 가장 큰 합</span><span id="dframe-best-min" hidden>지금까지 만든 가장 작은 합</span> <strong id="dframe-best"></strong></span>
+                <span id="dframe-sum-line" class="df-off">점 모두 <strong id="dframe-all"></strong>, 모서리 네 칸 <strong id="dframe-corner"></strong></span>
+                <span id="dframe-four-line" class="df-off">네 변을 모두 더하면 <strong id="dframe-four"></strong></span>
               </span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
@@ -3392,6 +3423,20 @@
             <div id="chair-maybe" class="choices">
               <p class="pad-note">안 되는 판 같으면 ‘불가능해요’ 단추를 눌러요.</p>
               <button id="chair-impossible" class="btn huge" type="button">불가능해요</button>
+            </div>
+          </div>
+          <!-- 도미노 창문: 쟁반(도미노마다 단추 하나, 창틀에 놓은 도미노는 점선 빈자리), 가장 큰 합·가장 작은 합 판의 "여기까지 할래요",
+               안 되는 판이 섞이는 판에는 안 된다고 답하는 단추 -->
+          <div id="dframe-pad" class="pad" hidden>
+            <h2>쟁반</h2>
+            <p class="pad-note">도미노를 창틀로 끌어 놓아요. 창틀 밖으로 끌면 쟁반으로 돌아와요.</p>
+            <div id="dframe-tray" class="df-tray"></div>
+            <div class="choices">
+              <button id="dframe-stop" class="btn huge" type="button" hidden>여기까지 할래요</button>
+            </div>
+            <div id="dframe-maybe" class="choices">
+              <p class="pad-note">안 되는 판 같으면 ‘불가능해요’ 단추를 눌러요.</p>
+              <button id="dframe-impossible" class="btn huge" type="button">불가능해요</button>
             </div>
           </div>
           <div id="fold-pad" class="pad" hidden>
@@ -6988,6 +7033,35 @@
             <button id="chair-make-play" class="btn huge" type="button">내가 해 볼래요</button>
             <!-- 선생님이 그린 그림: 되는 판은 첫 돌리기, 짝이 다른 판은 바닥을 칠한 방, 상자가 막은 판은 의자가 갈 수 있는 칸의 점 -->
             <div id="chair-make-picture" class="cr-make-picture"></div>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-dframe" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>창틀의 크기</h2>
+          <div id="dframe-make-size" class="segment column">
+            <button class="btn" type="button" data-size="3" aria-pressed="true">가로세로 3칸, 도미노 4장</button>
+            <button class="btn" type="button" data-size="4" aria-pressed="false">가로세로 4칸, 도미노 6장</button>
+            <button class="btn" type="button" data-size="5" aria-pressed="false">가로세로 5칸, 도미노 8장</button>
+          </div>
+          <p class="df-make-count">창틀에 들어갈 도미노 <strong id="dframe-make-need"></strong></p>
+          <p class="df-make-count">고른 도미노 <strong id="dframe-make-count"></strong></p>
+          <button id="dframe-make-clear" class="btn wide" type="button">고른 도미노 모두 빼기</button>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">도미노를 눌러 고르고, 다시 누르면 빠져요. 창틀에 들어갈 장수보다 두 장까지 더 골라도 돼요. 네 변이 같은 창문을 만들 수 없는 도미노도 고를 수 있을까요?</p>
+          <div class="board-area"><div id="dframe-make-picker" class="df-picker"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="dframe-make-solve" class="btn primary huge" type="button">선생님, 따져 보세요</button>
+            <p id="dframe-make-result" class="make-result" aria-live="polite"></p>
+            <button id="dframe-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+            <!-- 선생님이 그린 그림: 되는 판은 가장 작은 합의 창문 한 가지, 어느 끝을 놓아도 안 되는 판은 모서리를 짚은 창틀 -->
+            <div id="dframe-make-picture" class="df-make-picture"></div>
           </div>
         </section>
       </main>

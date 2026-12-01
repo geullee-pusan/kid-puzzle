@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="chair-pad"', 'id="fold-pad"');
-const foot = part('id="chair-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="chair-title"', 'id="make-title"'), part('id="chair-tool"', 'id="why"'), part('id="chair-board"', 'board-foot'), foot, pad, part('id="make-chair"', '<script')].map(visibleText).join(' ');
+const pad = part('id="chair-pad"', 'id="dframe-pad"');
+const foot = part('id="chair-count"', 'id="dframe-count"');
+const own = [part('id="chair-title"', 'id="dframe-title"'), part('id="chair-tool"', 'id="dframe-tool"'), part('id="chair-board"', 'id="dframe-board"'), foot, pad, part('id="make-chair"', 'id="make-dframe"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 칸 모양과 등받이 갈래의 말 */
@@ -109,7 +109,7 @@ test('규칙 설명은 세 문장 안이다. 귀퉁이를 축으로 옆 칸까�
   // 1단계와 5단계(모두 되는 판)에는 "불가능해요" 단추가 없다
   assert.match(code, /const hasImpossible = \(round\) => !\['turn', 'fewest'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 75);
+  assert.equal(guides.length, 76);
   const mine = guides[74];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 눌러 상자와 의자, 점선 자리를 놓아요\./);
@@ -242,7 +242,7 @@ test('풀이와 직접 만들기: 되는 판은 가장 적게 돌리는 차례, 
   assert.match(code, /if \(!draft \|\| checkBoard\(draft\) !== null \|\| samePose\(draft\.start, draft\.target\)\) return null;/);
   // 따져 준 뒤에 판을 고치면 앞의 판에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-chair"', '<script');
+  const make = part('id="make-chair"', 'id="make-dframe"');
   for (const id of ['chair-make-w-fewer', 'chair-make-w', 'chair-make-w-more', 'chair-make-h-fewer', 'chair-make-h', 'chair-make-h-more', 'chair-make-tool', 'chair-make-clear', 'chair-make-board', 'chair-make-solve', 'chair-make-result', 'chair-make-play', 'chair-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -266,14 +266,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(pad, /id="chair-cw"[^>]*>시계 방향으로 돌리기</);
   assert.match(pad, /id="chair-ccw"[^>]*>반대 방향으로 돌리기</);
   assert.match(pad, /id="chair-stop"[^>]*hidden>여기까지 할래요</);
-  assert.match(part('id="chair-tool"', 'id="why"'), /aria-pressed="false" hidden>바닥 칠하기</);
-  // 카드는 번갈아 놓기 게임 다음, 퍼즐 만들기 앞이다
+  assert.match(part('id="chair-tool"', 'id="dframe-tool"'), /aria-pressed="false" hidden>바닥 칠하기</);
+  // 카드는 번갈아 놓기 게임 다음이다
   assert.ok(html.indexOf('id="pentogame-title"') < html.indexOf('id="chair-title"'));
-  assert.ok(html.indexOf('id="chair-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 번갈아 놓기 게임 다음)
-  assert.match(read('src/main.js'), /pentogame: createPentogame\(frame\), chair: createChair\(frame\) \};/);
+  // 틀이 형식을 안다(번갈아 놓기 게임 다음)
+  assert.match(read('src/main.js'), /pentogame: createPentogame\(frame\), chair: createChair\(frame\), /);
   assert.match(read('src/check-main.js'), /\['chair', '의자 돌리기'\]/);
-  assert.match(read('src/core/smaller.js'), /pentogame: smallerPentogame, chair: smallerChair \};/);
+  assert.match(read('src/core/smaller.js'), /pentogame: smallerPentogame, chair: smallerChair, /);
   assert.match(code, /smaller: \(round, turn\) => smallerChair\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -287,6 +286,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(cr-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('cr-'));
   const before = read('src/app.css').replace(/\/\* ---- 의자 돌리기[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.cr-|#chair-|#make-chair/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 도미노 창문/, ''), /\.cr-|#chair-|#make-chair/);
 });
 
 test('화면: 칸과 귀퉁이 동그라미(누르는 자리)가 가장 큰 6×6 방에서도 1180×820 화면에서 44픽셀을 넘는다. 표시는 색만이 아니라 모양으로도 보인다', async () => {
