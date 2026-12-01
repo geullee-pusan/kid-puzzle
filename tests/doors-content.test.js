@@ -50,8 +50,8 @@ const part = (from, to) => {
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
 const pad = part('id="doors-pad"', '접히는 모양 가리기: 판의 종류마다');
-const count = part('id="doors-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="doors-title"', 'id="make-title"'), part('id="doors-tool"', 'id="why"'), part('id="doors-board"', 'board-foot'), count, pad, part('id="make-doors"', '<script')].map(visibleText).join(' ');
+const count = part('id="doors-count"', 'id="pentogame-count"');
+const own = [part('id="doors-title"', 'id="pentogame-title"'), part('id="doors-tool"', 'id="pentogame-room"'), part('id="doors-board"', 'id="pentogame-board"'), count, pad, part('id="make-doors"', 'id="make-pentogame"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 수학의 이름과 식은 끝 장에만 */
@@ -133,7 +133,7 @@ test('규칙 설명은 세 문장 안이고, 만질 때마다 열리고 닫힌�
   assert.match(T.rules.odd, /문 아래에 만진 횟수만큼 금을 그었어요\./);
   assert.match(code, /return fill\(T\.rules\[board\.kind === 'walk' && board\.guess \? 'guess' : board\.kind\], values\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 73);
+  assert.equal(guides.length, 74);
   const mine = guides[72];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^문의 수와 걷는 문지기를 정하면 선생님이 문지기를 모두 보내요\./);
@@ -237,7 +237,7 @@ test('"왜 그럴까?": 많이 만질수록 열린다는 짐작이 깨졌다 →
 test('짝 지어 보기: 고른 문을 만지는 문지기를 짝으로 보이기만 하고(왜 짝인지는 말하지 않는다), 처음 켜면 힌트 하나로 센다', () => {
   assert.deepEqual([T.tool.off, T.tool.on], ['짝 지어 보기', '짝 지어 보기 끄기']);
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.toolShown \? 1 : 0\),/);
-  assert.match(part('id="doors-tool"', 'id="why"'), /id="doors-tool" class="btn wide" type="button" aria-pressed="false" hidden>짝 지어 보기</);
+  assert.match(part('id="doors-tool"', 'id="pentogame-room"'), /id="doors-tool" class="btn wide" type="button" aria-pressed="false" hidden>짝 지어 보기</);
   // 누가 만질까요? 판에서는 찾은 문지기만 짝으로 묶는다(아직 찾지 않은 짝은 빈 자리)
   assert.match(code, /const keepers = round\.board\.kind === 'who' \? foundNow\(round\) : touchersOf\(round\.board, door\);/);
   // 글과 테두리(색만으로 알리지 않는다): 짝이 없는 문지기는 굵은 두 겹 테두리와 "짝이 없어요"
@@ -264,18 +264,17 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   }
   assert.ok(visibleText(part('id="doors-title"', '</section>')).includes(T.home.ask.walk));
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-doors-make" class="menu-item"/);
-  const make = part('id="make-doors"', '<script');
+  const make = part('id="make-doors"', 'id="make-pentogame"');
   for (const id of ['doors-make-fewer', 'doors-make-count', 'doors-make-more', 'doors-make-fewer-ten', 'doors-make-more-ten', 'doors-make-keeps', 'doors-make-upto-box', 'doors-make-upto', 'doors-make-board', 'doors-make-solve', 'doors-make-result', 'doors-make-play']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="doors-make-solve"[^>]*>선생님, 보내 보세요</);
   assert.match(make, /id="doors-make-play"[^>]*>내가 해 볼래요</);
   assert.deepEqual([...part('id="doors-keys"', 'id="doors-put"').matchAll(/data-n="(\w+)"/g)].map((match) => match[1]), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'erase']);
-  // 카드는 한 줄 세우기 다음, 퍼즐 만들기 앞이다
+  // 카드는 한 줄 세우기 다음이다
   assert.ok(html.indexOf('id="lineup-title"') < html.indexOf('id="doors-title"'));
-  assert.ok(html.indexOf('id="doors-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 한 줄 세우기 다음)
-  assert.match(read('src/main.js'), /lineup: createLineup\(frame\), doors: createDoors\(frame\) \};/);
+  // 틀이 형식을 안다(한 줄 세우기 다음)
+  assert.match(read('src/main.js'), /lineup: createLineup\(frame\), doors: createDoors\(frame\), /);
   assert.match(read('src/check-main.js'), /\['doors', '문지기와 문'\]/);
-  assert.match(read('src/core/smaller.js'), /lineup: smallerLineup, doors: smallerDoors \};/);
+  assert.match(read('src/core/smaller.js'), /lineup: smallerLineup, doors: smallerDoors, /);
   assert.match(code, /smaller: \(round, turn\) => smallerDoors\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /\$\('undo'\)\.hidden = false;\s*\$\('reset'\)\.hidden = false;/);
@@ -286,6 +285,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(dr-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('dr-'));
   const before = read('src/app.css').replace(/\/\* ---- 문지기와 문[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.dr-/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 번갈아 놓기 게임/, ''), /\.dr-/);
 });
 
 test('화면: 문, 작은 문 칸, 문지기 칸, 직접 만들기의 문이 1180×820 화면에서 44픽셀을 넘는다(문 백 개까지)', () => {

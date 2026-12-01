@@ -107,6 +107,7 @@ function drawCounts() {
     ['guess3', '세 자리 맞히기'],
     ['lineup', '한 줄 세우기'],
     ['doors', '문지기와 문'],
+    ['pentogame', '번갈아 놓기 게임'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

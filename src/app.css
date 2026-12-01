@@ -27593,3 +27593,122 @@ button.dr-keeper:focus-visible {
 .btn.dr-keep {
   font-size: 20px;
 }
+
+/* ---- 번갈아 놓기 게임: 판과 쟁반(다섯 칸 조각으로 직사각형의 pt- 그림을 쓴다), 누가 놓은 조각인지의 무늬, 남은 자리 수 보기, 직접 만들기 ----
+   이 형식의 이름은 pgm-로 시작한다(돼지 주사위의 pg-와 섞이지 않는다).
+   색만으로 알리지 않는다. 내가 놓은 조각은 칸마다 네 귀퉁이에 점, 선생님이 놓은 조각은 흰 빗금 줄무늬, 처음부터 놓인 조각은 회색 바탕에 회색 빗금이다.
+   판과 쟁반에서는 끌어도 화면이 굴러가지 않는다(pt-의 touch-action). 가장 큰 판(6×6)과 열두 조각의 쟁반(64px 두 줄)이 1180×820 화면에 함께 들어가고 칸은 44px을 넘는다. */
+.board-area > #pentogame-board,
+#make-pentogame .board-area > #pentogame-make-board {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  width: 100%;
+}
+
+#pentogame-grid,
+#pentogame-make-grid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 선생님이 놓은 조각: 흰 빗금 줄무늬 */
+.pgm-stripe {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 9;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* 내가 놓은 조각: 칸마다 네 귀퉁이에 작은 점 */
+.pgm-dot {
+  fill: #1f2933;
+  pointer-events: none;
+}
+
+/* 남은 자리 수 보기: 쟁반의 조각마다 놓을 수 있는 자리의 수(없으면 점선 테두리) */
+#pentogame-tray .pt-slot {
+  position: relative;
+}
+
+.pgm-room {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 4px;
+  border: 2px solid #1f2933;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.pgm-room.none {
+  border-style: dashed;
+  color: #868e96;
+}
+
+/* 판 아래: 할 일 한 줄과 무늬 한 줄의 자리를 늘 잡아 둔다 */
+.board-foot:has(> #pentogame-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+#pentogame-count .tile-status {
+  min-height: 1.3em;
+}
+
+.pgm-keys {
+  gap: 16px;
+}
+
+.pgm-key {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 2px solid #212529;
+  border-radius: 4px;
+  background-color: #ffd43b;
+}
+
+.pgm-key.mine {
+  background-image: radial-gradient(circle at 25% 25%, #1f2933 2.5px, transparent 3.5px), radial-gradient(circle at 75% 25%, #1f2933 2.5px, transparent 3.5px), radial-gradient(circle at 25% 75%, #1f2933 2.5px, transparent 3.5px), radial-gradient(circle at 75% 75%, #1f2933 2.5px, transparent 3.5px);
+}
+
+.pgm-key.theirs {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / 0.9) 5px 8px);
+}
+
+.pgm-room-note {
+  font-size: 18px;
+}
+
+/* 직접 만들기: 다섯 칸 조각으로 직사각형의 직접 만들기와 같은 짜임 */
+#make-pentogame .side,
+#make-pentogame .choices {
+  gap: 8px;
+}
+
+#make-pentogame .side h2 {
+  margin: 0;
+}
+
+#make-pentogame .stepper .btn {
+  min-width: 52px;
+  min-height: 52px;
+}
+
+/* 직접 만들기의 쟁반은 조금 작게(52px) 둔다. 공책에 남긴 뒤 이름 칸이 열려도 6×6 판의 칸이 44px을 넘는다 */
+#pentogame-make-tray.two-rows .pt-slot {
+  width: 52px;
+  height: 52px;
+}

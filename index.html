@@ -800,6 +800,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="pentogame-title">
+            <h2 id="pentogame-title">번갈아 놓기 게임</h2>
+            <div class="door-picture"><div id="home-pentogame-sample"></div></div>
+            <p id="home-pentogame-ask" class="door-ask">선생님이 더 놓을 곳이 없게 만들 수 있을까요?</p>
+            <div class="door-foot">
+              <button id="home-pentogame-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-pentogame-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1038,6 +1048,9 @@
               <li>
                 <button id="home-doors-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-doors-blank"></span></span><span class="menu-name">문지기와 문</span></button>
               </li>
+              <li>
+                <button id="home-pentogame-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-pentogame-blank"></span></span><span class="menu-name">번갈아 놓기 게임</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1234,6 +1247,9 @@
           <!-- 문지기와 문: 고른 문을 만지는 문지기를 짝으로 묶어 오른쪽 칸에 보이는 도구. 왜 짝인지는 말하지 않는다.
                처음 켜면 힌트 하나로 센다. 글은 대본에서 받는다 -->
           <button id="doors-tool" class="btn wide" type="button" aria-pressed="false" hidden>짝 지어 보기</button>
+          <!-- 번갈아 놓기 게임: 쟁반에 남은 조각마다 지금 놓을 수 있는 자리의 수를 조각 위에 적는 도구. 어디에 놓으라고 하지 않는다.
+               처음 켜면 힌트 하나로 센다. 글은 대본에서 받는다 -->
+          <button id="pentogame-room" class="btn wide" type="button" aria-pressed="false" hidden>남은 자리 수 보기</button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1474,6 +1490,12 @@
             <!-- 문지기와 문: 번호가 붙은 문이 한 줄에 열 개씩 늘어선 복도(문 아래에 만진 횟수만큼 금), 문이 많으면 작은 문 칸,
                  이 문은 누가 만질까요?는 문 하나와 문지기들. 그림은 src/ui/doors-board.js가 그린다 -->
             <div id="doors-board" hidden></div>
+            <!-- 번갈아 놓기 게임: 위에 판(칸, 처음부터 놓인 회색 조각, 나와 선생님이 놓은 조각), 아래에 함께 쓰는 쟁반(조각마다 단추 하나, 일곱 개부터는 두 줄).
+                 내가 놓은 조각은 네 귀퉁이에 점, 선생님이 놓은 조각은 흰 줄무늬. 그림은 src/ui/pentogame-board.js가 그린다(다섯 칸 조각으로 직사각형의 그림을 쓴다) -->
+            <div id="pentogame-board" hidden>
+              <div id="pentogame-grid"></div>
+              <div id="pentogame-tray"></div>
+            </div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -1871,6 +1893,16 @@
               <span id="doors-status" class="tile-status" aria-live="polite"></span>
             </span>
             <button id="doors-skip" class="btn" type="button" hidden>바로 보기</button>
+            <!-- 번갈아 놓기 게임: 윗줄에 할 일이나 방금 있었던 일 한 줄(선생님이 놓은 조각, 누가 놓을 곳이 없는지), 그 아래에 누가 놓은 조각인지의 무늬.
+                 남은 자리 수 보기를 켜면 쟁반의 수가 무엇인지 한 줄. 이기고 진 횟수는 적지 않는다 -->
+            <span id="pentogame-count" class="count tile-count block-count" hidden>
+              <span id="pentogame-status" class="tile-status" aria-live="polite"></span>
+              <span id="pentogame-keys" class="block-numbers pgm-keys">
+                <span><span class="pgm-key mine" aria-hidden="true"></span>점무늬는 내 조각</span>
+                <span><span class="pgm-key theirs" aria-hidden="true"></span>줄무늬는 선생님 조각</span>
+              </span>
+              <span id="pentogame-room-note" class="pgm-room-note" hidden>쟁반의 수는 조각마다 지금 놓을 수 있는 자리의 수예요</span>
+            </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
             <!-- 도미노 가로세로: 윗줄에 누구 차례인지(선생님이 방금 놓았는지, 누가 놓을 곳이 없는지), 그 아래에 놓은 도미노와 남은 빈칸의 수 -->
             <span id="domino-count" class="count tile-count block-count" hidden>
@@ -3301,6 +3333,21 @@
               <p class="pad-note">같은 칸을 다시 누르면 고른 것이 풀려요.</p>
             </div>
           </div>
+          <!-- 번갈아 놓기 게임: 고르는 판은 먼저 둘지 나중에 둘지 고른다. 그 뒤에는 누구 차례인지, 놓는 법, 골라 둔 조각을 뒤집는 큰 단추.
+               한 수로 끝내기는 차례 없이 놓는 법과 뒤집기만 있다 -->
+          <div id="pentogame-pad" class="pad" hidden>
+            <div id="pentogame-order" class="choices" hidden>
+              <h2>먼저 둘까요?</h2>
+              <button id="pentogame-first" class="btn huge" type="button">먼저 둘래요</button>
+              <button id="pentogame-second" class="btn huge" type="button">나중에 둘래요</button>
+            </div>
+            <p id="pentogame-order-line" class="pad-note best-line" hidden></p>
+            <div id="pentogame-turn-box" class="choices" hidden>
+              <h2 id="pentogame-turn" aria-live="polite"></h2>
+            </div>
+            <p class="pad-note">쟁반의 조각을 누르면 돌아요. 판의 빈칸을 누르면 골라 둔 조각이 그 칸을 덮게 놓여요.</p>
+            <button id="pentogame-flip" class="btn primary huge" type="button">뒤집기</button>
+          </div>
           <div id="fold-pad" class="pad" hidden>
             <div id="fold-fold-box" class="choices">
               <h2 id="fold-ask">정육면체가 될까요?</h2>
@@ -4012,6 +4059,9 @@
             </div>
             <!-- 돼지 주사위의 실험 판에서만 보인다. 컴퓨터가 1,000번씩 더 해 본다. "같은 단계 새 판" 앞으로 옮겨 놓는다 -->
             <button id="pig-more" class="btn wide after-extra primary" type="button" hidden>더 많이 해 보기</button>
+            <!-- 번갈아 놓기 게임의 게임에서만 보인다(한 수로 끝내기에는 없다). 거스름돈처럼 끝난 뒤에 "같은 단계 새 판"(진 판 뒤)이나 "직접 만들기" 앞으로 옮겨 놓는다 -->
+            <button id="pentogame-swap" class="btn wide after-extra" type="button" hidden>자리를 바꿔서 다시 두기</button>
+            <button id="pentogame-replay" class="btn wide after-extra" type="button" hidden>방금 판 다시 보기</button>
           </div>
         </section>
       </main>
@@ -6807,6 +6857,51 @@
             <button id="doors-make-solve" class="btn primary huge" type="button">선생님, 보내 보세요</button>
             <p id="doors-make-result" class="make-result" aria-live="polite"></p>
             <button id="doors-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-pentogame" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>판의 크기</h2>
+          <div class="stepper named">
+            <span>가로</span>
+            <button id="pentogame-make-w-fewer" class="btn" type="button" aria-label="가로 한 칸 줄이기">−</button>
+            <strong id="pentogame-make-w"></strong>
+            <button id="pentogame-make-w-more" class="btn" type="button" aria-label="가로 한 칸 늘리기">＋</button>
+          </div>
+          <div class="stepper named">
+            <span>세로</span>
+            <button id="pentogame-make-h-fewer" class="btn" type="button" aria-label="세로 한 칸 줄이기">−</button>
+            <strong id="pentogame-make-h"></strong>
+            <button id="pentogame-make-h-more" class="btn" type="button" aria-label="세로 한 칸 늘리기">＋</button>
+          </div>
+          <!-- 칸 수와 쟁반의 조각 수(놓을 수 없는 자리였으면 그 사실) -->
+          <p id="pentogame-make-count" class="pt-make-count" aria-live="polite"></p>
+          <h2>쓸 조각</h2>
+          <!-- 열두 조각의 그림 단추(한 줄에 넷). 누르면 고르거나 뺀다. 고른 조각은 판 아래 쟁반에 나온다 -->
+          <div id="pentogame-make-kinds" class="pt-kind-grid"></div>
+          <button id="pentogame-make-clear" class="btn wide" type="button">조각 모두 빼기</button>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">판의 크기와 쓸 조각을 골라요. 판에 미리 놓은 조각은 처음부터 놓인 조각이 돼요.</p>
+          <div class="board-area">
+            <div id="pentogame-make-board">
+              <div id="pentogame-make-grid"></div>
+              <div id="pentogame-make-tray"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="pentogame-make-flip" class="btn huge" type="button">뒤집기</button>
+            <button id="pentogame-make-solve" class="btn primary huge" type="button">선생님, 따져 보세요</button>
+            <p id="pentogame-make-result" class="make-result" aria-live="polite"></p>
+            <button id="pentogame-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+            <!-- 선생님이 그린 그림: 먼저 두는 사람이 이기는 판이면 이기는 첫 수 하나 -->
+            <div id="pentogame-make-picture" class="pt-make-picture"></div>
           </div>
         </section>
       </main>
