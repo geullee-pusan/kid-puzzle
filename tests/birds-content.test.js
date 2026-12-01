@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="birds-pad"', '접히는 모양 가리기: 판의 종류마다');
-const foot = part('id="birds-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="birds-title"', 'id="make-title"'), part('id="birds-tool"', 'id="why"'), part('id="birds-board"', 'board-foot'), foot, pad, part('id="make-birds"', '<script')].map(visibleText).join(' ');
+const pad = part('id="birds-pad"', 'id="pento-pad"');
+const foot = part('id="birds-count"', 'id="pento-count"');
+const own = [part('id="birds-title"', 'id="pento-title"'), part('id="birds-tool"', 'id="pento-check"'), part('id="birds-board"', 'id="pento-board"'), foot, pad, part('id="make-birds"', 'id="make-pento"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 그림의 화살표대로 새를 날린 모습 */
@@ -111,7 +111,7 @@ test('규칙 설명은 세 문장 안이다. 반대쪽으로 같은 거리만큼
   // 1단계와 5단계(모두 되는 판)에는 "불가능해요" 단추가 없다
   assert.match(code, /const hasImpossible = \(round\) => !\['gather', 'fewest'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 69);
+  assert.equal(guides.length, 70);
   const mine = guides[68];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^나무를 눌러 새를 앉히거나 날려 보내요\./);
@@ -230,7 +230,7 @@ test('풀이와 직접 만들기: 되는 판은 가장 적게 옮기는 차례, 
   assert.match(code, /if \(totalOf\(birds\) >= MAX_BIRDS\) \{/);
   // 따져 준 뒤에 판을 고치면 앞의 판에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-birds"', '<script');
+  const make = part('id="make-birds"', 'id="make-pento"');
   for (const id of ['birds-make-fewer', 'birds-make-n', 'birds-make-more', 'birds-make-tool', 'birds-make-clear', 'birds-make-board', 'birds-make-solve', 'birds-make-result', 'birds-make-play', 'birds-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -251,14 +251,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(visibleText(part('id="birds-title"', '</section>')).includes(T.home.ask.gather));
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-birds-make" class="menu-item"/);
   assert.match(pad, /id="birds-impossible"[^>]*>불가능해요</);
-  assert.match(part('id="birds-tool"', 'id="why"'), /aria-pressed="false" hidden>번호 더하기</);
-  // 카드는 아무렇게나 누르기 다음, 퍼즐 만들기 앞이다
+  assert.match(part('id="birds-tool"', 'id="pento-check"'), /aria-pressed="false" hidden>번호 더하기</);
+  // 카드는 아무렇게나 누르기 다음이다
   assert.ok(html.indexOf('id="random-title"') < html.indexOf('id="birds-title"'));
-  assert.ok(html.indexOf('id="birds-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 아무렇게나 누르기 다음)
-  assert.match(read('src/main.js'), /random: createRandom\(frame\), birds: createBirds\(frame\) \};/);
+  // 틀이 형식을 안다(아무렇게나 누르기 다음)
+  assert.match(read('src/main.js'), /random: createRandom\(frame\), birds: createBirds\(frame\), /);
   assert.match(read('src/check-main.js'), /\['birds', '새 모으기'\]/);
-  assert.match(read('src/core/smaller.js'), /random: smallerRandom, birds: smallerBirds \};/);
+  assert.match(read('src/core/smaller.js'), /random: smallerRandom, birds: smallerBirds, /);
   assert.match(code, /smaller: \(round, turn\) => smallerBirds\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 무르기와 되돌리기가 있다

@@ -103,6 +103,7 @@ function drawCounts() {
     ['squares', '판 속 정사각형 세기'],
     ['random', '아무렇게나 누르기'],
     ['birds', '새 모으기'],
+    ['pento', '다섯 칸 조각으로 직사각형'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

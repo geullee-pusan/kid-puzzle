@@ -25759,3 +25759,386 @@ button.cg-pile:focus-visible,
   min-width: 56px;
   min-height: 56px;
 }
+
+/* ---- 다섯 칸 조각으로 직사각형: 판, 미리 놓아 둔 조각, 놓은 조각, 쟁반, 끄는 조각, 직접 만들기 ----
+   네 칸 다섯 가지를 한 번씩(tt-)과 같은 짜임을 pt-로 따로 그린다.
+   색만으로 알리지 않는다. 조각은 종류마다 색이 다르고 칸마다 종류의 작은 표(열두 가지)를 그린다. 미리 놓아 둔 조각은 회색 바탕에 빗금 줄무늬다.
+   짚는 칸은 굵은 점선 테두리, 끄는 동안 놓일 자리는 굵은 테두리(놓을 수 없으면 점선)다.
+   판과 쟁반에서는 끌어도 화면이 굴러가지 않는다(touch-action: none). 판의 칸은 1180×820 화면에서 가장 큰 판(가로 10칸 세로 6칸)도 44px을 넘는다.
+   쟁반의 조각은 72px이고 한 줄에 여섯까지 놓인다(일곱 조각부터는 64px로 두 줄). */
+.board-area > #pento-board,
+#make-pento .board-area > #pento-make-board {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  width: 100%;
+}
+
+#pento-grid,
+#pento-make-grid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pt-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pt-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 칸 하나가 너무 커지지 않게 한다 */
+  max-width: calc(var(--w) * 96px);
+  max-height: calc(var(--h) * 96px);
+}
+
+.pt-grid.small .pt-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.pt-grid.live .pt-svg {
+  touch-action: none;
+  user-select: none;
+}
+
+.pt-cell {
+  fill: #fff8e6;
+  stroke: #adb5bd;
+  stroke-width: 3;
+}
+
+.pt-piece {
+  stroke: #212529;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.pt-kind-i {
+  fill: #74c0fc;
+}
+
+.pt-kind-l {
+  fill: #ffd43b;
+}
+
+.pt-kind-p {
+  fill: #b197fc;
+}
+
+.pt-kind-u {
+  fill: #8ce99a;
+}
+
+.pt-kind-v {
+  fill: #ffa8a8;
+}
+
+.pt-kind-t {
+  fill: #ffc078;
+}
+
+.pt-kind-y {
+  fill: #63e6be;
+}
+
+.pt-kind-n {
+  fill: #e599f7;
+}
+
+.pt-kind-z {
+  fill: #a9e34b;
+}
+
+.pt-kind-w {
+  fill: #91a7ff;
+}
+
+.pt-kind-f {
+  fill: #ff8787;
+}
+
+.pt-kind-x {
+  fill: #fcc2d7;
+}
+
+/* 미리 놓아 둔 조각: 회색 바탕에 빗금 줄무늬 */
+.pt-piece.pt-fixed {
+  fill: #ced4da;
+  stroke: #495057;
+}
+
+.pt-stripe {
+  fill: none;
+  stroke: #868e96;
+  stroke-width: 7;
+}
+
+/* 종류의 작은 표 */
+.pt-mark {
+  fill: #1f2933;
+  stroke: none;
+}
+
+.pt-mark.hollow {
+  fill: rgb(255 255 255 / 0.6);
+  stroke: #1f2933;
+  stroke-width: 5;
+}
+
+.pt-mark.stroke {
+  fill: none;
+  stroke: #1f2933;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.pt-ring {
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 8;
+  stroke-dasharray: 14 7;
+}
+
+.pt-ghost {
+  fill: rgb(28 126 214 / 0.18);
+  stroke: var(--accent);
+  stroke-width: 9;
+  stroke-linejoin: round;
+}
+
+.pt-ghost.bad {
+  fill: rgb(224 49 49 / 0.12);
+  stroke: #e03131;
+  stroke-dasharray: 16 10;
+}
+
+.pt-piece,
+.pt-stripe,
+.pt-mark,
+.pt-ring,
+.pt-ghost {
+  pointer-events: none;
+}
+
+.pt-cell-group:focus-visible {
+  outline: none;
+}
+
+.pt-cell-group:focus-visible .pt-cell {
+  stroke: var(--gold);
+  stroke-width: 8;
+}
+
+/* 쟁반: 조각마다 단추 하나(1180×820 화면에서 72px, 한 줄에 여섯까지) */
+.pt-tray {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: calc(6 * 72px + 5 * 6px);
+  margin: 0 auto;
+}
+
+.pt-slot {
+  width: 72px;
+  height: 72px;
+  padding: 3px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+/* 조각이 일곱 개부터는 두 줄로 놓이고 하나가 64px이다(가로 10칸 세로 6칸 판의 칸이 44px을 넘게) */
+.pt-tray.two-rows {
+  max-width: calc(6 * 64px + 5 * 6px);
+}
+
+.pt-tray.two-rows .pt-slot {
+  width: 64px;
+  height: 64px;
+}
+
+.pt-slot.selected {
+  border: 4px solid var(--bar);
+  background: #e7f5ff;
+}
+
+.pt-slot.placed {
+  border-style: dashed;
+  cursor: default;
+}
+
+.pt-slot.placed .pt-piece {
+  fill: #f1f3f5;
+  stroke: #adb5bd;
+  stroke-dasharray: 18 12;
+}
+
+.pt-slot.placed .pt-mark {
+  display: none;
+}
+
+.pt-slot-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pt-slot:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* 끄는 동안 손가락 위에 뜨는 조각 */
+.pt-float {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.85;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.3));
+}
+
+.pt-float svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 판 아래: 할 일 한 줄과 수 한 줄의 자리를 늘 잡아 둔다("끝까지 될까?"의 대답이 나와도 판의 크기가 바뀌지 않는다) */
+.board-foot:has(> #pento-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+#pento-count .tile-status {
+  min-height: 1.3em;
+}
+
+/* 풀이, "왜 그럴까?"의 그림 */
+.pt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 판 위의 종이에 한 줄에 석 장(사이 28px) */
+  width: min(calc((100% - 60px) / 3), 200px);
+}
+
+.pt-card > .pt-grid {
+  height: 130px;
+}
+
+.pt-card.mid {
+  width: min(46%, 320px);
+}
+
+.pt-card.mid > .pt-grid {
+  height: 200px;
+}
+
+.pt-card.big {
+  width: min(100%, 460px);
+}
+
+.pt-card.big > .pt-grid {
+  height: 300px;
+}
+
+.pt-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기, 처음 화면의 작은 그림 */
+.door-picture > .pt-grid {
+  height: 100%;
+}
+
+.resume .pt-grid.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .pt-grid.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .pt-grid {
+  height: 76px;
+}
+
+.resume.note-picture .pt-grid.small {
+  width: 100%;
+  height: 110px;
+}
+
+/* 직접 만들기: 왼쪽 칸에 판의 크기와 열두 조각의 고르는 단추(한 줄에 넷, 1180×820 화면에서 52px 넘게) */
+#make-pento .side,
+#make-pento .choices {
+  gap: 8px;
+}
+
+#make-pento .side h2 {
+  margin: 0;
+}
+
+#make-pento .stepper .btn {
+  min-width: 52px;
+  min-height: 52px;
+}
+
+.pt-kind-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn.pt-kind-item {
+  min-height: 52px;
+  padding: 2px;
+}
+
+.btn.pt-kind-item svg {
+  display: block;
+  width: 100%;
+  height: 46px;
+}
+
+.btn.pt-kind-item[aria-pressed='true'] {
+  border: 4px solid var(--bar);
+  background: #e7f5ff;
+}
+
+.pt-make-count {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.pt-make-picture {
+  display: flex;
+  justify-content: center;
+}
+
+.pt-make-picture .pt-card {
+  width: 100%;
+}
+
+.pt-make-picture .pt-card > .pt-grid {
+  height: 170px;
+}
