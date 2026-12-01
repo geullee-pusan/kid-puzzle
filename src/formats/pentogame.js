@@ -12,7 +12,10 @@
 //   center  가운데 먼저 놓기(4단계). big 큰 판(5단계). 아이가 먼저 둔다
 //   made    직접 만든 판. 두기 전에 먼저 둘지 고른다
 // 조각을 다루는 법은 다섯 칸 조각으로 직사각형(src/formats/pento.js)과 같다: 쟁반의 조각을 끌어 판에 놓고(손가락 위로 띄우고 칸에 달라붙는다),
-// 쟁반의 조각을 누르면 90도 돌고, 큰 "뒤집기" 단추로 뒤집고, 판의 빈칸을 누르면 골라 둔 조각이 그 칸을 덮게 놓인다.
+// 쟁반의 조각을 누르면 90도 돌고, 큰 "뒤집기" 단추로 뒤집는다. 다만 판의 빈칸을 누르면 바로 놓지 않고 두 번에 놓는다:
+// 처음 누르면 골라 둔 조각이 그 칸을 덮는 자리에 흐린 그림(끌 때와 같은 테두리, 놓을 수 없으면 빨간 점선)으로 보이고,
+// 같은 칸을 한 번 더 누르거나 "여기에 놓기"를 누르면 놓인다. 다른 칸을 누르면 그림이 옮겨 가고, 돌리거나 뒤집으면 그림도 바뀐다.
+// 끌어 놓기는 끄는 동안 조각이 보이므로 한 번에 놓인다.
 // 그 형식의 끄는 손(createHand)은 내보내지 않아서 같은 짜임을 여기에 따로 둔다(그 형식의 코드는 건드리지 않는다).
 // 게임에서는 놓은 조각이 움직이지 않는다. 선생님은 자기 차례에 잠깐 뜸을 들이고 둔다. 이길 수 있는 자리에서는 이기는 수를 둔다(풀이 프로그램).
 // 선생님의 수는 (단계, 판 번호, 먼저 두는 사람, 지금까지 둔 수들)로 정해진다. 그래서 나갔다가 돌아와도 같은 수를 둔다.
@@ -23,6 +26,7 @@ import { LADDER, MAKE_LEVEL, TOP_LEVEL, boardOf, fixedOf, generateBoard, nextSee
 import {
   KINDS,
   LIMITS,
+  PLAY_BUDGET,
   SOLVE_BUDGET,
   WHY_AFTER,
   checkBoard,
@@ -224,6 +228,7 @@ export function createPentogame(frame) {
   let draft = null; // 직접 만들기에서 만들던 판
   let made = null; // 직접 만들기에서 선생님이 따진 것(판을 고치면 지운다)
   let makeFlash = null; // 직접 만들기의 판 아래에 잠깐 적는 한 줄
+  let preview = null; // 빈칸을 한 번 눌러 보인 흐린 그림 { slot, cell, cells(놓일 칸들 또는 null), ok(놓을 수 있는가) }. 같은 칸을 한 번 더 누르면 놓인다
 
   const ready = (round) => round.first !== null;
   const firstOf = (round) => round.first ?? 'kid';
@@ -243,6 +248,7 @@ export function createPentogame(frame) {
 
   function forget() {
     flash = null;
+    preview = null;
     clearTimer();
     hand.drop();
   }
@@ -377,6 +383,10 @@ export function createPentogame(frame) {
     $('pentogame-turn-box').hidden = !live;
     if (live) $('pentogame-turn').textContent = T.turn[mine ? 'kid' : 'teacher'];
     $('pentogame-flip').disabled = !mine || selected === null;
+    if (!mine) preview = null;
+    $('pentogame-place').disabled = !(preview && preview.ok);
+    // 흐린 그림(끄는 동안에는 끄는 손이 그린다)
+    if (!hand.busy()) setGhost($('pentogame-grid'), preview && preview.cells ? { cells: preview.cells, ok: preview.ok } : null);
 
     // 도구: 처음 켜면 힌트 하나로 센다. 끝난 판에서는 누를 수 없다
     $('pentogame-room').textContent = T.room[round.roomOn && playing ? 'on' : 'off'];
@@ -435,6 +445,7 @@ export function createPentogame(frame) {
     round.trail = [...round.trail, next];
     if (who === 'kid') round.moveCount += 1;
     flash = null;
+    preview = null;
     round.selected = null;
     frame.note('move', { by: who, turn: round.trail.length, kind: next.kind, cells: next.cells });
     if (after.over) {
@@ -480,6 +491,7 @@ export function createPentogame(frame) {
     round.moveCount += 1;
     round.selected = null;
     flash = null;
+    preview = null;
     frame.note(type, { kind: next.kind, cells: next.cells });
     if (after.over) {
       round.answers.push({ t: frame.stamp(), answer: 'done', correct: true, guess: null });
@@ -502,6 +514,7 @@ export function createPentogame(frame) {
     if (round.trail[0].kind !== round.board.pieces[slot]) return;
     round.trail = [];
     round.takeCount += 1;
+    preview = null;
     round.selected = slot;
     frame.note('take', { slot });
     flash = fill(T.status.taken, { face: pieceName(round.board.pieces[slot]) });
@@ -523,6 +536,7 @@ export function createPentogame(frame) {
     const { round } = frame;
     round.refuseCount += 1;
     flash = T.status.cannot;
+    preview = null;
     frame.note('refuse');
     draw();
     frame.persist();
@@ -539,6 +553,7 @@ export function createPentogame(frame) {
     round.selected = slot;
     round.turnCount += 1;
     flash = null;
+    if (preview) showPreview(slot, preview.cell);
     frame.note('turn', { slot });
     draw();
     frame.persist();
@@ -556,23 +571,51 @@ export function createPentogame(frame) {
     round.selected = slot;
     round.flipCount += 1;
     flash = null;
+    if (preview) showPreview(slot, preview.cell);
     frame.note('flip', { slot });
     draw();
     frame.persist();
   }
 
-  /** 판의 칸을 눌렀다: 빈칸이면 골라 둔 조각을 그 칸을 덮게 놓는다. 놓인 조각의 칸이면 그 사실만 적는다 */
+  /**
+   * 흐린 그림을 그 칸에 둔다: 골라 둔 조각(지금 모양)이 그 칸을 덮는 자리를 붙잡는 칸의 차례로 맞춰 보고, 놓을 수 있는 첫 자리.
+   * 놓을 수 있는 자리가 없으면 판 안에 들어가는 첫 자리를 놓을 수 없는 그림(빨간 점선)으로, 그것도 없으면 그림 없이 그 사실만 적는다.
+   */
+  function showPreview(slot, cell) {
+    const round = frame.round;
+    const board = handBoard(round);
+    const shape = slotShape(round, slot);
+    const x = cell % board.w;
+    const y = Math.floor(cell / board.w);
+    let inside = null;
+    for (let grab = 0; grab < shape.length; grab++) {
+      const cells = cellsAt(board, shape, grab, x, y);
+      if (!cells) continue;
+      if (fits(board, movableOf(round), cells)) {
+        preview = { slot, cell, cells, ok: true };
+        flash = T.status.preview;
+        return;
+      }
+      inside ??= cells;
+    }
+    preview = { slot, cell, cells: inside, ok: false };
+    flash = T.status.cannot;
+  }
+
+  /** 판의 칸을 눌렀다: 빈칸이면 골라 둔 조각의 흐린 그림을 보이고, 그 칸을 한 번 더 누르면 놓는다. 놓인 조각의 칸이면 그 사실만 적는다 */
   function tapCell(cell) {
     const { round } = frame;
     if (!round || round.done || hand.busy()) return;
     if (round.board.fixed.some((item) => item.cells.includes(cell))) {
       flash = T.status.fixed;
+      preview = null;
       draw();
       return;
     }
     const now = replay(round.board, trailOf(round));
     if (now.placed.some((item) => item.cells.includes(cell))) {
       flash = T.status.stays;
+      preview = null;
       draw();
       return;
     }
@@ -583,7 +626,22 @@ export function createPentogame(frame) {
     }
     const slot = selectedOf(round);
     if (slot === null) return;
-    if (!hand.tapCell(slot, cell)) refuse();
+    // 같은 칸을 한 번 더 눌렀다: 보이던 그림대로 놓는다
+    if (preview && preview.ok && preview.slot === slot && preview.cell === cell) {
+      placePreview();
+      return;
+    }
+    showPreview(slot, cell);
+    draw();
+  }
+
+  /** 보이던 흐린 그림대로 놓는다(같은 칸을 한 번 더 누르거나 "여기에 놓기") */
+  function placePreview() {
+    const { round } = frame;
+    if (!myTurn(round) || !preview || !preview.ok) return;
+    const { slot, cells } = preview;
+    preview = null;
+    put(slot, cells);
   }
 
   /** "먼저 둘래요" / "나중에 둘래요". 이 고르기가 이 판의 답이다(화면에서는 맞았는지 알리지 않는다). */
@@ -592,7 +650,7 @@ export function createPentogame(frame) {
     if (!round || round.done || !isGame(round) || ready(round)) return;
     round.first = order === 'first' ? 'kid' : 'teacher';
     // correct: 잘 두면 이기는 자리를 골랐는가. 화면에서는 알리지 않는다(두어 보면 알게 된다).
-    const correct = seatWins(solution, order);
+    const correct = solution.winner === null ? null : seatWins(solution, order);
     round.answers.push({ t: frame.stamp(), answer: order, correct, guess: null });
     frame.note('pick-order', { order, correct });
     draw();
@@ -622,6 +680,7 @@ export function createPentogame(frame) {
     round.trail = round.trail.slice(0, -1);
     round.undoCount += 1;
     flash = null;
+    preview = null;
     frame.note('undo');
     draw();
     frame.persist();
@@ -636,6 +695,7 @@ export function createPentogame(frame) {
     round.trail = [];
     round.resetCount += 1;
     flash = null;
+    preview = null;
     frame.note('reset');
     draw();
     frame.persist();
@@ -725,6 +785,7 @@ export function createPentogame(frame) {
       const placed = solution.move ? [{ ...solution.move, by: 'kid' }] : [];
       return [{ say: fill(T.solution.last, { n: solution.finish }), get nodes() { return [rowOf([gameCard({ ...plain, placed }, T.solution['note-last'], { big: true })])]; } }];
     }
+    if (solution.winner === null) return [{ say: T.solution.unknown, get nodes() { return [rowOf([gameCard(plain, T.solution['note-board'], { big: true })])]; } }];
     if (solution.winner === 'first' && solution.move) {
       const say = fill(T.solution.first, { n: big(solution.moves), k: big(solution.wins) });
       return [{ say, get nodes() { return [rowOf([gameCard({ ...plain, placed: [{ ...solution.move, by: 'kid' }] }, T.solution['note-win'], { big: true })])]; } }];
@@ -991,6 +1052,7 @@ export function createPentogame(frame) {
   $('pentogame-first').addEventListener('click', () => chooseOrder('first'));
   $('pentogame-second').addEventListener('click', () => chooseOrder('second'));
   $('pentogame-flip').addEventListener('click', flipSelected);
+  $('pentogame-place').addEventListener('click', placePreview);
   $('pentogame-room').addEventListener('click', toggleRoom);
   $('pentogame-swap').addEventListener('click', rematch);
   $('pentogame-replay').addEventListener('click', openReplay);
@@ -1003,9 +1065,12 @@ export function createPentogame(frame) {
   $('pentogame-make-solve').addEventListener('click', solveDraft);
   $('pentogame-make-play').addEventListener('click', playDraft);
 
-  /** 직접 만든 판의 풀이: 위 끝 안에서 누가 이기는지만 따진다(다 따지지 못하면 winner가 null) */
+  /**
+   * 직접 만든 판의 풀이: 판을 두는 동안의 위 끝(PLAY_BUDGET) 안에서 누가 이기는지만 따진다.
+   * 다 따지지 못하면 winner가 null이고, 그러면 선생님은 이 판에서 누가 이기는지에 기대는 말(처음 자리는 이기는 자리였다 등)을 하지 않는다.
+   */
   function madeSolution(board) {
-    const result = solve(board, { budget: SOLVE_BUDGET, count: false });
+    const result = solve(board, { budget: PLAY_BUDGET, count: false });
     return { possible: true, kind: 'game', winner: result.winner, wins: result.wins, moves: result.moves, move: result.move };
   }
 
@@ -1092,7 +1157,7 @@ export function createPentogame(frame) {
         replayCount: 0, // "방금 판 다시 보기"를 연 수
       };
     },
-    solve: (round) => (round.custom ? madeSolution(round.board) : solutionOf(round.board, round.mode === 'last' ? 'last' : 'game')),
+    solve: (round) => (round.custom ? madeSolution(round.board) : solutionOf(round.board, round.mode === 'last' ? 'last' : 'game', { budget: PLAY_BUDGET })),
     /** 기기에 적어 둔 하던 판이 이 형식의 판으로 쓸 수 있는 값인가 */
     valid(saved) {
       try {
@@ -1175,8 +1240,8 @@ export function createPentogame(frame) {
         // 둔 수의 차례(누가, 어느 조각을, 어느 칸에)
         moves: round.trail.map((move, index) => ({ by: moverOf(index, first), kind: move.kind, cells: move.cells })),
         moveCount: round.moveCount,
-        // 아이가 이기는 자리에서 지는 자리로 보낸 수(몇 번째 수인지). 다 따지지 못한 판은 적지 않는다
-        slips: chosen && solution.winner !== null ? slipsOf(round.board, round.trail, first) : [],
+        // 아이가 이기는 자리에서 지는 자리로 보낸 수(몇 번째 수인지). 위 끝 안에서 다 따지지 못했으면 null
+        slips: chosen && solution.winner !== null ? slipsOf(round.board, round.trail, first, { budget: PLAY_BUDGET }) : null,
         rematch: round.rematch,
         rematchOf: round.rematchOf,
         replayCount: round.replayCount,

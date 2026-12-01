@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { LADDER, MAKE_LEVEL, SMALL_GAMES, SMALL_LAST, TOP_LEVEL, boardOf, fixedOf, fixedText, generateBoard, nextSeed, rungOf, smallBoards, solutionOf } from '../src/core/pentogame-ladder.js';
-import { KINDS, checkBoard, movesOf, replay, sameBoard, teacherMove, winningMoves } from '../src/core/pentogame.js';
+import { GAME_SOLUTIONS, LADDER, MAKE_LEVEL, SMALL_GAMES, SMALL_LAST, TOP_LEVEL, boardOf, fixedOf, fixedText, generateBoard, nextSeed, rungOf, smallBoards, solutionOf } from '../src/core/pentogame-ladder.js';
+import { KINDS, boardKey, checkBoard, moverWins, movesOf, replay, sameBoard, solve, teacherMove, winningMoves } from '../src/core/pentogame.js';
 import { smallerPentogame } from '../src/core/smaller.js';
 import { bruteFinishing, bruteMovesAt, brutePosition, bruteWinning } from './helpers/brute-pentogame.js';
 
@@ -166,4 +166,19 @@ test('더 작은 판: 게임 판은 잘 두면 이기는 쪽이 같고 빈칸이
   const winners = new Set(SMALL_GAMES.map((entry) => solutionOf(boardOf(entry), 'game').winner));
   assert.deepEqual([...winners].sort(), ['first', 'second']);
   assert.equal(smallerPentogame({ mode: 'play', board: null }), null);
+});
+
+test('미리 따져 둔 게임 판의 풀이(GAME_SOLUTIONS)는 사다리와 작은 판 목록의 게임 판 모두이고, 풀이 프로그램으로 다시 따진 값과 같다', () => {
+  const entries = [...LADDER.filter((rung) => ['play', 'side', 'center', 'big'].includes(rung.mode)).flatMap(entriesOf), ...SMALL_GAMES];
+  const keys = new Set(entries.map((entry) => boardKey(boardOf(entry))));
+  assert.deepEqual([...keys].sort(), Object.keys(GAME_SOLUTIONS).sort());
+  for (const entry of entries) {
+    const board = boardOf(entry);
+    const fresh = solve(board, { table: false });
+    const [winner, wins, moves, move] = GAME_SOLUTIONS[boardKey(board)];
+    assert.deepEqual([winner, wins, moves], [fresh.winner, fresh.wins, fresh.moves], JSON.stringify(entry));
+    // 적어 둔 첫 수는 이기는 수다(가로가 긴 빈 판은 미리 따진 표의 수라 다시 따진 첫 수와 다를 수 있다)
+    if (move === null) assert.equal(fresh.move, null);
+    else assert.equal(moverWins(board, [fixedOf(move)[0]]), false, move);
+  }
 });

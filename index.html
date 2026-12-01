@@ -3333,7 +3333,8 @@
               <p class="pad-note">같은 칸을 다시 누르면 고른 것이 풀려요.</p>
             </div>
           </div>
-          <!-- 번갈아 놓기 게임: 고르는 판은 먼저 둘지 나중에 둘지 고른다. 그 뒤에는 누구 차례인지, 놓는 법, 골라 둔 조각을 뒤집는 큰 단추.
+          <!-- 번갈아 놓기 게임: 고르는 판은 먼저 둘지 나중에 둘지 고른다. 그 뒤에는 누구 차례인지, 놓는 법, 골라 둔 조각을 뒤집는 큰 단추,
+               빈칸을 한 번 눌러 보인 흐린 그림대로 놓는 "여기에 놓기".
                한 수로 끝내기는 차례 없이 놓는 법과 뒤집기만 있다 -->
           <div id="pentogame-pad" class="pad" hidden>
             <div id="pentogame-order" class="choices" hidden>
@@ -3345,8 +3346,9 @@
             <div id="pentogame-turn-box" class="choices" hidden>
               <h2 id="pentogame-turn" aria-live="polite"></h2>
             </div>
-            <p class="pad-note">쟁반의 조각을 누르면 돌아요. 판의 빈칸을 누르면 골라 둔 조각이 그 칸을 덮게 놓여요.</p>
+            <p class="pad-note">쟁반의 조각을 누르면 돌아요. 판의 빈칸을 누르면 골라 둔 조각이 흐리게 보이고, 한 번 더 누르면 놓여요.</p>
             <button id="pentogame-flip" class="btn primary huge" type="button">뒤집기</button>
+            <button id="pentogame-place" class="btn good huge" type="button" disabled>여기에 놓기</button>
           </div>
           <div id="fold-pad" class="pad" hidden>
             <div id="fold-fold-box" class="choices">

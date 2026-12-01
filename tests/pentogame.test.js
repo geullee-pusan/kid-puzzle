@@ -219,3 +219,42 @@ test('지난 기록: 끝까지 한 판을 세고, 두 판 뒤에 "왜 그럴까?
   assert.equal(finishedCount([round('a'), round('b', { side: true }), round('c', { outcome: 'solution' }), round('d', { format: 'pento' })]), 1);
   assert.equal(lostStreak([round('a', { winner: 'teacher' }), round('b', { winner: 'kid' }), round('c', { winner: 'teacher' }), round('d'), round('e', { winner: 'teacher' })]), 2);
 });
+
+test('선생님의 수에는 위 끝이 있다: 새 풀이 기록에 PLAY_BUDGET개까지만 적고, 넘으면 찾은 이기는 수나 아이가 놓을 수 있는 수가 가장 적게 남는 수를 둔다', async () => {
+  const { PLAY_BUDGET, pickMove } = await import('../src/core/pentogame.js');
+  const { createRng } = await import('../src/core/rng.js');
+  const { LADDER, boardOf } = await import('../src/core/pentogame-ladder.js');
+  assert.equal(PLAY_BUDGET, 40000);
+  const count = (board, trail) => movesOf(board, trail).length;
+  // 위 끝이 0이면 하나도 따지지 못한다: 아이가 놓을 수 있는 수가 가장 적게 남는 수(같으면 앞의 것)
+  const board = rectBoard(6, 6);
+  const first = { kind: 'i', cells: [0, 1, 2, 3, 4] };
+  const quick = pickMove(board, [first], createRng(1), { budget: 0 });
+  const least = Math.min(...movesOf(board, [first]).map((move) => count(board, [first, move])));
+  assert.equal(count(board, [first, quick]), least);
+  assert.deepEqual(pickMove(board, [first], createRng(9), { budget: 0 }), quick, '같은 자리에서는 같은 수(시드와 상관없이 하나뿐인 가장 적은 수)');
+  // 다 따지지 못해도 찾은 이기는 수는 이기는 수다(큰 판의 첫 수 몇 개 뒤)
+  const big = boardOf(LADDER[4].boards[1]);
+  for (const move of movesOf(big, []).filter((_, at) => at % 90 === 0)) {
+    if (replay(big, [move]).over) continue;
+    const reply = pickMove(big, [move], createRng(2), { budget: 5000 });
+    assert.ok(replay(big, [move, reply]).ok);
+    const full = pickMove(big, [move], createRng(2));
+    if (!moverWins(big, [move, full])) assert.ok(moverWins(big, [move]), '이기는 수를 두었으면 이길 수 있는 자리였다');
+  }
+  // 위 끝 안에서 다 따졌으면 위 끝이 없을 때와 같은 판정이다(작은 판)
+  const small = rectBoard(4, 5);
+  for (const move of movesOf(small, []).filter((_, at) => at % 41 === 0)) {
+    if (replay(small, [move]).over) continue;
+    const reply = pickMove(small, [move], createRng(4));
+    assert.equal(moverWins(small, [move, reply]), !moverWins(small, [move]) ? true : false);
+  }
+});
+
+test('끝난 판의 기록과 판정도 위 끝 안에서만 따진다. 넘으면 모른다(null)고 적고 말하지 않는다', () => {
+  const six = { w: 6, h: 6, pieces: KINDS.filter((kind) => kind !== 'x'), fixed: [] };
+  assert.equal(moverWins(six, [], { budget: 100 }), null);
+  assert.equal(slipsOf(six, [{ kind: 'i', cells: [0, 1, 2, 3, 4] }], 'kid', { budget: 100 }), null);
+  assert.deepEqual(slipsOf(rectBoard(5, 3), [{ kind: 'i', cells: [0, 1, 2, 3, 4] }], 'kid', { budget: 40000 }), [1]);
+  assert.equal(solve(six, { budget: 100, count: false }).winner, null);
+});

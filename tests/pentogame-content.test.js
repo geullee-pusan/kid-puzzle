@@ -151,7 +151,7 @@ test('화면 글에 영어 낱말과 보상 낱말이 없고, "~요"로 끝나�
   for (const [path, text] of strings) assert.doesNotMatch(text.replace(/\{[^{}]*\}/g, ''), /[A-Za-z]/, `${path}: ${text}`);
   assert.doesNotMatch(own, /[A-Za-z]/, own.match(/[^\s]*[A-Za-z][^\s]*/)?.[0]);
   assert.doesNotMatch(said + own, /점수|연속|별|★|배지|스티커|상장|순위|자리 세기/);
-  const spoken = [...Object.values(T.home.ask), T.home.pick, ...Object.values(T.rules), ...Object.values(T.play), ...Object.values(T.right), T.solution.first, T.solution.second, T.solution.last, ...['intro', 'first', 'second', 'wins', 'loses', 'nomove', 'nopieces', 'too-big', 'keep-not-yet', 'changed'].map((name) => T.make[name]), ...Object.values(T.replay).filter((text) => /\.$/.test(text)), ...T.why.map((slide) => slide.say)];
+  const spoken = [...Object.values(T.home.ask), T.home.pick, ...Object.values(T.rules), ...Object.values(T.play), ...Object.values(T.right), T.solution.first, T.solution.second, T.solution.last, T.solution.unknown, ...['intro', 'first', 'second', 'wins', 'loses', 'nomove', 'nopieces', 'too-big', 'keep-not-yet', 'changed'].map((name) => T.make[name]), ...Object.values(T.replay).filter((text) => /\.$/.test(text)), ...T.why.map((slide) => slide.say)];
   for (const text of spoken) for (const sentence of sentences(fill(text, VALUES))) assert.match(sentence, /요[.?!]$/, sentence);
   // 판 아래의 한 줄과 그림 아래의 글은 마침표 없이 끝난다
   for (const text of [...Object.values(T.status), T.solution['note-win'], T.solution['note-board'], T.solution['note-last'], T.make.picture, ...T.why.flatMap((slide) => slide.figures.map((item) => item.note))]) {
@@ -322,4 +322,26 @@ test('수준 맞추기 값은 임시값이고, 처음 보여 줄 단계는 1단�
   assert.equal(whyUnlocked([finished()], 'pentogame'), true);
   // 이 형식은 따로 두 판을 끝까지 한 뒤에 연다
   assert.match(code, /if \(!whyOpen\(frame\.records\(\)\)\) return null;/);
+});
+
+test('빈칸 누르기는 두 번에 놓는다: 처음에는 흐린 그림(끌 때와 같은 테두리, 놓을 수 없으면 빨간 점선), 같은 칸을 한 번 더 누르거나 "여기에 놓기"로 놓는다', () => {
+  assert.equal(T.status.preview, '한 번 더 누르면 여기에 놓여요');
+  assert.match(pad, /id="pentogame-place" class="btn good huge" type="button" disabled>여기에 놓기</);
+  assert.match(code, /if \(preview && preview\.ok && preview\.slot === slot && preview\.cell === cell\) \{\s*placePreview\(\);/);
+  assert.match(code, /showPreview\(slot, cell\);\s*draw\(\);/);
+  assert.ok(code.includes("setGhost($('pentogame-grid'), preview && preview.cells ? { cells: preview.cells, ok: preview.ok } : null)"));
+  // 돌리거나 뒤집으면 그림도 바뀐다. 판에서는 끄는 손의 tapCell(한 번에 놓기)을 쓰지 않는다(직접 만들기만 쓴다)
+  assert.equal(code.split('if (preview) showPreview(slot, preview.cell);').length - 1, 2);
+  assert.equal(code.split(' hand.tapCell(').length - 1, 0);
+  assert.equal(code.split('makeHand.tapCell(').length - 1, 1);
+});
+
+test('판을 두는 동안의 따지기에는 위 끝이 있고, 다 따지지 못한 판에서는 누가 이기는지에 기대는 말을 하지 않는다', () => {
+  assert.ok(code.includes('const result = solve(board, { budget: PLAY_BUDGET, count: false });'));
+  assert.ok(code.includes('slipsOf(round.board, round.trail, first, { budget: PLAY_BUDGET })'));
+  assert.ok(code.includes('if (solution.winner === null) return [{ say: T.solution.unknown,'));
+  assert.ok(code.includes('const correct = solution.winner === null ? null : seatWins(solution, order);'));
+  assert.match(T.solution.unknown, /끝까지 따지지 못했어요\.$/);
+  // 처음 자리가 이기는 자리였다는 말은 판정이 있을 때만(seatWins는 winner가 null이면 거짓)
+  assert.ok(code.includes("else if (seat && round.winner !== 'kid') parts.push(T.right['could-win']);"));
 });

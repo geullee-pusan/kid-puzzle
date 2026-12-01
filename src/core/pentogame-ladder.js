@@ -2,7 +2,7 @@
 // (단계, 판 번호) → 판. 같은 번호는 늘 같은 판이다. 판은 모두 아래 목록에 적어 두었고, 풀이 프로그램이 판마다 따진다:
 //   게임 판은 먼저 두는 사람이 잘 두면 이기는지와 이기는 첫 수의 수, 한 수로 끝내기 판은 한 수로 끝내는 수의 수.
 // 목록의 수(이기는 첫 수 몇 가지 등)는 풀이 프로그램으로 구했고, 테스트가 다른 방법으로 다시 센다.
-import { KINDS, checkBoard, copyBoard, finishingMoves, kindOrder, movesOf, replay, sameBoard, solve } from './pentogame.js';
+import { KINDS, PLAY_BUDGET, boardKey, checkBoard, copyBoard, finishingMoves, kindOrder, movesOf, replay, sameBoard, solve } from './pentogame.js';
 
 /**
  * 사다리.
@@ -125,23 +125,78 @@ export function boardOf([w, h, tray, fixed = '']) {
   return { w, h, pieces, fixed: placed };
 }
 
+/**
+ * 미리 따져 둔 게임 판의 풀이: 사다리와 작은 판 목록의 게임 판마다 [먼저 두는 사람이 이기면 'first', 아니면 'second', 이기는 첫 수의 수, 첫 수의 수, 이기는 첫 수 하나].
+ * 판을 시작할 때 따지지 않아도 되게(6×6 큰 판은 0.25초쯤 걸린다) 이 파일의 solve로 구해 적었다. 테스트가 모두 다시 따진다.
+ */
+export const GAME_SOLUTIONS = {
+'5x2:lpuyn:': ['first', 42, 42, 'l0.1.2.3.5'],
+  '5x3:ltyzwf:': ['first', 30, 92, 'l5.6.7.8.10'],
+  '4x4:ivty:': ['first', 20, 56, 'v1.5.9.10.11'],
+  '5x3:ltyf:': ['first', 22, 68, 'l5.6.7.8.10'],
+  '4x4:vyzx:': ['first', 20, 60, 'v1.5.9.10.11'],
+  '5x4:ipuvw:': ['first', 28, 154, 'i0.1.2.3.4'],
+  '5x3:ltynzf:': ['first', 26, 96, 'l5.6.7.8.10'],
+  '4x4:ivtyx:': ['first', 20, 60, 'v1.5.9.10.11'],
+  '4x5:ipuvzw:': ['first', 32, 178, 'i0.4.8.12.16'],
+  '5x4:ipvtw:': ['first', 22, 144, 'p5.6.7.11.12'],
+  '5x3:ltyzwx:': ['first', 23, 71, 'l5.6.7.8.10'],
+  '5x3:puvx:': ['second', 0, 75, null],
+  '4x4:ilpuvtynzwfx:': ['second', 0, 244, null],
+  '4x5:ilpuvtynzwfx:': ['first', 34, 376, 'l8.9.10.11.12'],
+  '6x3:ilput:': ['second', 0, 124, null],
+  '4x4:itzf:': ['first', 40, 64, 't4.5.6.9.13'],
+  '5x4:iltyz:': ['second', 0, 132, null],
+  '6x3:ilpuvtynzwfx:': ['first', 14, 256, 'v1.2.3.9.15'],
+  '5x5:lputyn:': ['second', 0, 372, null],
+  '5x5:ilpuvtynzwfx:': ['first', 2, 571, 'i10.11.12.13.14'],
+  '5x5:ilpuvf:': ['first', 2, 326, 'i10.11.12.13.14'],
+  '5x5:ilputyn:': ['first', 2, 382, 'i10.11.12.13.14'],
+  '5x5:ilpuvtynzwf:': ['first', 2, 562, 'i10.11.12.13.14'],
+  '5x5:ilpuvtnf:': ['first', 2, 426, 'i10.11.12.13.14'],
+  '5x5:iluvtynzwfx:': ['first', 2, 475, 'i10.11.12.13.14'],
+  '5x5:ilputnz:': ['first', 2, 354, 'i10.11.12.13.14'],
+  '5x5:ilpuvtyzwf:': ['first', 2, 498, 'i10.11.12.13.14'],
+  '5x5:ilpuyn:': ['first', 2, 346, 'i10.11.12.13.14'],
+  '5x5:ilpuvtynfx:': ['first', 2, 499, 'i10.11.12.13.14'],
+  '6x5:iluvynzwfx:t2.3.4.9.15/p18.19.20.24.25': ['first', 22, 66, 'i5.11.17.23.29'],
+  '5x5:ilpuvynzwfx:t3.6.7.8.13': ['first', 40, 140, 'l15.16.17.18.20'],
+  '6x5:ilpuvtynwfx:z13.14.19.24.25': ['first', 15, 324, 'i3.9.15.21.27'],
+  '6x6:ipuvtynzwfx:l2.3.8.14.20': ['first', 43, 371, 'p21.22.27.28.33'],
+  '6x5:ilpuvtyzwfx:n2.3.9.10.11': ['first', 24, 358, 'l8.14.20.26.27'],
+  '6x6:iluvtynzwfx:p3.9.10.15.16': ['first', 36, 437, 'i8.14.20.26.32'],
+  '6x5:ipvtynzwfx:l4.5.11.17.23/u15.16.21.27.28': ['first', 14, 200, 'p6.7.8.13.14'],
+  '6x6:ilpuvtynwfx:z11.15.16.17.21': ['first', 27, 443, 'p18.19.20.25.26'],
+  '6x6:ilpuvtzwfx:n0.1.2.8.9/y12.13.14.15.19': ['first', 19, 227, 'l23.26.27.28.29'],
+  '6x6:iputynzwfx:l0.6.7.8.9/v21.22.23.29.35': ['first', 23, 198, 'p13.14.19.20.25'],
+  '6x6:ilpuvtynzwx:f19.24.25.26.30': ['first', 18, 545, 'i13.14.15.16.17'],
+  '4x4:ilpu:': ['second', 0, 96, null],
+  '5x3:lpuv:': ['second', 0, 88, null],
+  '5x4:ilpf:': ['second', 0, 160, null],
+  '6x3:ilpu:': ['second', 0, 108, null],
+};
+
 /** 판의 풀이를 적어 둔다(같은 판을 여러 번 따지지 않게) */
 const solutionMemo = new Map();
 
 /**
  * 판의 풀이.
- *   게임 판: { possible: true, kind: 'game', winner('first' | 'second'), wins(이기는 첫 수의 수), moves(첫 수의 수), move(이기는 첫 수 하나 또는 null) }
+ *   게임 판: { possible: true, kind: 'game', winner('first' | 'second' | null), wins(이기는 첫 수의 수), moves(첫 수의 수), move(이기는 첫 수 하나 또는 null) }
+ *     미리 따져 둔 판은 그 값이고, 아니면 budget만큼 따진다. 다 따지지 못하면 winner가 null이다(누가 이기는지 말하지 않는다)
  *   한 수로 끝내기: { possible: true, kind: 'last', finish(한 수로 끝내는 수의 수), moves(놓을 수 있는 수의 수), move(한 수로 끝내는 수 하나) }
  */
-export function solutionOf(board, mode) {
-  const key = `${mode === 'last' ? 'last' : 'game'}|${JSON.stringify(board)}`;
+export function solutionOf(board, mode, { budget = Infinity } = {}) {
+  const key = `${mode === 'last' ? 'last' : 'game'}|${budget}|${JSON.stringify(board)}`;
   if (solutionMemo.has(key)) return solutionMemo.get(key);
   let out;
   if (mode === 'last') {
     const finish = finishingMoves(board, []);
     out = { possible: true, kind: 'last', finish: finish.length, moves: movesOf(board, []).length, move: finish[0] ?? null };
+  } else if (GAME_SOLUTIONS[boardKey(board)]) {
+    const [winner, wins, moves, move] = GAME_SOLUTIONS[boardKey(board)];
+    out = { possible: true, kind: 'game', winner, wins, moves, move: move ? fixedOf(move)[0] : null };
   } else {
-    const result = solve(board);
+    const result = solve(board, { budget });
     out = { possible: true, kind: 'game', winner: result.winner, wins: result.wins, moves: result.moves, move: result.move };
   }
   if (solutionMemo.size > 200) solutionMemo.clear();
@@ -237,7 +292,8 @@ export function smallBoards(origin) {
   if (mode === 'last') {
     return SMALL_LAST.map(boardOf).filter((small) => !sameBoard(small, board) && smaller(small) && finishingMoves(small, []).length > 0);
   }
-  const winner = solutionOf(board, 'game').winner;
+  // 직접 만든 판은 판을 두는 동안의 위 끝만큼만 따진다. 다 따지지 못하면 이기는 쪽을 모르니 작은 판을 내지 않는다
+  const winner = solutionOf(board, 'game', { budget: PLAY_BUDGET }).winner;
   if (winner === null) return [];
   return SMALL_GAMES.map(boardOf).filter((small) => !sameBoard(small, board) && smaller(small) && movesOf(small, []).length > 0 && solutionOf(small, 'game').winner === winner);
 }

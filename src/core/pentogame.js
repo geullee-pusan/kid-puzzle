@@ -34,6 +34,12 @@ export const SOLVE_BUDGET = 1500000;
 /** 선생님이 질 자리에서 수를 고를 때 아이의 대답을 따져 보는 횟수의 위 끝(같은 자리에서는 늘 같은 수를 고른다) */
 export const LOSING_WORK = 6000;
 
+/**
+ * 판을 두는 동안 한 번 따질 때(선생님의 수 하나, 끝난 판의 기록, 직접 만든 판을 시작할 때의 판정) 새로 적어 두는 자리의 위 끝.
+ * 노트북에서 0.1초 안쪽(태블릿에서 0.5초쯤)이 되게 잡았다(테스트가 큰 판에서 잰다). 넘으면 그때까지 찾은 것으로 둔다.
+ */
+export const PLAY_BUDGET = 40000;
+
 const P32 = 2 ** 32;
 const whole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
@@ -279,14 +285,23 @@ function solverOf(board) {
   return solvers.get(key);
 }
 
-/** 이 자리에서 둘 차례인 사람이 잘 두면 이기는가(끝난 자리면 거짓: 둘 차례인 사람이 졌다) */
-export function moverWins(board, trail) {
+/**
+ * 이 자리에서 둘 차례인 사람이 잘 두면 이기는가(끝난 자리면 거짓: 둘 차례인 사람이 졌다).
+ * budget을 주면 새 풀이 기록으로 그만큼만 따지고, 넘으면 null(모른다)을 돌려준다.
+ */
+export function moverWins(board, trail, { budget = Infinity } = {}) {
   const now = replay(board, trail);
   if (!now.ok) return false;
   if (now.over) return false;
   const start = tableStart(board, trail);
   if (start !== null) return start.winner === 'first';
-  return solverOf(board).win(now.lo, now.hi, now.left);
+  if (budget === Infinity) return solverOf(board).win(now.lo, now.hi, now.left);
+  try {
+    return makeSolver(board, budget).win(now.lo, now.hi, now.left);
+  } catch (error) {
+    if (error instanceof OverBudget) return null;
+    throw error;
+  }
 }
 
 /** 둘 차례인 사람의 이기는 수: 두고 나서 상대가 잘 두어도 지는 수들. 질 자리에서는 빈 목록이다 */
@@ -393,54 +408,79 @@ export const seatWins = (solution, order) => solution.winner !== null && solutio
 // ---- 선생님(컴퓨터)과 두기 ----
 
 /**
- * 컴퓨터가 두는 수. 이길 수 있는 자리에서는 이기는 수 가운데서 시드 난수로 고른다.
- * 질 자리에서는 아이의 이기는 대답이 가장 적게 남는 수를 고른다(잘 두는 상대도 한 번 더 생각해야 하게).
- * 따져 보는 수는 시드 난수의 차례로 늘어놓고, 아이의 대답을 LOSING_WORK번까지만 따진다(그 안에서 가장 적은 것).
- * 더 둘 수 없으면 null.
+ * 컴퓨터가 두는 수. 따질 때마다 새 풀이 기록을 쓰고 새로 적는 자리를 budget개까지만 둔다(같은 자리에서는 늘 같은 수가 나온다).
+ * 둘 수 있는 수는 두고 나서 아이가 놓을 수 있는 수가 적은 것부터 따진다(빨리 끝나는 수가 먼저다).
+ *   - 이기는 수(두고 나면 아이가 잘 두어도 지는 수)를 찾았으면 찾은 것 가운데서 시드 난수로 고른다(다 따졌으면 모든 이기는 수 가운데서)
+ *   - 다 따지지 못했고 이기는 수를 아직 못 찾았으면, 지는 수로 밝혀진 것을 빼고 아이가 놓을 수 있는 수가 가장 적게 남는 수
+ *   - 모든 수가 지는 수면(질 자리) 아이의 이기는 대답이 가장 적게 남는 수(대답은 LOSING_WORK번까지, 위 끝을 넘으면 그때까지 가장 적은 것,
+ *     하나도 못 따졌으면 아이가 놓을 수 있는 수가 가장 적게 남는 수)
+ * 빈 직사각형에 열두 조각인 판의 첫 수는 미리 따진 표의 수다. 더 둘 수 없으면 null.
  */
-export function pickMove(board, trail, rng) {
+export function pickMove(board, trail, rng, { budget = PLAY_BUDGET } = {}) {
   const now = replay(board, trail);
   if (!now.ok || now.over) return null;
   const start = tableStart(board, trail);
   if (start && start.move) return tableMove(board, start.move);
-  const solver = solverOf(board);
-  const moves = freeMoves(board, now);
+  const { spots } = spotsOf(board);
+  const solver = makeSolver(board, budget);
   const after = (state, item) => ({ lo: (state.lo | item.spot.lo) >>> 0, hi: state.hi | item.spot.hi, left: state.left & ~(1 << item.k) });
-  const winning = moves.filter((item) => {
-    const next = after(now, item);
-    return !solver.win(next.lo, next.hi, next.left);
-  });
+  const roomAfter = (state) => {
+    let n = 0;
+    for (let k = 0; k < spots.length; k++) {
+      if (!(state.left & (1 << k))) continue;
+      for (const spot of spots[k]) if ((spot.lo & state.lo) === 0 && (spot.hi & state.hi) === 0) n += 1;
+    }
+    return n;
+  };
+  const ranked = freeMoves(board, now)
+    .map((item, at) => {
+      const next = after(now, item);
+      return { item, at, next, rooms: roomAfter(next), value: null };
+    })
+    .sort((a, b) => a.rooms - b.rooms || a.at - b.at);
   const pick = (list) => list[randInt(rng, 0, list.length - 1)];
-  const plain = (item) => ({ kind: item.kind, cells: item.cells.slice() });
+  const plain = (entry) => ({ kind: entry.item.kind, cells: entry.item.cells.slice() });
+  let stopped = false;
+  try {
+    for (const entry of ranked) entry.value = solver.win(entry.next.lo, entry.next.hi, entry.next.left) ? 'lose' : 'win';
+  } catch (error) {
+    if (!(error instanceof OverBudget)) throw error;
+    stopped = true;
+  }
+  const winning = ranked.filter((entry) => entry.value === 'win');
   if (winning.length > 0) return plain(pick(winning));
-  // 질 자리: 시드 난수로 섞은 차례대로 따져 본다
-  const order = moves.slice();
+  if (stopped) return plain(ranked.find((entry) => entry.value !== 'lose'));
+  // 질 자리: 시드 난수로 섞은 차례대로 아이의 이기는 대답을 세어 본다
+  const order = ranked.slice();
   for (let i = order.length - 1; i > 0; i--) {
     const j = randInt(rng, 0, i);
     [order[i], order[j]] = [order[j], order[i]];
   }
-  let best = order[0];
+  let best = null;
   let bestCount = Infinity;
   let work = 0;
-  for (const item of order) {
-    if (work >= LOSING_WORK) break;
-    const next = after(now, item);
-    const replies = freeMoves(board, { ...next });
-    let count = 0;
-    for (const reply of replies) {
-      work += 1;
-      const then = after(next, reply);
-      if (!solver.win(then.lo, then.hi, then.left)) {
-        count += 1;
-        if (count >= bestCount) break;
+  try {
+    for (const entry of order) {
+      if (work >= LOSING_WORK) break;
+      const replies = freeMoves(board, entry.next);
+      let count = 0;
+      for (const reply of replies) {
+        work += 1;
+        const then = after(entry.next, reply);
+        if (!solver.win(then.lo, then.hi, then.left)) {
+          count += 1;
+          if (count >= bestCount) break;
+        }
+      }
+      if (count < bestCount) {
+        best = entry;
+        bestCount = count;
       }
     }
-    if (count < bestCount) {
-      best = item;
-      bestCount = count;
-    }
+  } catch (error) {
+    if (!(error instanceof OverBudget)) throw error;
   }
-  return plain(best);
+  return plain(best ?? ranked[0]);
 }
 
 /**
@@ -456,17 +496,31 @@ export function teacherMove(board, trail, { level = null, seed = null, first = '
 
 /**
  * 아이가 이기는 자리에서 지는 자리로 보낸 수. 몇 번째 수인지(1부터)의 목록이다.
+ * budget을 주면 새 풀이 기록 하나로 그만큼만 따지고, 넘으면 null(모른다. 기록에 적지 않는다)을 돌려준다.
  * @param {'kid'|'teacher'} first 먼저 둔 사람
  */
-export function slipsOf(board, trail, first) {
+export function slipsOf(board, trail, first, { budget = Infinity } = {}) {
+  const solver = budget === Infinity ? solverOf(board) : makeSolver(board, budget);
+  const wins = (moves) => {
+    const now = replay(board, moves);
+    if (now.over) return false;
+    const start = tableStart(board, moves);
+    if (start !== null) return start.winner === 'first';
+    return solver.win(now.lo, now.hi, now.left);
+  };
   const slips = [];
-  for (let index = 0; index < trail.length; index++) {
-    const mover = index % 2 === 0 ? first : otherSide(first);
-    if (mover !== 'kid') continue;
-    const before = trail.slice(0, index);
-    const after = [...before, trail[index]];
-    if (!replay(board, after).ok) break;
-    if (moverWins(board, before) && moverWins(board, after)) slips.push(index + 1);
+  try {
+    for (let index = 0; index < trail.length; index++) {
+      const mover = index % 2 === 0 ? first : otherSide(first);
+      if (mover !== 'kid') continue;
+      const before = trail.slice(0, index);
+      const after = [...before, trail[index]];
+      if (!replay(board, after).ok) break;
+      if (wins(before) && wins(after)) slips.push(index + 1);
+    }
+  } catch (error) {
+    if (error instanceof OverBudget) return null;
+    throw error;
   }
   return slips;
 }
