@@ -32262,3 +32262,386 @@ button.dr-keeper:focus-visible {
   width: 100%;
   height: 120px;
 }
+
+/* ---- 통 세 개로 물 재기: 나란히 선 통(아래에 이름과 크기, 위에 든 양, 옆에 1리터마다 흐린 짧은 줄), 통에 든 물, 수도와 버리는 곳, 방금 부은 길,
+   만들 양이 든 통, 나온 양의 수직선(점과 만들 양의 고리), 직접 만들기 ----
+   색만으로 알리지 않는다. 붓는 곳은 굵은 금빛 테두리, 부을 수 있는 곳은 금빛 점선 테두리, 방금 부은 길은 화살표와 옮겨 간 양이다.
+   만들 양이 든 통은 두 겹 굵은 점선 테두리, 수직선의 만들 양은 굵은 점선 고리다. 통 옆의 짧은 줄은 흐리게 그려 통의 눈금처럼 보이지 않게 한다. 움직이는 그림은 없다. */
+.jg-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .jg-board,
+.door-picture > .jg-board,
+#make-jugs .board-area > .jg-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.jg-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 판이 너무 커지지 않게 한다 */
+  max-width: 760px;
+  max-height: 600px;
+}
+
+.jg-board.small .jg-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.jg-board.live .jg-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* 누르는 자리(띠 하나). 보이지 않지만 누를 수 있다 */
+.jg-col {
+  fill: transparent;
+}
+
+.jg-jug {
+  /* 물 위에 그리므로 안은 비워 둔다 */
+  fill: none;
+  stroke: #495057;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.jg-rim {
+  stroke: #495057;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.jg-water {
+  fill: #74c0fc;
+  stroke: #1864ab;
+  stroke-width: 2;
+}
+
+/* 1리터마다의 짧은 줄: 읽기를 돕는 흐린 줄 */
+.jg-tick {
+  stroke: #adb5bd;
+  stroke-width: 2;
+}
+
+.jg-count {
+  fill: var(--ink);
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.jg-plate {
+  fill: #fff;
+  stroke: #495057;
+  stroke-width: 4;
+}
+
+.jg-name {
+  fill: var(--ink);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.jg-size,
+.jg-place {
+  fill: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.jg-pipe {
+  fill: #ced4da;
+  stroke: #495057;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.jg-handle {
+  fill: #e64980;
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.jg-handle-stem {
+  stroke: #495057;
+  stroke-width: 5;
+}
+
+.jg-drop {
+  fill: #74c0fc;
+  stroke: #1864ab;
+  stroke-width: 2;
+}
+
+.jg-base {
+  fill: #dee2e6;
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.jg-sink {
+  fill: #e9ecef;
+  stroke: #495057;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.jg-hole {
+  fill: #495057;
+}
+
+.jg-grate {
+  stroke: #e9ecef;
+  stroke-width: 3;
+}
+
+.jg-from {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+
+.jg-target {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 8;
+  stroke-dasharray: 16 10;
+}
+
+.jg-ring {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 10;
+  stroke-dasharray: 22 8;
+}
+
+.jg-arrow {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.jg-moved-plate {
+  fill: #fff;
+  stroke: #1971c2;
+  stroke-width: 4;
+}
+
+.jg-moved {
+  fill: #1971c2;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* 수직선: 점은 나온 양, 굵은 점선 고리는 만들 양 */
+.jg-axis {
+  stroke: #495057;
+  stroke-width: 4;
+}
+
+.jg-axis-tick {
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.jg-axis-num {
+  fill: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.jg-dot {
+  fill: #1971c2;
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.jg-goal {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-dasharray: 8 5;
+}
+
+.jg-board.live [data-spot][role='button'] {
+  cursor: pointer;
+}
+
+.jg-spot:focus {
+  outline: none;
+}
+
+.jg-spot:focus-visible .jg-jug,
+.jg-spot:focus-visible .jg-sink,
+.jg-spot:focus-visible .jg-pipe {
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+
+/* 자국과 표시는 누르는 것을 가로막지 않는다 */
+.jg-water,
+.jg-tick,
+.jg-count,
+.jg-size,
+.jg-place,
+.jg-from,
+.jg-target,
+.jg-ring,
+.jg-arrow,
+.jg-moved-plate,
+.jg-moved,
+.jg-line {
+  pointer-events: none;
+}
+
+.board-foot:has(> #jugs-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* "나온 양 점 찍기"를 끄면 그 줄은 자리만 두고 감춘다 */
+.jg-off {
+  visibility: hidden;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .jg-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .jg-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .jg-board {
+  height: 76px;
+}
+
+.resume.note-picture .jg-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 작은 그림에서는 수와 화살표를 굵게 그린다(작게 줄여도 읽히게) */
+.jg-board.small .jg-count {
+  font-size: 48px;
+}
+
+.jg-board.small .jg-arrow {
+  stroke-width: 12;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 카드. 판 위의 종이(그림 줄 470px쯤)에 한 줄에 두 장. 통이 옆으로 길어 그림의 높이는 너비에 맞춘다 */
+.jg-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 210px);
+}
+
+.jg-card > .jg-board {
+  height: auto;
+}
+
+.jg-card .jg-svg {
+  height: auto;
+}
+
+.jg-card.mid {
+  width: min(100%, 220px);
+}
+
+.jg-card.big {
+  width: min(100%, 360px);
+}
+
+/* 수직선 카드 */
+.jg-card.line {
+  width: min(100%, 220px);
+}
+
+.jg-card.line.wide {
+  width: min(100%, 420px);
+}
+
+.jg-card.line > .jg-board {
+  height: auto;
+}
+
+.jg-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+/* 모든 경우 펼쳐 보기: 작은 카드를 촘촘히 */
+.jg-spread {
+  gap: 6px 8px;
+}
+
+.jg-spread .jg-card {
+  width: min(100%, 140px);
+}
+
+/* 직접 만들기: 선생님이 가운데 판에 그린 그림. 길면 위에서부터 놓고 그 안에서 굴린다(위로 넘쳐 안내 글을 가리지 않게) */
+.jg-made {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  overflow-y: auto;
+}
+
+#make-jugs .board-area > .jg-made {
+  align-self: stretch;
+  max-height: 100%;
+  min-height: 0;
+}
+
+.jg-made .figure-row,
+.jg-made-reason {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+}
+
+.jg-made-reason {
+  flex-direction: column;
+  align-items: center;
+}
+
+#make-jugs .side,
+#make-jugs .choices,
+#make-jugs .answer {
+  gap: 8px;
+}
+
+#make-jugs .side h2,
+#make-jugs .answer h2 {
+  margin: 0;
+}
+
+#make-jugs .stepper .btn {
+  min-width: 56px;
+  min-height: 56px;
+}
+
+#jugs-make-two[aria-pressed='true'],
+#jugs-make-kind .btn[aria-pressed='true'] {
+  outline: 3px solid #1c7ed6;
+  outline-offset: -3px;
+  font-weight: 800;
+}

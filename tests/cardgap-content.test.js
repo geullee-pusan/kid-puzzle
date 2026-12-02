@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="cardgap-pad"', 'id="fold-pad"');
-const foot = part('id="cardgap-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="cardgap-title"', 'id="make-title"'), part('id="cardgap-tool"', 'id="why"'), part('id="cardgap-board"', 'board-foot'), foot, pad, part('id="make-cardgap"', '<script')].map(visibleText).join(' ');
+const pad = part('id="cardgap-pad"', 'id="jugs-pad"');
+const foot = part('id="cardgap-count"', 'id="jugs-count"');
+const own = [part('id="cardgap-title"', 'id="jugs-title"'), part('id="cardgap-tool"', 'id="jugs-tool"'), part('id="cardgap-board"', 'id="jugs-board"'), foot, pad, part('id="make-cardgap"', 'id="make-jugs"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 
@@ -100,7 +100,7 @@ test('규칙 설명은 세 문장 안이다. 같은 수 두 장 사이에 그 �
   // 2단계(모두 되는 판)에는 "불가능해요" 단추와 도구가 없다
   assert.match(code, /const hasImpossible = \(round\) => round\.mode === 'made' \|\| rungOf\(round\.level\)\.mixesNo === true;/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 87);
+  assert.equal(guides.length, 88);
   const mine = guides[86];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^쌍의 수와 규칙을 정하면/);
@@ -237,7 +237,7 @@ test('풀이와 직접 만들기: 되는 판은 맞게 놓는 방법의 수와 �
   assert.match(code, /if \(givenCount\(board\) === 0\) lines\.push\(T\.right\.mirror\);/);
   // 따져 준 뒤에 판을 바꾸면 앞의 판에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-cardgap"', '<script');
+  const make = part('id="make-cardgap"', 'id="make-jugs"');
   for (const id of ['cardgap-make-fewer', 'cardgap-make-n', 'cardgap-make-more', 'cardgap-make-rules', 'cardgap-make-rule-note', 'cardgap-make-board', 'cardgap-make-solve', 'cardgap-make-result', 'cardgap-make-play', 'cardgap-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -263,9 +263,9 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="hundred-title"') < html.indexOf('id="cardgap-title"'));
   assert.ok(html.indexOf('id="cardgap-title"') < html.indexOf('id="make-title"'));
   // 틀이 형식을 안다(형식 목록의 맨 뒤, 백을 넘으면 끝 다음)
-  assert.match(read('src/main.js'), /hundred: createHundred\(frame\), cardgap: createCardgap\(frame\) \};/);
+  assert.match(read('src/main.js'), /hundred: createHundred\(frame\), cardgap: createCardgap\(frame\), /);
   assert.match(read('src/check-main.js'), /\['cardgap', '같은 수 카드 사이에 끼워 넣기'\]/);
-  assert.match(read('src/core/smaller.js'), /hundred: smallerHundred, cardgap: smallerCardgap \};/);
+  assert.match(read('src/core/smaller.js'), /hundred: smallerHundred, cardgap: smallerCardgap, /);
   assert.match(code, /smaller: \(round, turn\) => smallerCardgap\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
