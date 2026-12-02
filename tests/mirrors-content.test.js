@@ -104,7 +104,7 @@ test('규칙 설명은 세 문장 안이다. 눈이 어디서 보는지 말한�
   assert.match(code, /ruleLine: \(round\) => `\$\{T\.rules\.base\} \$\{fill\(T\.asks\[round\.board\.goal\], \{ n: round\.board\.targets\[0\] \}\)\}`,/);
   assert.match(visibleText(pad), /눈은 늘 두 거울 사이 한가운데에서 봐요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 92);
+  assert.equal(guides.length, 93);
   const mine = guides[89];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^각과 물고기 자리를 정하면/);

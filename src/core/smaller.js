@@ -168,6 +168,8 @@ import { smallBoards as smallRemakeBoards, solveOnce as solveRemake } from './re
 import { checkBoard as checkRemake } from './remake.js';
 import { smallBoards as smallFarawayBoards } from './faraway-ladder.js';
 import { checkBoard as checkFaraway } from './faraway.js';
+import { smallBoards as smallBoxesBoards } from './boxes-ladder.js';
+import { checkBoard as checkBoxes } from './boxes.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1685,4 +1687,17 @@ export function smallerFaraway(origin, turn = 0) {
   return wrap(pickByTurn(smallFarawayBoards(origin), true, turn));
 }
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds, pento: smallerPento, guess3: smallerGuess3, lineup: smallerLineup, doors: smallerDoors, pentogame: smallerPentogame, chair: smallerChair, dframe: smallerDframe, snake: smallerSnake, piles: smallerPiles, pouch: smallerPouch, vine: smallerVine, twocolor: smallerTwocolor, fairrule: smallerFairrule, pegjump: smallerPegjump, orchard: smallerOrchard, twopiece: smallerTwopiece, hundred: smallerHundred, cardgap: smallerCardgap, jugs: smallerJugs, nosquare: smallerNosquare, mirrors: smallerMirrors, remake: smallerRemake, faraway: smallerFaraway };
+// ---- 선 그어 칸 차지: 같은 단계에서 긋지 않은 선이 더 적은 판 ----
+
+/**
+ * 같은 단계의 판(작은 판 포함) 가운데 긋지 않은 선이 더 적은 판을 차례로 낸다(src/core/boxes-ladder.js의 smallBoards).
+ * 같은 단계의 판은 아이의 자리가 이기는 판이거나 고르는 판이라 종류가 같다. 직접 만든 판은 더 작은 빈 판(두기 전에 고른다)이다.
+ * 칸 하나짜리 판처럼 더 줄일 수 없으면 없다.
+ */
+export function smallerBoxes(origin, turn = 0) {
+  if (!origin.board || checkBoxes(origin.board) !== null) return null;
+  const list = smallBoxesBoards(origin);
+  return list.length > 0 ? wrap(list[turn % list.length]) : null;
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds, pento: smallerPento, guess3: smallerGuess3, lineup: smallerLineup, doors: smallerDoors, pentogame: smallerPentogame, chair: smallerChair, dframe: smallerDframe, snake: smallerSnake, piles: smallerPiles, pouch: smallerPouch, vine: smallerVine, twocolor: smallerTwocolor, fairrule: smallerFairrule, pegjump: smallerPegjump, orchard: smallerOrchard, twopiece: smallerTwopiece, hundred: smallerHundred, cardgap: smallerCardgap, jugs: smallerJugs, nosquare: smallerNosquare, mirrors: smallerMirrors, remake: smallerRemake, faraway: smallerFaraway, boxes: smallerBoxes };

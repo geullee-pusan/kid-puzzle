@@ -49,10 +49,10 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="faraway-pad"', 'id="fold-pad"');
-const count = part('id="faraway-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-faraway"', '<script');
-const own = [part('id="faraway-title"', 'id="make-title"'), part('id="faraway-tool"', 'id="why"'), part('id="faraway-board"', 'board-foot'), count, pad, make].map(visibleText).join(' ');
+const pad = part('id="faraway-pad"', 'id="boxes-pad"');
+const count = part('id="faraway-count"', 'id="boxes-count"');
+const make = part('id="make-faraway"', 'id="make-boxes"');
+const own = [part('id="faraway-title"', 'id="boxes-title"'), part('id="faraway-tool"', 'id="boxes-tool"'), part('id="faraway-board"', 'id="boxes-board"'), count, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 마지막 "왜 그럴까?" 장(이름을 붙이는 곳) */
@@ -107,8 +107,8 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 직접 
   }
   assert.match(T.rules.near, /^쉬지 않고 같은 빠르기로 가면/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 92);
-  const mine = guides.at(-1);
+  assert.equal(guides.length, 93);
+  const mine = guides[91];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^갈 곳과 탈것을 골라요\./);
   assert.match(mine, /만 년이 넘게 걸리는 길을 찾을 수 있을까요\?$/);
@@ -224,7 +224,7 @@ test('숫자 개수 보기: 어느 칸인지 말하지 않는다. 처음 켜면 
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.toolShown \? 1 : 0\),/);
   assert.match(code, /if \(round\.toolOn\) \{\s*round\.toolShown = true;/);
   assert.match(code, /\$\('faraway-tool'\)\.disabled = !playing;/);
-  assert.match(part('id="faraway-tool"', 'id="why"'), /id="faraway-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
+  assert.match(part('id="faraway-tool"', 'id="boxes-tool"'), /id="faraway-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
   for (const name of readdirSync(resolve(ROOT, 'src/content')).filter((file) => file.endsWith('.json') && file !== 'faraway.json')) {
     const other = read(`src/content/${name}`);
     assert.ok(!other.includes('숫자 개수 보기'), name);
@@ -262,9 +262,9 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="remake-title"') < html.indexOf('id="faraway-title"'));
   assert.ok(html.indexOf('id="faraway-title"') < html.indexOf('id="make-title"'));
   // 틀이 형식을 안다(같은 모양 다시 만들기 다음)
-  assert.match(read('src/main.js'), /remake: createRemake\(frame\), faraway: createFaraway\(frame\) \};/);
+  assert.match(read('src/main.js'), /remake: createRemake\(frame\), faraway: createFaraway\(frame\), /);
   assert.match(read('src/check-main.js'), /\['faraway', '별까지 몇 년'\]/);
-  assert.match(read('src/core/smaller.js'), /remake: smallerRemake, faraway: smallerFaraway \};/);
+  assert.match(read('src/core/smaller.js'), /remake: smallerRemake, faraway: smallerFaraway, /);
   assert.match(code, /smaller: \(round, turn\) => smallerFaraway\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);

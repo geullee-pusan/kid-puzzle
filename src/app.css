@@ -33981,3 +33981,202 @@ button.dr-keeper:focus-visible {
   margin: 0;
   font-size: 22px;
 }
+
+/* ---- 선 그어 칸 차지: 바둑판처럼 놓인 점, 그은 선, 차지한 칸, 세 변 칸 보기, 그림 조각, 직접 만들기 ----
+   색만으로 알리지 않는다. 내 선은 빨간 굵은 실선, 선생님 선은 파란 굵은 점선, 처음부터 그어 둔 선은 가는 검은 실선이다.
+   내 칸은 옅은 빨강에 동그라미, 선생님 칸은 옅은 파랑에 점선 네모, 처음부터 닫힌 칸은 회색에 가위표다.
+   세 변 칸에는 숫자 3과 점선 테두리, 그으면 세 변 칸이 생기는 선에는 넓은 주황 점선 띠, 방금 그은 선에는 넓은 금빛 띠를 두른다.
+   아직 긋지 않은 자리는 아주 옅은 점선이다. 판은 칸 하나가 150픽셀을 넘지 않게 그린다(그림이 정한다). */
+.bx-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .bx-board,
+.door-picture > .bx-board,
+#make-boxes .board-area > .bx-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.bx-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bx-board.live .bx-svg {
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.bx-dot {
+  fill: var(--ink);
+}
+
+.bx-open {
+  stroke: #ced4da;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+}
+
+.bx-line {
+  stroke-linecap: round;
+}
+
+.bx-line.kid {
+  stroke: #e03131;
+}
+
+.bx-line.teacher {
+  stroke: #1971c2;
+  stroke-linecap: butt;
+  stroke-dasharray: 18 10;
+}
+
+.bx-line.given {
+  stroke: #343a40;
+}
+
+.bx-fresh {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.bx-ring {
+  stroke: #f08c00;
+  stroke-dasharray: 10 8;
+  opacity: 0.6;
+}
+
+.bx-fill {
+  stroke: none;
+}
+
+.bx-box.kid .bx-fill {
+  fill: rgba(224, 49, 49, 0.16);
+}
+
+.bx-box.teacher .bx-fill {
+  fill: rgba(25, 113, 194, 0.16);
+}
+
+.bx-box.given .bx-fill {
+  fill: rgba(134, 142, 150, 0.28);
+}
+
+.bx-mark {
+  fill: none;
+  stroke-width: 6;
+}
+
+.bx-box.kid .bx-mark {
+  stroke: #e03131;
+}
+
+.bx-box.teacher .bx-mark {
+  stroke: #1971c2;
+  stroke-dasharray: 8 6;
+}
+
+.bx-box.given .bx-mark {
+  stroke: #495057;
+  stroke-linecap: round;
+}
+
+.bx-ready {
+  fill: rgba(252, 196, 25, 0.18);
+  stroke: #e67700;
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
+}
+
+.bx-ready-label {
+  fill: #e67700;
+  font-weight: 700;
+}
+
+.bx-give {
+  stroke: #f08c00;
+  stroke-dasharray: 6 8;
+  opacity: 0.45;
+}
+
+.bx-hit {
+  fill: none;
+  stroke: transparent;
+}
+
+.bx-hit:focus-visible {
+  outline: none;
+  stroke: var(--gold);
+  stroke-opacity: 0.5;
+}
+
+/* 그림과 표시는 누르는 것을 가로막지 않는다(판이 누른 자리에서 가장 가까운 선을 고른다) */
+.bx-box,
+.bx-ready,
+.bx-ready-label,
+.bx-give,
+.bx-open,
+.bx-line,
+.bx-fresh,
+.bx-ring,
+.bx-dot {
+  pointer-events: none;
+}
+
+.board-foot:has(> #boxes-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+.bx-tool-note {
+  font-size: 18px;
+}
+
+/* 그림 조각("왜 그럴까?", 풀이, 다시 보기, 직접 만들기의 선생님 그림) */
+.bx-card {
+  width: min(100%, 220px);
+}
+
+.bx-card > .bx-board {
+  height: 170px;
+}
+
+.bx-card.mid {
+  width: min(48%, 320px);
+}
+
+.bx-card.mid > .bx-board {
+  height: 220px;
+}
+
+.bx-card.big {
+  width: min(100%, 460px);
+}
+
+.bx-card.big > .bx-board {
+  height: 340px;
+}
+
+.bx-card .strip-note {
+  text-align: center;
+}
+
+/* 직접 만들기 */
+#boxes-make-cols,
+#boxes-make-rows {
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.bx-make-picture {
+  display: flex;
+  justify-content: center;
+}
