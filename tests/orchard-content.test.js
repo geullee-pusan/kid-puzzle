@@ -1,6 +1,6 @@
 // 몇 줄에 몇 개씩 대본 점검: 화면에 나오는 글이 약속을 지키는지, "왜 그럴까?"의 그림과 말이 다른 방법으로 따진 것과 맞는지 본다.
 // 한 일과 사실만 말한다(틀렸다고 하지 않는다), 힌트는 두 높이, 규칙은 세 문장 안, 색만으로 알리지 않는다,
-// 까닭(나무마다 지나는 줄을 더하면 한 줄이 세 번씩 세어진다)은 "왜 그럴까?"에서만, 이름(나무 심기 문제)과 나누는 식은 그 끝 장에서만 말한다.
+// 까닭(나무마다 지나는 줄을 더하면 한 줄이 세 번씩 세어진다)은 "왜 그럴까?"에서만, 이름(과수원 문제)과 나누는 식은 그 끝 장에서만 말한다.
 // 화면 코드와 틀에 이 형식이 이어져 있는지, 누르는 자리가 넉넉한지도 여기서 본다.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -164,15 +164,15 @@ test('화면 글에 영어 낱말과 보상 낱말이 없고, "~요"로 끝나�
   for (const [path, text] of strings) for (const sentence of sentences(fill(text, VALUES))) assert.ok([...sentence].length <= 60, `${path}: ${sentence}`);
 });
 
-test('까닭과 이름은 "왜 그럴까?"에서만 말하고, 이름(나무 심기 문제)과 나누는 식은 그 끝 장에서만 꺼낸다. 도구는 무엇을 하라고 말하지 않는다', () => {
+test('까닭과 이름은 "왜 그럴까?"에서만 말하고, 이름(과수원 문제)과 나누는 식은 그 끝 장에서만 꺼낸다. 도구는 무엇을 하라고 말하지 않는다', () => {
   for (const [path, text] of strings) {
-    if (!path.startsWith(`why[${T.why.length - 1}]`)) assert.doesNotMatch(text, /나무 심기 문제|÷|3번씩 세어/, path);
+    if (!path.startsWith(`why[${T.why.length - 1}]`)) assert.doesNotMatch(text, /과수원 문제|÷|3번씩 세어/, path);
     if (path.startsWith('why')) continue;
     assert.doesNotMatch(text, /건너뛰|옆으로 두 점|10줄|8줄/, path);
   }
   // 다른 형식의 검사가 처음 화면 파일 전체에서 막는 낱말도 이 형식의 화면 글에는 없다
   assert.doesNotMatch(own, /나무 심기|÷|짝수|홀수|두 색|세 색|같은 색|다른 색|색마다|한 색|나머지|바뀌지 않|무늬/);
-  assert.match(T.why.at(-1).say, /^이런 문제를 수학에서는 나무 심기 문제라고 불러요\./);
+  assert.match(T.why.at(-1).say, /^이런 문제를 수학에서는 과수원 문제라고 불러요\./);
   // 도구의 이름: 하는 일만 말한다. 다른 형식의 도구 이름과 겹치지 않는다
   assert.deepEqual([T.tool.off, T.tool.on], ['줄 그어 보기', '줄 그만 긋기']);
   for (const name of readdirSync(resolve(ROOT, 'src/content')).filter((file) => file.endsWith('.json') && file !== 'orchard.json')) {
