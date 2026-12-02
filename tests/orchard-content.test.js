@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="orchard-pad"', 'id="fold-pad"');
-const foot = part('id="orchard-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="orchard-title"', 'id="make-title"'), part('id="orchard-tool"', 'id="why"'), part('id="orchard-board"', 'board-foot'), foot, pad, part('id="make-orchard"', '<script')].map(visibleText).join(' ');
+const pad = part('id="orchard-pad"', 'id="twopiece-pad"');
+const foot = part('id="orchard-count"', 'id="twopiece-count"');
+const own = [part('id="orchard-title"', 'id="twopiece-title"'), part('id="orchard-tool"', 'id="twopiece-tool"'), part('id="orchard-board"', 'id="twopiece-board"'), foot, pad, part('id="make-orchard"', 'id="make-twopiece"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const field = (w, h, trees, per = 3) => ({ w, h, trees, per });
@@ -112,7 +112,7 @@ test('규칙 설명은 세 문장 안이다. 가로, 세로, 비스듬한 곧은
   assert.equal(`${fill(T.rules.plant, { n: 9, k: 3 })} ${T.asks.slant}`, '점에 나무 9그루를 심어요. 가로, 세로, 비스듬한 곧은 줄에 나무가 꼭 3그루 서면 한 줄로 세고, 더 많이 서면 세지 않아요. 비스듬한 줄도 써서 줄을 가장 많이 만들어 볼까요?');
   assert.match(code, /ruleLine: \(round\) => `\$\{fill\(T\.rules\.plant, \{ n: round\.board\.trees, k: round\.board\.per \}\)\} \$\{T\.asks\[round\.mode\]\}`,/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 84);
+  assert.equal(guides.length, 85);
   const mine = guides[83];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^밭의 크기와 나무 수, 한 줄에 설 나무 수를 정하면/);
@@ -248,7 +248,7 @@ test('풀이와 직접 만들기: 가장 많은 줄의 한 가지를 그려 보�
   assert.match(T.make.answer, /모든 경우를 해 봤어요\./);
   // 따져 준 뒤에 밭을 고치면 앞의 밭에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-orchard"', '<script');
+  const make = part('id="make-orchard"', 'id="make-twopiece"');
   for (const id of ['orchard-make-w-fewer', 'orchard-make-w', 'orchard-make-w-more', 'orchard-make-h-fewer', 'orchard-make-h', 'orchard-make-h-more', 'orchard-make-trees-fewer', 'orchard-make-trees', 'orchard-make-trees-more', 'orchard-make-per-fewer', 'orchard-make-per', 'orchard-make-per-more', 'orchard-make-board', 'orchard-make-solve', 'orchard-make-result', 'orchard-make-play', 'orchard-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -274,13 +274,13 @@ test('index.html: 이 형식의 카드, 밭, 판 아래, 오른쪽 칸, 도구, 
   assert.match(pad, /id="orchard-stop"[^>]*hidden>여기까지 할래요</);
   // 도구 단추의 글은 대본에서 받는다
   assert.match(part('id="orchard-tool"', 'id="why"'), /id="orchard-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
-  // 카드는 뛰어넘어 없애기 다음, 퍼즐 만들기 앞이다
+  // 카드는 뛰어넘어 없애기 다음이다
   assert.ok(html.indexOf('id="pegjump-title"') < html.indexOf('id="orchard-title"'));
   assert.ok(html.indexOf('id="orchard-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 뛰어넘어 없애기 다음)
-  assert.match(read('src/main.js'), /pegjump: createPegjump\(frame\), orchard: createOrchard\(frame\) \};/);
+  // 틀이 형식을 안다(뛰어넘어 없애기 다음)
+  assert.match(read('src/main.js'), /pegjump: createPegjump\(frame\), orchard: createOrchard\(frame\), /);
   assert.match(read('src/check-main.js'), /\['orchard', '몇 줄에 몇 개씩'\]/);
-  assert.match(read('src/core/smaller.js'), /pegjump: smallerPegjump, orchard: smallerOrchard \};/);
+  assert.match(read('src/core/smaller.js'), /pegjump: smallerPegjump, orchard: smallerOrchard, /);
   assert.match(code, /smaller: \(round, turn\) => smallerOrchard\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -290,6 +290,7 @@ test('index.html: 이 형식의 카드, 밭, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(or-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('or-'));
   const before = read('src/app.css').replace(/\/\* ---- 몇 줄에 몇 개씩[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.or-|#orchard-|#make-orchard/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 두 조각으로 가르기/, ''), /\.or-|#orchard-|#make-orchard/);
 });
 
 test('화면: 누르는 자리가 가장 큰 5×5 밭에서도 1180×820 화면에서 44픽셀을 넘는다. 줄은 누르는 것을 막지 않는다. 표시는 색만이 아니다', async () => {
