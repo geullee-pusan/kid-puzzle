@@ -127,6 +127,7 @@ function drawCounts() {
     ['remake', '같은 모양 다시 만들기'],
     ['faraway', '별까지 몇 년'],
     ['boxes', '선 그어 칸 차지'],
+    ['allrects', '서로 다른 직사각형으로 나누기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

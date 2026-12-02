@@ -101,7 +101,7 @@ test('규칙 설명은 세 문장 안이고, 그대로와 열 배, 넘지 않게
   assert.match(T.rules.keep, /^‘남은 번마다 ○씩 남겨 두기’는 열 배 한 합에 남은 번마다 ○씩 더해도 100 이하일 때만 열 배를 해요\./);
   assert.match(code, /if \(round\.mode === 'play'\) return fill\(T\.rules\.play, \{ k: board\.rolls, face: timesOf\(board\.mult\), total: board\.target \}\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 93);
+  assert.equal(guides.length, 94);
   const mine = guides[85];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^주사위를 몇 번 굴릴지, 목표와 몇 배로 할지 정해요\./);

@@ -107,7 +107,7 @@ test('규칙 설명은 세 문장 안이다. 무엇을 굴리는지, 칸마다 �
   assert.equal(`${T.devices.die} ${fill(T.rules.cells, { k: 4 })} ${T.rules.maybe}`, '주사위 하나를 굴려요. 나올 수 있는 칸마다 4가지 색 가운데 하나를 정해요. 색마다 칸의 수가 같게 나눌 수 있을까요?');
   assert.match(code, /const hasImpossible = \(round\) => \['maybe', 'twice', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 93);
+  assert.equal(guides.length, 94);
   const mine = guides[81];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^뽑는 것과 색의 수, 빨강의 몫을 고르면/);

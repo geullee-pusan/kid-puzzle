@@ -112,7 +112,7 @@ test('규칙 설명은 세 문장 안이다. 물음마다 묻는 글이 있다. 
     for (const key of ['met', 'not']) assert.match(goal[key], /요$/);
   }
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 93);
+  assert.equal(guides.length, 94);
   const mine = guides[78];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^색을 눌러 구슬을 넣거나 빼고, 물음을 골라요\./);
@@ -224,7 +224,7 @@ test('풀이와 직접 만들기: 하나 적게 꺼낸 가장 나쁜 꺼내기�
   assert.match(code, /if \(!draft \|\| checkBoard\(draft\) !== null \|\| needOnce\(draft\) === null\) return null;/);
   assert.match(code, /if \(totalOf\(next\.counts\) >= MAX_TOTAL\) \{/);
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-pouch"', '<script');
+  const make = part('id="make-pouch"', 'id="make-vine"');
   for (const id of ['pouch-make-fewer', 'pouch-make-n', 'pouch-make-more', 'pouch-make-goal', 'pouch-make-k-box', 'pouch-make-k-fewer', 'pouch-make-k', 'pouch-make-k-more', 'pouch-make-tool', 'pouch-make-ask', 'pouch-make-board', 'pouch-make-solve', 'pouch-make-result', 'pouch-make-play', 'pouch-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }

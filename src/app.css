@@ -34180,3 +34180,258 @@ button.dr-keeper:focus-visible {
   display: flex;
   justify-content: center;
 }
+
+/* ---- 서로 다른 직사각형으로 나누기: 흐린 금으로 나뉜 칸, 놓은 조각(모양마다 옅은 바탕과 크기 글자), 처음부터 놓인 조각(빗금),
+   같은 모양의 조각(굵은 점선 테두리), 고른 귀퉁이 칸(점선 네모와 점), 오른쪽 칸의 쓴 조각과 늘어놓은 줄, 직접 만들기 ---- */
+.ar-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .ar-board,
+.door-picture > .ar-board,
+#make-allrects .board-area > .ar-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.ar-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 560px;
+  max-height: 560px;
+}
+
+.ar-board.small .ar-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.ar-board.live .ar-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* 판의 바탕과 흐린 금 */
+.ar-field {
+  fill: #f8f9fa;
+  stroke: #adb5bd;
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.ar-grid {
+  stroke: #dee2e6;
+  stroke-width: 0.3;
+  pointer-events: none;
+}
+
+/* 놓은 조각: 모양마다 옅은 바탕과 진한 테두리 */
+.ar-piece {
+  stroke: #495057;
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.ar-tone-0 { fill: #ffe3e3; }
+.ar-tone-1 { fill: #fff3bf; }
+.ar-tone-2 { fill: #d3f9d8; }
+.ar-tone-3 { fill: #d0ebff; }
+.ar-tone-4 { fill: #f3d9fa; }
+.ar-tone-5 { fill: #ffe8cc; }
+.ar-tone-6 { fill: #c3fae8; }
+.ar-tone-7 { fill: #e5dbff; }
+
+/* 처음부터 놓인 조각: 빗금 */
+.ar-hatch-bg {
+  fill: #e9ecef;
+}
+
+.ar-hatch-line {
+  stroke: #868e96;
+  stroke-width: 0.7;
+}
+
+/* 같은 모양이 또 있는 조각: 굵은 점선 테두리 */
+.ar-same {
+  fill: none;
+  stroke: #c92a2a;
+  stroke-width: 0.9;
+  stroke-dasharray: 1.6 1;
+  pointer-events: none;
+}
+
+/* 조각의 크기 글자 */
+.ar-label {
+  font-weight: 800;
+  fill: #212529;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.ar-label.fixed {
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 0.8;
+}
+
+/* 고른 귀퉁이 칸: 점선 네모와 가운데 점 */
+.ar-pick {
+  fill: rgba(28, 126, 214, 0.12);
+  stroke: #1c7ed6;
+  stroke-width: 0.7;
+  stroke-dasharray: 1.2 0.8;
+  pointer-events: none;
+}
+
+.ar-pick-dot {
+  fill: #1c7ed6;
+  pointer-events: none;
+}
+
+/* 누르는 자리: 칸 전체(보이지 않는다) */
+.ar-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.ar-hit:focus {
+  outline: none;
+}
+
+.ar-hit:focus-visible {
+  stroke: #1c7ed6;
+  stroke-width: 0.6;
+}
+
+/* 오른쪽 칸: 쓴 조각의 크기와 늘어놓은 줄 */
+.ar-pad h2 {
+  margin: 4px 0 0;
+}
+
+.ar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ar-chip {
+  padding: 2px 10px;
+  border: 2px solid #adb5bd;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ar-chip.same {
+  border: 3px dashed #c92a2a;
+}
+
+.ar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* 더한 칸이 판보다 많아진 줄: 위에 점선을 긋고 굵게 */
+.ar-row.over {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 2px dashed #868e96;
+  font-weight: 700;
+}
+
+.ar-row.fixed {
+  font-style: italic;
+}
+
+.ar-figure-list {
+  align-self: center;
+  max-width: 230px;
+  font-size: 18px;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림. 보통 크기는 판 위의 종이(가로 470px쯤)에 한 줄에 석 장이 들어간다 */
+.ar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 136px);
+}
+
+.ar-card > .ar-board {
+  height: 124px;
+}
+
+.ar-card.mid {
+  width: min(100%, 210px);
+}
+
+.ar-card.mid > .ar-board {
+  height: 190px;
+}
+
+.ar-card.big {
+  width: min(100%, 440px);
+}
+
+.ar-card.big > .ar-board {
+  height: 300px;
+}
+
+.ar-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+#make-allrects .side,
+#make-allrects .choices {
+  gap: 8px;
+}
+
+#make-allrects .side h2 {
+  margin: 0;
+}
+
+#make-allrects .stepper strong {
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+#allrects-make-goal .btn[aria-pressed='true'] {
+  outline: 3px solid #1c7ed6;
+  outline-offset: -3px;
+  font-weight: 800;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .ar-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .ar-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .ar-board {
+  height: 76px;
+}
+
+.resume.note-picture .ar-board.small {
+  width: 100%;
+  height: 120px;
+}

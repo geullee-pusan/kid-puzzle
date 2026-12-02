@@ -50,10 +50,10 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="boxes-pad"', 'id="fold-pad"');
-const count = part('id="boxes-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-boxes"', '<script');
-const own = [part('id="boxes-title"', 'id="make-title"'), part('id="boxes-tool"', 'id="why"'), part('id="boxes-board"', 'board-foot'), count, pad, part('id="boxes-swap"', '</div>'), make].map(visibleText).join(' ');
+const pad = part('id="boxes-pad"', 'id="allrects-pad"');
+const count = part('id="boxes-count"', 'id="allrects-count"');
+const make = part('id="make-boxes"', 'id="make-allrects"');
+const own = [part('id="boxes-title"', 'id="allrects-title"'), part('id="boxes-tool"', 'id="allrects-tool"'), part('id="boxes-board"', 'id="allrects-board"'), count, pad, part('id="boxes-swap"', '</div>'), make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 마지막 "왜 그럴까?" 장(이름을 붙이는 곳) */
@@ -103,8 +103,8 @@ test('규칙 설명은 세 문장 안이고, 네 번째 변을 그으면 칸을 
   for (const key of ['order', 'made']) assert.match(T.rules[key], /먼저 그을지 나중에 그을지 골라요\.$/);
   assert.match(T.rules.best, /끝까지 따져서 그어요\.$/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 93);
-  const mine = guides.at(-1);
+  assert.equal(guides.length, 94);
+  const mine = guides[92];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기를 고르고, 두 점 사이를 눌러 처음부터 그어 둘 선을 그어요\./);
   assert.match(mine, /나중에 긋는 쪽이 이기는 판을 만들 수 있을까요\?$/);
@@ -227,7 +227,7 @@ test('세 변 칸 보기: 어디에 그으라고 말하지 않는다. 처음 켜
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.toolShown \? 1 : 0\),/);
   assert.match(code, /if \(round\.toolOn\) \{\s*round\.toolShown = true;/);
   assert.match(code, /\$\('boxes-tool'\)\.disabled = !playing;/);
-  assert.match(part('id="boxes-tool"', 'id="why"'), /id="boxes-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
+  assert.match(part('id="boxes-tool"', 'id="allrects-tool"'), /id="boxes-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
   assert.match(count, /숫자 3은 세 변이 그어진 칸, 주황 점선 띠는 그으면 세 변 칸이 생기는 선이에요/);
   for (const name of readdirSync(resolve(ROOT, 'src/content')).filter((file) => file.endsWith('.json') && file !== 'boxes.json')) {
     assert.ok(!read(`src/content/${name}`).includes('세 변 칸'), name);
@@ -256,9 +256,9 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="faraway-title"') < html.indexOf('id="boxes-title"'));
   assert.ok(html.indexOf('id="boxes-title"') < html.indexOf('id="make-title"'));
   // 틀이 형식을 안다(별까지 몇 년 다음)
-  assert.match(read('src/main.js'), /faraway: createFaraway\(frame\), boxes: createBoxes\(frame\) \};/);
+  assert.match(read('src/main.js'), /faraway: createFaraway\(frame\), boxes: createBoxes\(frame\), /);
   assert.match(read('src/check-main.js'), /\['boxes', '선 그어 칸 차지'\]/);
-  assert.match(read('src/core/smaller.js'), /faraway: smallerFaraway, boxes: smallerBoxes \};/);
+  assert.match(read('src/core/smaller.js'), /faraway: smallerFaraway, boxes: smallerBoxes, /);
   assert.match(code, /smaller: \(round, turn\) => smallerBoxes\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
