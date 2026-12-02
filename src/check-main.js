@@ -130,6 +130,7 @@ function drawCounts() {
     ['allrects', '서로 다른 직사각형으로 나누기'],
     ['linesplit', '직선으로 가르기'],
     ['samecut', '격자 따라 똑같이 자르기'],
+    ['stake', '끊긴 내기 나누기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

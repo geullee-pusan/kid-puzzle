@@ -35046,3 +35046,518 @@ button.dr-keeper:focus-visible {
   width: 100%;
   height: 120px;
 }
+
+/* ---- 끊긴 내기 나누기: 두 사람(이름, 이긴 판 자리, 접시의 사탕), 나눈 것의 띠, 남은 판을 끝까지 늘어놓은 것(동전의 줄, 주사위 눈의 칸, 이긴 판 수마다 센 표), 끝난 길, 작은 그림, 직접 만들기 ----
+   색만으로 알리지 않는다. 가온은 동그라미와 점무늬, 나래는 각진 네모(이긴 판 자리는 마름모)와 빗금이고 이름의 첫 글자가 함께 있다. 누가 먼저 닿은 뒤에 마저 던진 판은 점선 테두리에 흐리게 그린다.
+   판에는 누르는 것이 없다. 사탕을 옮기는 단추와 "끝까지 해 보기"는 오른쪽 칸의 큰 단추다. 이 형식의 이름은 sk-로 시작한다. */
+.sk-board {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+.board-area > .sk-board {
+  align-self: center;
+  height: auto;
+  max-height: 100%;
+  overflow: auto;
+}
+
+/* 판이 칸보다 길면 줄여 그리지 않고 굴린다 */
+.sk-board > * {
+  flex: none;
+}
+
+.sk-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  font-size: 20px;
+}
+
+.sk-goal {
+  font-size: 22px;
+}
+
+.sk-chance {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.sk-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.sk-friend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.sk-friend.first {
+  border-color: #e8590c;
+}
+
+.sk-friend.second {
+  border-color: #1971c2;
+  border-style: dashed;
+}
+
+.sk-friend-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+}
+
+.sk-mark,
+.sk-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #343a40;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 가온: 동그라미에 점무늬 */
+.sk-mark.first,
+.sk-chip.first {
+  border-color: #c2410c;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd8a8 0 2px, #fff4e6 2.5px) 0 0 / 7px 7px;
+  color: #7c2d12;
+}
+
+/* 나래: 각진 네모에 빗금(이긴 판 자리는 마름모) */
+.sk-mark.second,
+.sk-chip.second {
+  border-color: #1864ab;
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, #e7f5ff 0 4px, #a5d8ff 4px 6px);
+  color: #0b3d6e;
+}
+
+/* 누가 먼저 닿은 뒤에 마저 던진 판 */
+.sk-chip.after {
+  border-style: dashed;
+  opacity: 0.45;
+}
+
+.sk-slots {
+  display: block;
+  width: auto;
+  height: 40px;
+  max-width: 100%;
+}
+
+.sk-slot {
+  stroke-width: 3;
+}
+
+.sk-slot.first {
+  fill: #ffffff;
+  stroke: #c2410c;
+}
+
+.sk-slot.second {
+  fill: #ffffff;
+  stroke: #1864ab;
+}
+
+.sk-slot.first.won {
+  fill: #fd7e14;
+}
+
+.sk-slot.second.won {
+  fill: #339af0;
+}
+
+.sk-won {
+  font-size: 18px;
+}
+
+.sk-plate {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+}
+
+.sk-dish {
+  fill: #f1f3f5;
+  stroke: #868e96;
+  stroke-width: 3;
+}
+
+.sk-sweet.first {
+  fill: #ff922b;
+  stroke: #c2410c;
+  stroke-width: 2;
+}
+
+.sk-sweet.second {
+  fill: #74c0fc;
+  stroke: #1864ab;
+  stroke-width: 2;
+}
+
+.sk-wrap.first {
+  fill: #ffc078;
+}
+
+.sk-wrap.second {
+  fill: #d0ebff;
+}
+
+.sk-plate-n {
+  font-size: 22px;
+}
+
+/* 나눈 것의 띠: 같은 길이의 막대를 두 쪽으로 나눈다. 가온 쪽은 점무늬, 나래 쪽은 빗금 */
+.sk-strips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.sk-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 18px;
+}
+
+.sk-strip-title {
+  font-weight: 700;
+}
+
+.sk-strip.mine .sk-strip-title {
+  color: #5f3dc4;
+}
+
+.sk-strip.mine .sk-strip-bar {
+  outline: 3px dashed #5f3dc4;
+  outline-offset: 2px;
+}
+
+.sk-strip-bar {
+  display: flex;
+  height: 26px;
+  border: 2px solid #343a40;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.sk-part.first {
+  background: radial-gradient(circle, #e8590c 0 2.5px, #ffd8a8 3px) 0 0 / 8px 8px;
+}
+
+.sk-part.second {
+  border-left: 3px solid #343a40;
+  background: repeating-linear-gradient(135deg, #a5d8ff 0 5px, #1c7ed6 5px 8px);
+}
+
+.sk-strip-texts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 남은 판을 끝까지 늘어놓은 것 */
+.sk-lay {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fcfcfd;
+}
+
+.sk-lay-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sk-lay-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.sk-rows {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.sk-rows.two {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+.sk-row,
+.sk-path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  font-size: 18px;
+}
+
+.sk-row-chips {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.sk-row-who {
+  min-width: 44px;
+}
+
+.sk-dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 120px;
+}
+
+.sk-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.sk-dot.first {
+  background: #ff922b;
+  border: 2px solid #c2410c;
+}
+
+.sk-dot.second {
+  background: #74c0fc;
+  border: 2px solid #1864ab;
+}
+
+.sk-grid,
+.sk-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  font-size: 18px;
+}
+
+.sk-grid th,
+.sk-grid td,
+.sk-table th,
+.sk-table td {
+  padding: 2px 6px;
+  border: 2px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.sk-grid th,
+.sk-table th {
+  background: #f1f3f5;
+}
+
+.sk-grid td {
+  width: 40px;
+  height: 40px;
+}
+
+.sk-cell .sk-chip,
+.sk-table-row .sk-chip {
+  width: 28px;
+  height: 28px;
+}
+
+.sk-table-who {
+  margin-left: 6px;
+}
+
+/* "왜 그럴까?"의 끝난 길 */
+.sk-paths {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.sk-path .sk-row-chips {
+  min-width: 80px;
+}
+
+.sk-path-bar {
+  flex: 1;
+  height: 22px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.sk-path-fill {
+  display: block;
+  height: 100%;
+}
+
+.sk-path-fill.first {
+  background: radial-gradient(circle, #e8590c 0 2.5px, #ffd8a8 3px) 0 0 / 8px 8px;
+}
+
+.sk-path-fill.second {
+  background: repeating-linear-gradient(135deg, #a5d8ff 0 5px, #1c7ed6 5px 8px);
+}
+
+.sk-path-n {
+  min-width: 64px;
+  text-align: right;
+}
+
+/* 종이의 그림 카드 */
+.sk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 360px);
+}
+
+.sk-card.big {
+  width: min(100%, 600px);
+}
+
+.sk-card .strip-note {
+  text-align: center;
+}
+
+/* 오른쪽 칸: 사탕을 옮기는 두 단추 */
+.sk-moves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sk-move.first {
+  border-left: 8px solid #e8590c;
+}
+
+.sk-move.second {
+  border-right: 8px dashed #1971c2;
+}
+
+/* 판을 작게 그린 것(직접 만들기의 그림) */
+.sk-board.small-view {
+  gap: 8px;
+}
+
+.sk-board.small-view .sk-plate {
+  max-width: 200px;
+}
+
+#stake-make-board {
+  max-width: 600px;
+}
+
+#make-stake .choices {
+  gap: 8px;
+}
+
+/* 고를 것이 다섯이라 칸 사이를 좁혀 1180×820에서 굴리지 않고 들어가게 한다 */
+#make-stake .side {
+  gap: 4px;
+}
+
+#make-stake .stepper.sk-chance-step {
+  row-gap: 2px;
+}
+
+#make-stake .side h2 {
+  margin: 0;
+}
+
+/* 판을 정하는 것은 글이 길어서 글을 위 줄에, 두 단추를 아래 줄에 둔다 */
+#make-stake .stepper.sk-chance-step {
+  flex-wrap: wrap;
+}
+
+.sk-make-chance {
+  order: -1;
+  flex-basis: 100%;
+  font-size: 19px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 작은 그림(처음 화면, 판 고르기, 하던 판, 공책, 만들기 목록) */
+.sk-board.small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sk-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sk-mini-coin {
+  fill: #ffe066;
+  stroke: #e67700;
+  stroke-width: 3;
+}
+
+.sk-mini-die {
+  fill: #ffffff;
+  stroke: #343a40;
+  stroke-width: 3;
+}
+
+.sk-mini-pip {
+  fill: #212529;
+}
+
+.door-picture > .sk-board.small {
+  align-self: stretch;
+  height: auto;
+}
+
+.resume .sk-board.small {
+  width: 110px;
+  height: 70px;
+  margin: 0;
+}
+
+.level .sk-board.small {
+  width: 110px;
+  height: 72px;
+}
+
+.menu-picture > .sk-board.small {
+  height: 76px;
+}
+
+.resume.note-picture .sk-board.small {
+  width: 100%;
+  height: 120px;
+}

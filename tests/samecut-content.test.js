@@ -50,10 +50,10 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="samecut-pad"', 'id="fold-pad"');
-const foot = part('id="samecut-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-samecut"', '<script');
-const own = [part('id="samecut-title"', 'id="make-title"'), part('id="samecut-tool"', 'id="why"'), part('id="samecut-board"', 'board-foot'), foot, pad, make].map(visibleText).join(' ');
+const pad = part('id="samecut-pad"', 'id="stake-pad"');
+const foot = part('id="samecut-count"', 'id="stake-count"');
+const make = part('id="make-samecut"', 'id="make-stake"');
+const own = [part('id="samecut-title"', 'id="stake-title"'), part('id="samecut-tool"', 'id="stake-tool"'), part('id="samecut-board"', 'id="stake-board"'), foot, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 
@@ -119,8 +119,8 @@ test('규칙 설명은 세 문장 안이다. 조각마다 한 덩이, 돌리거�
   assert.match(code, /const hasImpossible = \(round\) => \['maybe', 'tight', 'made'\]\.includes\(round\.mode\);/);
   assert.match(visibleText(pad), /조각을 고르고 칸을 누르거나 문지르면 그 조각에 들어가요\. 고른 조각의 칸을 다시 누르면 빠져요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 96);
-  const mine = guides.at(-1);
+  assert.equal(guides.length, 97);
+  const mine = guides[95];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 눌러 도형을 그리면/);
   assert.match(mine, /칸 수는 맞는데 똑같이 자를 수 없는 도형도 만들 수 있을까요\?$/);
@@ -294,14 +294,14 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-samecut-make" class="menu-item"/);
   assert.match(pad, /id="samecut-impossible"[^>]*>불가능해요</);
   // 도구 단추의 글은 대본에서 받는다
-  assert.match(part('id="samecut-tool"', 'id="why"'), /id="samecut-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
+  assert.match(part('id="samecut-tool"', 'id="stake-tool"'), /id="samecut-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
   // 카드는 직선으로 가르기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="linesplit-title"') < html.indexOf('id="samecut-title"'));
   assert.ok(html.indexOf('id="samecut-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 직선으로 가르기 다음)
-  assert.match(read('src/main.js'), /linesplit: createLinesplit\(frame\), samecut: createSamecut\(frame\) \};/);
+  // 틀이 형식을 안다(직선으로 가르기 다음)
+  assert.match(read('src/main.js'), /linesplit: createLinesplit\(frame\), samecut: createSamecut\(frame\), /);
   assert.match(read('src/check-main.js'), /\['samecut', '격자 따라 똑같이 자르기'\]/);
-  assert.match(read('src/core/smaller.js'), /linesplit: smallerLinesplit, samecut: smallerSamecut \};/);
+  assert.match(read('src/core/smaller.js'), /linesplit: smallerLinesplit, samecut: smallerSamecut, /);
   assert.match(code, /smaller: \(round, turn\) => smallerSamecut\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
