@@ -28982,3 +28982,315 @@ button.dr-keeper:focus-visible {
   min-width: 56px;
   min-height: 56px;
 }
+
+/* ---- 가장 나쁜 주머니: 속이 다 보이는 천 주머니(색마다 한 묶음, 아래에 색 이름과 구슬 수), 꺼낸 구슬을 놓는 쟁반, 숫자판, 직접 만들기 ----
+   색만으로 알리지 않는다. 구슬마다 색에 따른 무늬(점, 가로줄, 고리, 엑스, 세모)가 있고 묶음 아래에 색 이름을 적는다.
+   꺼낸 구슬의 자리는 점선 동그라미, 정한 색은 굵은 점선 테두리, 선생님이 꺼낸 쟁반은 점선 테두리, 다음 자리는 점선 동그라미와 물음표다.
+   움직이는 그림은 없다. */
+.pu-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .pu-board,
+.door-picture > .pu-board,
+#make-pouch .board-area > .pu-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.pu-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 판이 너무 커지지 않게 한다 */
+  max-width: 720px;
+  max-height: 600px;
+}
+
+.pu-board.small .pu-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.pu-board.live .pu-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* 누르는 자리(색 묶음 하나의 세로 띠). 보이지 않지만 누를 수 있다 */
+.pu-col {
+  fill: transparent;
+}
+
+.pu-bag {
+  fill: #f3e6d0;
+  stroke: #8a5a2b;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.pu-tie {
+  fill: none;
+  stroke: #8a5a2b;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.pu-ball {
+  stroke: #343a40;
+  stroke-width: 2.5;
+}
+
+.pu-marble.h0 .pu-ball {
+  fill: #e03131;
+}
+
+.pu-marble.h1 .pu-ball {
+  fill: #1c7ed6;
+}
+
+.pu-marble.h2 .pu-ball {
+  fill: #fcc419;
+}
+
+.pu-marble.h3 .pu-ball {
+  fill: #2f9e44;
+}
+
+.pu-marble.h4 .pu-ball {
+  fill: #9c36b5;
+}
+
+/* 무늬: 진한 구슬에는 흰 무늬, 노랑 구슬에는 짙은 무늬 */
+.pu-mark {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pu-dot {
+  fill: #fff;
+}
+
+.pu-marble.h2 .pu-mark {
+  stroke: #343a40;
+}
+
+.pu-marble.h4 .pu-mark {
+  fill: #fff;
+  stroke: none;
+}
+
+/* 그림에서 마지막에 더 꺼낸 구슬 */
+.pu-marble.fresh .pu-ball {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-dasharray: 5 3;
+}
+
+/* 꺼낸 구슬이 있던 자리 */
+.pu-gone {
+  fill: #fff;
+  stroke: #868e96;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+
+.pu-name {
+  fill: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* 정한 색의 묶음 */
+.pu-named {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 6;
+  stroke-dasharray: 14 8;
+}
+
+.pu-tray {
+  fill: #f8f9fa;
+  stroke: #495057;
+  stroke-width: 4;
+}
+
+/* 선생님이 꺼낸 쟁반 */
+.pu-tray.teacher {
+  stroke: #1971c2;
+  stroke-dasharray: 16 8;
+}
+
+.pu-row-name {
+  fill: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.pu-next {
+  fill: #fff;
+  stroke: #1971c2;
+  stroke-width: 4;
+  stroke-dasharray: 6 4;
+}
+
+.pu-q {
+  fill: #1971c2;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.pu-board.live [data-slot][role='button'] {
+  cursor: pointer;
+}
+
+.pu-group:focus {
+  outline: none;
+}
+
+.pu-group:focus-visible .pu-col {
+  fill: rgba(250, 176, 5, 0.18);
+}
+
+/* 자국과 표시는 누르는 것을 가로막지 않는다 */
+.pu-marble,
+.pu-gone,
+.pu-name,
+.pu-named,
+.pu-tray,
+.pu-row-name,
+.pu-next,
+.pu-q,
+.pu-bag,
+.pu-tie {
+  pointer-events: none;
+}
+
+.board-foot:has(> #pouch-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* 오른쪽 칸: 물음의 이름 */
+.pu-goal {
+  margin: 0;
+  padding: 8px 12px;
+  border: 3px solid var(--gold);
+  border-radius: 10px;
+  background: #fff9db;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+#pouch-pad .tl-keys .key {
+  min-height: 52px;
+}
+
+#pouch-pad .answer-box {
+  height: 56px;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .pu-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .pu-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .pu-board {
+  height: 76px;
+}
+
+.resume.note-picture .pu-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 카드. 판 위의 종이(그림 줄 470px쯤, 사이 28px)에 한 줄에 석 장, mid는 두 장, big은 한 장 */
+.pu-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 136px);
+}
+
+.pu-card > .pu-board {
+  height: 124px;
+}
+
+.pu-card.mid {
+  width: min(100%, 220px);
+}
+
+.pu-card.mid > .pu-board {
+  height: 190px;
+}
+
+.pu-card.big {
+  width: min(100%, 360px);
+}
+
+.pu-card.big > .pu-board {
+  height: 300px;
+}
+
+.pu-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.pu-make-picture > .pu-card {
+  width: min(100%, 300px);
+}
+
+.pu-make-picture > .pu-card > .pu-board {
+  height: 220px;
+}
+
+/* 직접 만들기: 물음 고르기는 두 칸씩, 지금 물음은 판 위에 한 줄 */
+.pu-goals .btn {
+  min-height: 56px;
+  padding: 4px 6px;
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.pu-make-ask {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+#make-pouch .side,
+#make-pouch .choices {
+  gap: 10px;
+}
+
+#make-pouch .stepper .btn {
+  min-width: 56px;
+  min-height: 52px;
+}
+
+/* 직접 만들기: 색을 누르면 할 일. 정한 색 고르기는 두 칸을 다 쓴다 */
+.pu-tools [data-tool='pick'] {
+  grid-column: span 2;
+}
+
+#make-pouch .side h2 {
+  margin: 0;
+}

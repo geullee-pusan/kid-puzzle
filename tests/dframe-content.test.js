@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이다. 끌어 놓고 누르면 양쪽 끝�
   // "불가능해요"는 안 되는 판이 섞이는 판에만 있다
   assert.match(code, /const hasImpossible = \(round\) => \['target', 'big', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 78);
+  assert.equal(guides.length, 79);
   const mine = guides[75];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^도미노를 눌러 고르고, 다시 누르면 빠져요\./);

@@ -112,6 +112,7 @@ function drawCounts() {
     ['dframe', '도미노 창문'],
     ['snake', '제 몸에 닿지 않는 가장 긴 뱀'],
     ['piles', '있는 만큼 받기'],
+    ['pouch', '가장 나쁜 주머니'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

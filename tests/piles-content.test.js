@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="piles-pad"', 'id="fold-pad"');
-const foot = part('id="piles-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="piles-title"', 'id="make-title"'), part('id="piles-tool"', 'id="why"'), part('id="piles-board"', 'board-foot'), foot, pad, part('id="make-piles"', '<script')].map(visibleText).join(' ');
+const pad = part('id="piles-pad"', 'id="pouch-pad"');
+const foot = part('id="piles-count"', 'id="pouch-count"');
+const own = [part('id="piles-title"', 'id="pouch-title"'), part('id="piles-tool"', 'id="pouch-tool"'), part('id="piles-board"', 'id="pouch-board"'), foot, pad, part('id="make-piles"', 'id="make-pouch"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 그림의 화살표대로 옮긴 모습 */
@@ -110,7 +110,7 @@ test('규칙 설명은 세 문장 안이다. 받는 그릇에 있는 만큼 준�
   // 안 되는 판이 섞이는 단계와 직접 만든 판에만 "불가능해요" 단추가 있다
   assert.match(code, /const hasImpossible = \(round\) => \['maybe', 'four', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 78);
+  assert.equal(guides.length, 79);
   const mine = guides[77];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^그릇을 눌러 구슬을 넣거나 빼요\./);
@@ -210,7 +210,7 @@ test('풀이와 직접 만들기: 되는 판은 가장 적게 옮기는 차례, 
   assert.match(code, /if \(!draft \|\| checkBoard\(draft\) !== null \|\| isEqual\(draft\.heaps\)\) return null;/);
   assert.match(code, /if \(totalOf\(heaps\) >= MAX_TOTAL\) \{/);
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-piles"', '<script');
+  const make = part('id="make-piles"', 'id="make-pouch"');
   for (const id of ['piles-make-fewer', 'piles-make-n', 'piles-make-more', 'piles-make-tool', 'piles-make-clear', 'piles-make-board', 'piles-make-solve', 'piles-make-result', 'piles-make-play', 'piles-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -231,14 +231,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-piles-make" class="menu-item"/);
   assert.match(pad, /id="piles-impossible"[^>]*>불가능해요</);
   assert.match(pad, /id="piles-stop"[^>]*hidden>여기까지 할래요</);
-  assert.match(part('id="piles-tool"', 'id="why"'), /aria-pressed="false" hidden>모두 몇 개</);
-  // 카드는 제 몸에 닿지 않는 가장 긴 뱀 다음, 퍼즐 만들기 앞이다
+  assert.match(part('id="piles-tool"', 'id="pouch-tool"'), /aria-pressed="false" hidden>모두 몇 개</);
+  // 카드는 제 몸에 닿지 않는 가장 긴 뱀 다음이다
   assert.ok(html.indexOf('id="snake-title"') < html.indexOf('id="piles-title"'));
-  assert.ok(html.indexOf('id="piles-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 뱀 다음)
-  assert.match(read('src/main.js'), /snake: createSnake\(frame\), piles: createPiles\(frame\) \};/);
+  // 틀이 형식을 안다(뱀 다음)
+  assert.match(read('src/main.js'), /snake: createSnake\(frame\), piles: createPiles\(frame\), /);
   assert.match(read('src/check-main.js'), /\['piles', '있는 만큼 받기'\]/);
-  assert.match(read('src/core/smaller.js'), /snake: smallerSnake, piles: smallerPiles \};/);
+  assert.match(read('src/core/smaller.js'), /snake: smallerSnake, piles: smallerPiles, /);
   assert.match(code, /smaller: \(round, turn\) => smallerPiles\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -251,6 +250,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(pl-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('pl-'));
   const before = read('src/app.css').replace(/\/\* ---- 있는 만큼 받기[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.pl-|#piles-|#make-piles/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 가장 나쁜 주머니/, ''), /\.pl-|#piles-|#make-piles/);
 });
 
 test('화면: 그릇 띠(누르는 자리)가 가장 큰 판(그릇 넷, 구슬 40개)에서도 1180×820 화면에서 44픽셀을 넘는다. 표시는 색만이 아니다', async () => {

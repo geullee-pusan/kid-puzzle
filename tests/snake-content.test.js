@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이다. 머리 옆 칸으로 자라고, 몸
   assert.equal(`${T.rules.grow} ${T.asks.free}`, '뱀은 머리 옆 칸으로 한 칸씩 자라요. 몸의 다른 칸과 옆으로 닿으면 안 되고, 모서리끼리는 닿아도 돼요. 가장 긴 뱀을 그려 볼까요?');
   assert.match(code, /ruleLine: \(round\) => `\$\{T\.rules\.grow\} \$\{T\.asks\[round\.mode\]\}`,/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 78);
+  assert.equal(guides.length, 79);
   const mine = guides[76];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 눌러 돌과 출발 칸을 놓아요\./);

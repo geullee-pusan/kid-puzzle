@@ -41,7 +41,8 @@ function visibleText(source) {
 }
 const screenText = visibleText(html);
 const part = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
-const own = [part('id="logic-title"', 'id="make-title"'), part('id="logic-follow"', 'id="why"'), part('id="logic-pad"', 'id="pad"'), part('id="make-logic"', '<script')].map(visibleText).join(' ');
+// 이 형식의 카드와 직접 만들기 화면만 본다(뒤의 형식 "가장 나쁜 주머니"의 이름이 다른 뜻으로 "나쁜"을 쓴다)
+const own = [part('id="logic-title"', '</section>'), part('id="logic-follow"', 'id="why"'), part('id="logic-pad"', 'id="pad"'), part('id="make-logic"', '</main>')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 /** 받침이 없는 낱말인가(뒤에 "는", "와"가 맞게 붙는다) */
 const open = (word) => (word.charCodeAt(word.length - 1) - 0xac00) % 28 === 0;
@@ -165,7 +166,7 @@ test('규칙 설명은 세 문장을 넘지 않고, 묻는 것으로 끝난다',
   // 상자: 글은 참일 수도 거짓일 수도 있고, 판 위의 한 줄은 늘 참이다.
   assert.equal(T.rules.box, '보물은 상자 하나에만 있어요. 상자의 글은 참일 수도 거짓일 수도 있지만, 판 위의 한 줄은 늘 참이에요. 보물은 어느 상자에 있을까요?');
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 78, '직접 만들기 안내 글은 형식마다 하나');
+  assert.equal(guides.length, 79, '직접 만들기 안내 글은 형식마다 하나');
   assert.ok(sentenceCount(guides[7]) <= 3, guides[7]);
   assert.match(guides[7], /누가 참말쟁이이고 누가 거짓말쟁이인지 하나로 정해지는 판을 만들 수 있을까요\?/);
   assert.match(guides[7], /이 주민들이 모두 할 수는 없는 말도 만들어 볼 수 있어요\./);
