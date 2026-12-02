@@ -791,6 +791,8 @@ function askLeave() {
 }
 
 function leaveWithSolution() {
+  // 판이 이미 끝났으면(풀이를 보고 끝난 뒤 남은 단추) 아무것도 하지 않는다.
+  if (!round || round.done) return;
   round.viewedSolution = true;
   note('solution');
   finish('solution');
@@ -798,6 +800,11 @@ function leaveWithSolution() {
 }
 
 function leaveQuietly() {
+  // 이미 끝난 판이면 기록은 끝날 때 남겼으니 처음 화면으로만 간다.
+  if (!round || round.done) {
+    showHome();
+    return;
+  }
   note('leave');
   stopClock();
   persist();
@@ -810,6 +817,7 @@ function leaveQuietly() {
 }
 
 function stay() {
+  if (!round || round.done) return;
   note('stay');
   showPanel('pad');
   persist();
