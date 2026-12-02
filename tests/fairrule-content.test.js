@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="fairrule-pad"', 'id="fold-pad"');
-const foot = part('id="fairrule-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="fairrule-title"', 'id="make-title"'), part('id="fairrule-deal"', 'id="why"'), part('id="fairrule-board"', 'board-foot'), foot, pad, part('id="make-fairrule"', '<script')].map(visibleText).join(' ');
+const pad = part('id="fairrule-pad"', 'id="pegjump-pad"');
+const foot = part('id="fairrule-count"', 'id="pegjump-count"');
+const own = [part('id="fairrule-title"', 'id="pegjump-title"'), part('id="fairrule-deal"', 'id="pegjump-tool"'), part('id="fairrule-board"', 'id="pegjump-board"'), foot, pad, part('id="make-fairrule"', 'id="make-pegjump"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const NAMES = /나누어떨어|약수|배수|확률/;
@@ -107,7 +107,7 @@ test('규칙 설명은 세 문장 안이다. 무엇을 굴리는지, 칸마다 �
   assert.equal(`${T.devices.die} ${fill(T.rules.cells, { k: 4 })} ${T.rules.maybe}`, '주사위 하나를 굴려요. 나올 수 있는 칸마다 4가지 색 가운데 하나를 정해요. 색마다 칸의 수가 같게 나눌 수 있을까요?');
   assert.match(code, /const hasImpossible = \(round\) => \['maybe', 'twice', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 82);
+  assert.equal(guides.length, 83);
   const mine = guides[81];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^뽑는 것과 색의 수, 빨강의 몫을 고르면/);
@@ -226,7 +226,7 @@ test('풀이와 직접 만들기: 되는 판은 나눈 모습, 안 되는 판은
   assert.match(code, /const plain = solve\(\{ \.\.\.board, reroll: false \}\);\s*const again = solve\(\{ \.\.\.board, reroll: true \}\);/);
   assert.match(code, /if \(!draft \|\| checkBoard\(draft\) !== null \|\| cellCount\(draft\.device\) < shareTotal\(draft\.shares\)\) return null;/);
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-fairrule"', '<script');
+  const make = part('id="make-fairrule"', 'id="make-pegjump"');
   for (const id of ['fairrule-make-devices', 'fairrule-make-spin-fewer', 'fairrule-make-spin-more', 'fairrule-make-k-fewer', 'fairrule-make-k-more', 'fairrule-make-shares', 'fairrule-make-again', 'fairrule-make-board', 'fairrule-make-solve', 'fairrule-make-result', 'fairrule-make-play']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="fairrule-make-solve"[^>]*>선생님, 따져 보세요</);
   assert.match(make, /id="fairrule-make-play"[^>]*>내가 해 볼래요</);
@@ -250,13 +250,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(pad, /id="fairrule-stop"[^>]*hidden>여기까지 할래요</);
   // 도구 단추의 글은 대본에서 받는다
   assert.match(part('id="fairrule-deal"', 'id="why"'), /id="fairrule-deal" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
-  // 카드는 두 색 칠하기 다음, 퍼즐 만들기 앞이다
+  // 카드는 두 색 칠하기 다음이다
   assert.ok(html.indexOf('id="twocolor-title"') < html.indexOf('id="fairrule-title"'));
   assert.ok(html.indexOf('id="fairrule-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 두 색 칠하기 다음)
-  assert.match(read('src/main.js'), /twocolor: createTwocolor\(frame\), fairrule: createFairrule\(frame\) \};/);
+  // 틀이 형식을 안다(두 색 칠하기 다음)
+  assert.match(read('src/main.js'), /twocolor: createTwocolor\(frame\), fairrule: createFairrule\(frame\), /);
   assert.match(read('src/check-main.js'), /\['fairrule', '공평한 규칙 만들기'\]/);
-  assert.match(read('src/core/smaller.js'), /twocolor: smallerTwocolor, fairrule: smallerFairrule \};/);
+  assert.match(read('src/core/smaller.js'), /twocolor: smallerTwocolor, fairrule: smallerFairrule, /);
   assert.match(code, /smaller: \(round, turn\) => smallerFairrule\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -267,6 +267,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(board, /import \{ coinFace, dieFace \} from '\.\/fair-board\.js';/);
   const before = read('src/app.css').replace(/\/\* ---- 공평한 규칙 만들기[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.fa-|#fairrule-|#make-fairrule/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 뛰어넘어 없애기/, ''), /\.fa-|#fairrule-|#make-fairrule/);
 });
 
 test('화면: 누르는 칸이 가장 큰 표(주사위 두 번 36칸)에서도 1180×820 화면에서 44픽셀을 넘고, 표와 옆 그림이 가운데 칸에 들어간다. 색은 표시로도 다르다', async () => {

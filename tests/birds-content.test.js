@@ -111,7 +111,7 @@ test('규칙 설명은 세 문장 안이다. 반대쪽으로 같은 거리만큼
   // 1단계와 5단계(모두 되는 판)에는 "불가능해요" 단추가 없다
   assert.match(code, /const hasImpossible = \(round\) => !\['gather', 'fewest'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 82);
+  assert.equal(guides.length, 83);
   const mine = guides[68];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^나무를 눌러 새를 앉히거나 날려 보내요\./);
