@@ -112,7 +112,7 @@ test('규칙 설명은 세 문장 안이고, 화살표가 이긴 팀에서 진 �
   assert.match(T.rules.insert, /받침이 있는 팀은 움직이지 않아요\./);
   assert.match(code, /ruleLine: \(round\) => T\.rules\[round\.board\.kind\],/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 80);
+  assert.equal(guides.length, 81);
   const mine = guides[71];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^팀의 수를 고르고, 두 팀마다 누가 이겼는지 정해요\./);

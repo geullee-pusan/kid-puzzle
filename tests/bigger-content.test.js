@@ -103,7 +103,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 직접 
     assert.match(text, /펼쳐 보여 줘요\.$/, key);
   }
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 80);
+  assert.equal(guides.length, 81);
   const mine = guides[63];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^두 수의 곱하는 수\(2~20\)와 곱하는 횟수\(2~100번\)를 골라요\./);

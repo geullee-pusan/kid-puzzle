@@ -117,7 +117,7 @@ test('규칙 설명은 묻는 말까지 세 문장 안이다. 판의 꼴마다 �
   // "적어도 하나"는 약속으로 풀어 쓴다
   assert.equal(T.say['least-note'], '적어도 하나는 하나이거나 더 많다는 뜻이에요.');
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 80);
+  assert.equal(guides.length, 81);
   const mine = guides[56];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^모자를 누르면 빨간 모자와 파란 모자가 바뀌어요\./);

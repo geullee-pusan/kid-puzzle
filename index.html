@@ -870,6 +870,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="twocolor-title">
+            <h2 id="twocolor-title">두 색 칠하기</h2>
+            <div class="door-picture"><div id="home-twocolor-sample"></div></div>
+            <p id="home-twocolor-ask" class="door-ask">이웃한 조각끼리 색이 겹치지 않게 칠할 수 있을까요?</p>
+            <div class="door-foot">
+              <button id="home-twocolor-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-twocolor-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1129,6 +1139,9 @@
               <li>
                 <button id="home-vine-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-vine-blank"></span></span><span class="menu-name">숫자 덩굴</span></button>
               </li>
+              <li>
+                <button id="home-twocolor-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-twocolor-blank"></span></span><span class="menu-name">두 색 칠하기</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1344,6 +1357,10 @@
           <button id="pouch-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
           <!-- 숫자 덩굴: 선생님이 방금 적은 칸을 판의 한가운데를 중심으로 반 바퀴 돌린 칸을 점선 동그라미로 짚는 도구. 어디에 적으라고 하지 않는다. 처음 켜면 힌트 하나로 센다 -->
           <button id="vine-tool" class="btn wide" type="button" aria-pressed="false" hidden>반 바퀴 돌린 칸 보기</button>
+          <!-- 두 색 칠하기: 선끼리 만나는 점마다 모인 조각의 수를 적는 도구(안 되는 판이 섞이는 판)와 새 선 한쪽 조각에 빗금을 치는 도구(선 하나 더).
+               될지 안 될지, 어느 쪽을 바꿀지는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
+          <button id="twocolor-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
+          <button id="twocolor-half" class="btn wide" type="button" aria-pressed="false" hidden></button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1608,6 +1625,9 @@
             <!-- 숫자 덩굴: 모눈 칸, 돌, 왼쪽 위에서 자라는 내 덩굴(초록 동그라미 잎)과 오른쪽 아래에서 자라는 선생님 덩굴(주황 마름모 잎).
                  잎마다 수가 적혀 있고, 줄기가 뻗어 나온 칸과 잇는다. 빈칸을 누르면 옆의 가장 큰 내 수보다 1 큰 수가 적힌다. 그림은 src/ui/vine-board.js가 그린다 -->
             <div id="vine-board" hidden></div>
+            <!-- 두 색 칠하기: 직선과 멈춘 선, 동그라미로 나뉜 종이. 조각을 누를 때마다 색이 바뀐다(파랑 점무늬, 노랑 줄무늬).
+                 색이 겹친 이웃 사이에는 줄지어 찍은 굵은 점, 새 선은 긴 점선이다. 그림은 src/ui/twocolor-board.js가 그린다 -->
+            <div id="twocolor-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -2074,6 +2094,17 @@
                 <span><span class="vn-key teacher" aria-hidden="true"></span>마름모는 선생님 수</span>
               </span>
               <span id="vine-mirror-note" class="vn-mirror-note" hidden></span>
+            </span>
+            <!-- 두 색 칠하기: 윗줄에 할 일이나 사실 한 줄(칠하지 않은 조각이 몇 개인지, 색이 겹친 이웃이 있는지), 그 아래에 칠한 조각 수.
+                 선 하나 더는 처음과 색이 바뀐 조각 수와 지금까지 가장 적게 바꿔 맞춘 수. 도구를 켜면 판에 적은 것이 무엇인지 한 줄. 시계는 없다 -->
+            <span id="twocolor-count" class="count tile-count block-count" hidden>
+              <span id="twocolor-status" class="tile-status" aria-live="polite"></span>
+              <span class="block-numbers">
+                <span id="twocolor-paint-line">칠한 조각 <strong id="twocolor-painted">0</strong>개, 모두 <strong id="twocolor-total">0</strong>개</span>
+                <span id="twocolor-changed-line" hidden>처음과 색이 바뀐 조각 <strong id="twocolor-changed">0</strong>개</span>
+                <span id="twocolor-best-line" hidden>가장 적게 바꿔 맞춘 것 <strong id="twocolor-best"></strong>개</span>
+              </span>
+              <span id="twocolor-note" class="tc-note" hidden></span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
             <!-- 도미노 가로세로: 윗줄에 누구 차례인지(선생님이 방금 놓았는지, 누가 놓을 곳이 없는지), 그 아래에 놓은 도미노와 남은 빈칸의 수 -->
@@ -3633,6 +3664,24 @@
             <div class="vn-maxes">
               <p class="vn-max kid"><span class="vn-key kid" aria-hidden="true"></span>나 <strong id="vine-kid-max">1</strong></p>
               <p class="vn-max teacher"><span class="vn-key teacher" aria-hidden="true"></span>선생님 <strong id="vine-teacher-max">1</strong></p>
+            </div>
+          </div>
+          <!-- 두 색 칠하기: 두 색(이름은 대본에서 받는다), 한 점에서만 닿는 두 조각의 보기 그림, 선 하나 더의 "여기까지 할래요",
+               안 되는 판이 섞이는 판에는 안 된다고 답하는 단추 -->
+          <div id="twocolor-pad" class="pad" hidden>
+            <h2>칠하는 법</h2>
+            <div class="tc-keys">
+              <p class="tc-key"><span class="tc-swatch a" aria-hidden="true"></span><span id="twocolor-colour-a"></span></p>
+              <p class="tc-key"><span class="tc-swatch b" aria-hidden="true"></span><span id="twocolor-colour-b"></span></p>
+            </div>
+            <div id="twocolor-touch"></div>
+            <p id="twocolor-touch-note" class="pad-note"></p>
+            <div class="choices">
+              <button id="twocolor-stop" class="btn huge" type="button" hidden>여기까지 할래요</button>
+            </div>
+            <div id="twocolor-maybe" class="choices">
+              <p class="pad-note">안 되는 판 같으면 ‘불가능해요’ 단추를 눌러요.</p>
+              <button id="twocolor-impossible" class="btn huge" type="button">불가능해요</button>
             </div>
           </div>
           <div id="fold-pad" class="pad" hidden>
@@ -7418,6 +7467,29 @@
             <button id="vine-make-solve" class="btn primary huge" type="button">선생님, 따져 보세요</button>
             <p id="vine-make-result" class="make-result" aria-live="polite"></p>
             <button id="vine-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-twocolor" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>선 고치기</h2>
+          <button id="twocolor-make-undo" class="btn wide" type="button">마지막 선 지우기</button>
+          <button id="twocolor-make-clear" class="btn wide" type="button">선 모두 지우기</button>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">가장자리의 점 두 개를 누르면 끝에서 끝까지 직선이 그어져요. 선 위의 점을 누르면 거기서 멈추는 선도 그을 수 있어요. 다 칠할 수 없는 판도 만들 수 있을까요?</p>
+          <div class="board-area"><div id="twocolor-make-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="twocolor-make-solve" class="btn primary huge" type="button">선생님, 따져 보세요</button>
+            <p id="twocolor-make-result" class="make-result" aria-live="polite"></p>
+            <button id="twocolor-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+            <!-- 선생님이 그린 그림: 되는 판은 두 색으로 칠한 모습, 안 되는 판은 점마다 조각 수와 짚은 점 -->
+            <div id="twocolor-make-picture" class="tc-make-picture"></div>
           </div>
         </section>
       </main>

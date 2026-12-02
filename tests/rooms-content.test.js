@@ -53,12 +53,12 @@ const part = (from, to) => {
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
 const own = [
-  part('id="rooms-title"', 'id="make-title"'),
+  part('id="rooms-title"', 'id="machine-title"'),
   part('id="rooms-color"', 'id="tax-costs"'),
   part('id="rooms-board"', 'id="rulehunt-board"'),
   part('id="rooms-count"', 'id="lamps-count"'),
   part('id="rooms-pad"', 'id="lamps-pad"'),
-  part('id="make-rooms"', '<script'),
+  part('id="make-rooms"', 'id="make-machine"'),
 ]
   .map(visibleText)
   .join(' ');
@@ -88,7 +88,7 @@ test('규칙 설명은 세 문장 안이고, 모든 방을 한 번씩 지나 끝
   // 형식이 판의 종류(직접 만든 판은 made)로 규칙 글을 고른다.
   assert.match(code, /const ruleKey = \(round\) => \(round\.custom \? 'made' : round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 80);
+  assert.equal(guides.length, 81);
   assert.ok(sentenceCount(guides[16]) <= 3, guides[16]);
   assert.match(guides[16], /아무리 해도 안 되는 집도 만들 수 있을까요\?$/);
 });

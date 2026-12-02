@@ -29600,3 +29600,308 @@ button.dr-keeper:focus-visible {
 .vn-rules {
   grid-template-columns: 1fr 1fr;
 }
+
+/* ---- 두 색 칠하기: 선으로 나뉜 종이(조각), 선과 동그라미, 두 색(점무늬, 줄무늬), 색이 겹친 이웃 사이, 만나는 점의 조각 수, 새 선 한쪽의 빗금, 직접 만들기 ---- */
+.tc-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .tc-board,
+.door-picture > .tc-board,
+#make-twocolor .board-area > .tc-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.tc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 720px;
+  max-height: 560px;
+}
+
+.tc-board.small .tc-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.tc-board.live .tc-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.tc-paper {
+  fill: #fffdf7;
+}
+
+.tc-piece {
+  fill: #fffdf7;
+  stroke: none;
+}
+
+.tc-board.live .tc-piece {
+  cursor: pointer;
+}
+
+.tc-piece:focus,
+.tc-dot:focus {
+  outline: none;
+}
+
+.tc-piece:focus-visible {
+  stroke: #1c7ed6;
+  stroke-width: 4;
+}
+
+/* 첫째 색: 파랑 바탕에 점무늬, 둘째 색: 노랑 바탕에 빗줄무늬 */
+.tc-fill-a {
+  fill: #a5d8ff;
+}
+
+.tc-mark-a {
+  fill: #1864ab;
+}
+
+.tc-fill-b {
+  fill: #ffe066;
+}
+
+.tc-mark-b {
+  fill: #e67700;
+}
+
+.tc-half {
+  pointer-events: none;
+  fill-opacity: 1;
+}
+
+.tc-hatch-line {
+  stroke: #495057;
+  stroke-width: 1.6;
+}
+
+.tc-line {
+  fill: none;
+  stroke: #343a40;
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* 새 선: 굵은 긴 점선 */
+.tc-fresh {
+  stroke: #5f3dc4;
+  stroke-width: 4.5;
+  stroke-dasharray: 12 6;
+}
+
+.tc-edge {
+  fill: none;
+  stroke: #343a40;
+  stroke-width: 3.5;
+  pointer-events: none;
+}
+
+/* 색이 겹친 이웃 사이: 선 위에 겹쳐 그리는 굵은 점선 */
+.tc-clash {
+  stroke: #c92a2a;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 11;
+  pointer-events: none;
+}
+
+.tc-number-back {
+  fill: #ffffff;
+  stroke: #343a40;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+/* 글자 크기는 그림의 단위로 적는다(판에서 18픽셀쯤) */
+.tc-number,
+.tc-meet-count {
+  font-weight: 800;
+  fill: #212529;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.tc-meet {
+  fill: #ffffff;
+  stroke: #343a40;
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+
+/* 조각이 홀수 개 모인 점은 두꺼운 테두리(수로도 보인다) */
+.tc-meet.odd {
+  stroke-width: 3;
+}
+
+.tc-pin {
+  fill: none;
+  stroke: #c92a2a;
+  stroke-width: 3;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+/* 직접 만들기의 점 */
+.tc-dot {
+  cursor: pointer;
+}
+
+.tc-dot-hit {
+  fill: transparent;
+}
+
+.tc-dot-mark {
+  fill: #868e96;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.tc-dot.line .tc-dot-mark {
+  fill: #5f3dc4;
+}
+
+.tc-dot.on .tc-dot-mark {
+  fill: #e8590c;
+  stroke: #212529;
+  stroke-width: 2;
+}
+
+.tc-dot:focus-visible .tc-dot-hit {
+  stroke: #1c7ed6;
+  stroke-width: 2;
+}
+
+/* 판 아래 */
+.tc-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+}
+
+/* 오른쪽 칸: 두 색과 한 점에서만 닿는 보기 */
+.tc-keys {
+  display: grid;
+  gap: 6px;
+}
+
+.tc-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.tc-swatch {
+  display: inline-block;
+  flex: none;
+  width: 34px;
+  height: 26px;
+  border: 2px solid #343a40;
+  border-radius: 6px;
+}
+
+.tc-swatch.a {
+  background-color: #a5d8ff;
+  background-image: radial-gradient(circle, #1864ab 1.8px, transparent 2.2px);
+  background-size: 9px 9px;
+}
+
+.tc-swatch.b {
+  background-color: #ffe066;
+  background-image: repeating-linear-gradient(45deg, #e67700 0 2.5px, transparent 2.5px 7px);
+}
+
+/* 그림을 그리면 자리의 이름이 tc-board로 바뀌어서 id로 크기를 정한다 */
+#twocolor-touch {
+  height: 96px;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 */
+.tc-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 200px);
+}
+
+.tc-card > .tc-board {
+  height: 150px;
+}
+
+/* 두 장이 한 줄에 들어간다(종이 469px, 사이 28px) */
+.tc-card.mid {
+  width: min(100%, 210px);
+}
+
+.tc-card.mid > .tc-board {
+  height: 164px;
+}
+
+.tc-card.big {
+  width: min(100%, 440px);
+}
+
+.tc-card.big > .tc-board {
+  height: 330px;
+}
+
+.tc-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.tc-make-picture .tc-card {
+  width: min(100%, 300px);
+}
+
+.tc-make-picture .tc-card > .tc-board {
+  height: 200px;
+}
+
+#make-twocolor .side,
+#make-twocolor .choices {
+  gap: 8px;
+}
+
+#make-twocolor .side h2 {
+  margin: 0;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .tc-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .tc-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .tc-board {
+  height: 76px;
+}
+
+.resume.note-picture .tc-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+.tc-board.small .tc-line,
+.tc-board.small .tc-edge {
+  stroke-width: 5;
+}

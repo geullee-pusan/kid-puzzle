@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이다. 직접 만들기의 안내 글도 �
   assert.match(T.rules.least, /공책이 보이지 않아요\.$/);
   assert.match(T.rules.pick, /사람이 동전을 던지는 척하며 적은 줄이에요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 80);
+  assert.equal(guides.length, 81);
   const mine = guides[67];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^앞과 뒤를 눌러 동전 줄을 20개에서 60개까지 만들어요\./);

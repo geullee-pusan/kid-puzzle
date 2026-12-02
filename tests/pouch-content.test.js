@@ -112,7 +112,7 @@ test('규칙 설명은 세 문장 안이다. 물음마다 묻는 글이 있다. 
     for (const key of ['met', 'not']) assert.match(goal[key], /요$/);
   }
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 80);
+  assert.equal(guides.length, 81);
   const mine = guides[78];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^색을 눌러 구슬을 넣거나 빼고, 물음을 골라요\./);

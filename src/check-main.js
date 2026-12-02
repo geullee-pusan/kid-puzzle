@@ -114,6 +114,7 @@ function drawCounts() {
     ['piles', '있는 만큼 받기'],
     ['pouch', '가장 나쁜 주머니'],
     ['vine', '숫자 덩굴'],
+    ['twocolor', '두 색 칠하기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

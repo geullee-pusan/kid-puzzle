@@ -48,9 +48,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="vine-pad"', 'id="fold-pad"');
-const foot = part('id="vine-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="vine-title"', 'id="make-title"'), part('id="vine-tool"', 'id="why"'), part('id="vine-board"', 'board-foot'), foot, pad, part('id="vine-swap"', '</section>'), part('id="make-vine"', '<script')].map(visibleText).join(' ');
+const pad = part('id="vine-pad"', 'id="twocolor-pad"');
+const foot = part('id="vine-count"', 'id="twocolor-count"');
+const own = [part('id="vine-title"', 'id="twocolor-title"'), part('id="vine-tool"', 'id="twocolor-tool"'), part('id="vine-board"', 'id="twocolor-board"'), foot, pad, part('id="vine-swap"', '</section>'), part('id="make-vine"', 'id="make-twocolor"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!:])\s+/);
 
 test('대본을 읽을 수 있고, 글이 비어 있지 않다. 단계 목록이 사다리와 같다', () => {
@@ -80,7 +80,7 @@ test('규칙 설명은 세 문장 안이다. 옆(위아래와 양옆)과 1 큰 �
   for (const [path, text] of strings) assert.doesNotMatch(text, /다 따지고 둬|끝까지 따지고 둬|늘 이겨요/, path);
   assert.match(code, /ruleLine: \(round\) => T\.rules\[ruleKey\(round\)\],/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 80);
+  assert.equal(guides.length, 81);
   const mine = guides[79];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 차례를 고르고, 칸을 누르면 돌을 놓거나 빼요\./);
@@ -231,14 +231,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(part('id="vine-title"', '</section>'), /<h2 id="vine-title">숫자 덩굴<\/h2>/);
   assert.ok(visibleText(part('id="vine-title"', '</section>')).includes(T.home.ask.play));
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-vine-make" class="menu-item"/);
-  assert.match(part('id="vine-tool"', 'id="why"'), /aria-pressed="false" hidden>반 바퀴 돌린 칸 보기</);
-  // 카드는 가장 나쁜 주머니 다음, 퍼즐 만들기 앞이다
+  assert.match(part('id="vine-tool"', 'id="twocolor-tool"'), /aria-pressed="false" hidden>반 바퀴 돌린 칸 보기</);
+  // 카드는 가장 나쁜 주머니 다음이다
   assert.ok(html.indexOf('id="pouch-title"') < html.indexOf('id="vine-title"'));
-  assert.ok(html.indexOf('id="vine-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 가장 나쁜 주머니 다음)
-  assert.match(read('src/main.js'), /pouch: createPouch\(frame\), vine: createVine\(frame\) \};/);
+  // 틀이 형식을 안다(가장 나쁜 주머니 다음)
+  assert.match(read('src/main.js'), /pouch: createPouch\(frame\), vine: createVine\(frame\), /);
   assert.match(read('src/check-main.js'), /\['vine', '숫자 덩굴'\]/);
-  assert.match(read('src/core/smaller.js'), /pouch: smallerPouch, vine: smallerVine \};/);
+  assert.match(read('src/core/smaller.js'), /pouch: smallerPouch, vine: smallerVine, /);
   assert.match(code, /smaller: \(round, turn\) => smallerVine\(\{ mode: round\.custom \? 'made' : round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -251,6 +250,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(vn-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('vn-'));
   const before = read('src/app.css').replace(/\/\* ---- 숫자 덩굴[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.vn-|#vine-|#make-vine/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 두 색 칠하기/, ''), /\.vn-|#vine-|#make-vine/);
 });
 
 test('화면: 칸(누르는 자리)이 가장 큰 6×6 판에서도 1180×820 화면에서 44픽셀을 넘는다. 누구 수인지는 색과 모양으로 알린다', async () => {
