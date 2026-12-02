@@ -113,7 +113,7 @@ test('규칙 설명은 세 문장 안이다. 마주 보는 두 꼭짓점으로 �
   assert.match(T.rules['made-grid'], /빠진 칸이 들어 있는 정사각형은 세지 않아요\./);
   assert.match(T.rules['made-dots'], /빠진 점은 꼭짓점이 될 수 없어요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 94);
+  assert.equal(guides.length, 95);
   const mine = guides[66];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /정사각형이 꼭 10개인 판도 만들 수 있을까요\?$/);

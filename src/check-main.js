@@ -128,6 +128,7 @@ function drawCounts() {
     ['faraway', '별까지 몇 년'],
     ['boxes', '선 그어 칸 차지'],
     ['allrects', '서로 다른 직사각형으로 나누기'],
+    ['linesplit', '직선으로 가르기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(
