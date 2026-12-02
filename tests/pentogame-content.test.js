@@ -114,7 +114,7 @@ test('규칙 설명은 세 문장 안이고, 번갈아 놓는 것, 놓을 곳이
   assert.match(T.rules.last, /어느 조각도 들어갈 곳이 없게/);
   assert.match(T.rules.side, /먼저 둘지 나중에 둘지 골라요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 86);
+  assert.equal(guides.length, 87);
   const mine = guides[73];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 쓸 조각을 골라요\./);

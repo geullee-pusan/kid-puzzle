@@ -112,7 +112,7 @@ test('규칙 설명은 세 문장 안이다. 가로, 세로, 비스듬한 곧은
   assert.equal(`${fill(T.rules.plant, { n: 9, k: 3 })} ${T.asks.slant}`, '점에 나무 9그루를 심어요. 가로, 세로, 비스듬한 곧은 줄에 나무가 꼭 3그루 서면 한 줄로 세고, 더 많이 서면 세지 않아요. 비스듬한 줄도 써서 줄을 가장 많이 만들어 볼까요?');
   assert.match(code, /ruleLine: \(round\) => `\$\{fill\(T\.rules\.plant, \{ n: round\.board\.trees, k: round\.board\.per \}\)\} \$\{T\.asks\[round\.mode\]\}`,/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 86);
+  assert.equal(guides.length, 87);
   const mine = guides[83];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^밭의 크기와 나무 수, 한 줄에 설 나무 수를 정하면/);

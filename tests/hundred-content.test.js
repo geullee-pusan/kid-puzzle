@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="hundred-pad"', 'id="fold-pad"');
-const foot = part('id="hundred-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="hundred-title"', 'id="make-title"'), part('id="hundred-tool"', 'id="why"'), part('id="hundred-board"', 'board-foot'), foot, pad, part('id="hundred-more"', '</div>'), part('id="make-hundred"', '<script')].map(visibleText).join(' ');
+const pad = part('id="hundred-pad"', 'id="cardgap-pad"');
+const foot = part('id="hundred-count"', 'id="cardgap-count"');
+const own = [part('id="hundred-title"', 'id="cardgap-title"'), part('id="hundred-tool"', 'id="cardgap-tool"'), part('id="hundred-board"', 'id="cardgap-board"'), foot, pad, part('id="hundred-more"', '</div>'), part('id="make-hundred"', 'id="make-cardgap"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const lastWhy = `why[${T.why.length - 1}]`;
@@ -101,7 +101,7 @@ test('규칙 설명은 세 문장 안이고, 그대로와 열 배, 넘지 않게
   assert.match(T.rules.keep, /^‘남은 번마다 ○씩 남겨 두기’는 열 배 한 합에 남은 번마다 ○씩 더해도 100 이하일 때만 열 배를 해요\./);
   assert.match(code, /if \(round\.mode === 'play'\) return fill\(T\.rules\.play, \{ k: board\.rolls, face: timesOf\(board\.mult\), total: board\.target \}\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 86);
+  assert.equal(guides.length, 87);
   const mine = guides[85];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^주사위를 몇 번 굴릴지, 목표와 몇 배로 할지 정해요\./);
@@ -208,7 +208,7 @@ test('끝났을 때와 풀이, 직접 만들기의 말은 셈으로 구한 사�
   // 직접 만들기: 늘 몇 배를 해도 넘지 않는 놀이인지, 가장 좋은 규칙, 남겨 두는 규칙 가운데 가장 좋은 것
   assert.match(code, /if \(tenSafe\(game\)\) parts = \[fill\(T\.make\['all-safe'\]/);
   assert.match(code, /keep = bestKeep\(game\);/);
-  const make = part('id="make-hundred"', '<script');
+  const make = part('id="make-hundred"', 'id="make-cardgap"');
   for (const id of ['hundred-make-rolls-less', 'hundred-make-rolls', 'hundred-make-rolls-more', 'hundred-make-target-less', 'hundred-make-target', 'hundred-make-target-more', 'hundred-make-mult-less', 'hundred-make-mult', 'hundred-make-mult-more', 'hundred-make-board', 'hundred-make-solve', 'hundred-make-result', 'hundred-make-play']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="hundred-make-solve"[^>]*>선생님, 따져 보세요</);
   assert.match(make, /id="hundred-make-play"[^>]*>내가 해 볼래요</);
@@ -236,9 +236,9 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="twopiece-title"') < html.indexOf('id="hundred-title"'));
   assert.ok(html.indexOf('id="hundred-title"') < html.indexOf('id="make-title"'));
   // 틀이 형식을 안다(형식 목록의 맨 뒤, 두 조각으로 가르기 다음)
-  assert.match(read('src/main.js'), /twopiece: createTwopiece\(frame\), hundred: createHundred\(frame\) \};/);
+  assert.match(read('src/main.js'), /twopiece: createTwopiece\(frame\), hundred: createHundred\(frame\), /);
   assert.match(read('src/check-main.js'), /\['hundred', '백을 넘으면 끝'\]/);
-  assert.match(read('src/core/smaller.js'), /twopiece: smallerTwopiece, hundred: smallerHundred \};/);
+  assert.match(read('src/core/smaller.js'), /twopiece: smallerTwopiece, hundred: smallerHundred, /);
   assert.match(code, /smaller: \(round, turn\) => smallerHundred\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 시계와 스스로 넘어가는 것이 없다

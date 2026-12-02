@@ -120,6 +120,7 @@ function drawCounts() {
     ['orchard', '몇 줄에 몇 개씩'],
     ['twopiece', '두 조각으로 가르기'],
     ['hundred', '백을 넘으면 끝'],
+    ['cardgap', '같은 수 카드 사이에 끼워 넣기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

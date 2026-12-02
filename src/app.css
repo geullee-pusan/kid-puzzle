@@ -31978,3 +31978,287 @@ button.dr-keeper:focus-visible {
 #make-hundred .side h2 {
   margin: 0;
 }
+
+/* ---- 같은 수 카드 사이에 끼워 넣기: 자리의 줄(자리 번호, 놓인 카드, 미리 놓인 카드의 겹 테두리와 못), 짝이 갈 자리(굵은 점선), 해 자리와 달 자리(해와 초승달, 줄무늬 바탕), 짝이 갈 자리가 없는 카드의 고리와 막힌 자리의 빗금, 남은 카드 단추, 작은 그림, 직접 만들기 ---- */
+.cgap-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .cgap-board,
+.door-picture > .cgap-board,
+#make-cardgap .board-area > .cgap-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.cgap-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 760px;
+  max-height: 420px;
+}
+
+.cgap-board.small .cgap-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.cgap-board.live .cgap-svg {
+  user-select: none;
+}
+
+/* 자리와 자리 번호 */
+.cgap-seat {
+  fill: #f8f9fa;
+  stroke: #868e96;
+  stroke-width: 0.35;
+  stroke-dasharray: 1 0.6;
+  pointer-events: none;
+}
+
+.cgap-seat.sun {
+  fill: #fff4d6;
+  stroke-dasharray: none;
+}
+
+.cgap-seat.moon {
+  fill: #e7ecff;
+  stroke-dasharray: none;
+}
+
+.cgap-stripe {
+  stroke: #bac8ff;
+  stroke-width: 0.3;
+  pointer-events: none;
+}
+
+.cgap-no {
+  fill: #868e96;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* 놓인 카드와 미리 놓인 카드(겹 테두리와 못) */
+.cgap-face {
+  fill: #ffffff;
+  stroke: #343a40;
+  stroke-width: 0.45;
+  pointer-events: none;
+}
+
+.cgap-face.fixed {
+  fill: #f1f3f5;
+  stroke-width: 0.6;
+}
+
+.cgap-inner {
+  fill: none;
+  stroke: #343a40;
+  stroke-width: 0.3;
+  pointer-events: none;
+}
+
+.cgap-pin {
+  fill: #495057;
+  pointer-events: none;
+}
+
+.cgap-num {
+  fill: #212529;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* 해와 달 */
+.cgap-sun-mark,
+.cgap-ray,
+.cgap-sun-disc,
+.cgap-moon-mark {
+  pointer-events: none;
+}
+
+.cgap-ray {
+  stroke: #e67700;
+  stroke-width: 0.35;
+  stroke-linecap: round;
+}
+
+.cgap-sun-disc {
+  fill: #fab005;
+  stroke: #e67700;
+  stroke-width: 0.25;
+}
+
+.cgap-moon-mark {
+  fill: #5c7cfa;
+  stroke: #364fc7;
+  stroke-width: 0.2;
+}
+
+/* 짝이 갈 수 있는 자리, 짝이 갈 자리가 없는 카드, 막힌 자리 */
+.cgap-spot {
+  fill: none;
+  stroke: #1c7ed6;
+  stroke-width: 0.7;
+  stroke-dasharray: 1.4 0.9;
+  pointer-events: none;
+}
+
+.cgap-stuck {
+  fill: none;
+  stroke: #e8590c;
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+
+.cgap-hatch {
+  stroke: #e8590c;
+  stroke-width: 0.45;
+  pointer-events: none;
+}
+
+.cgap-hit {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.cgap-hit:focus {
+  outline: none;
+}
+
+.cgap-hit:focus-visible {
+  stroke: #1c7ed6;
+  stroke-width: 0.6;
+}
+
+/* 판 아래: 빈 해 자리와 빈 달 자리 */
+#cardgap-count {
+  flex-wrap: wrap;
+}
+
+.cgap-note {
+  display: block;
+  width: 100%;
+  font-size: 18px;
+  color: #495057;
+}
+
+.cgap-note[hidden] {
+  display: none;
+}
+
+/* 오른쪽 칸: 남은 카드(수와 남은 장수만큼의 네모) */
+.cgap-hand {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cgap-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 2px;
+  font-size: 26px;
+}
+
+.cgap-card[aria-pressed='true'] {
+  outline: 4px solid #1c7ed6;
+  outline-offset: -4px;
+  background: #e7f5ff;
+}
+
+.cgap-pips {
+  display: flex;
+  gap: 4px;
+}
+
+.cgap-pip {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #868e96;
+  border-radius: 2px;
+}
+
+.cgap-pip.on {
+  background: #495057;
+  border-color: #495057;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 */
+.cgap-pic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 200px);
+}
+
+.cgap-pic > .cgap-board {
+  height: 90px;
+}
+
+.cgap-pic.mid {
+  width: min(100%, 300px);
+}
+
+.cgap-pic.mid > .cgap-board {
+  height: 110px;
+}
+
+.cgap-pic.big {
+  width: min(100%, 560px);
+}
+
+.cgap-pic.big > .cgap-board {
+  height: 160px;
+}
+
+.cgap-pic .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+#make-cardgap .side,
+#make-cardgap .choices {
+  gap: 8px;
+}
+
+#make-cardgap .side h2 {
+  margin: 0;
+}
+
+#cardgap-make-rules .btn[aria-pressed='true'] {
+  outline: 3px solid #1c7ed6;
+  outline-offset: -3px;
+  font-weight: 800;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .cgap-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .cgap-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .cgap-board {
+  height: 76px;
+}
+
+.resume.note-picture .cgap-board.small {
+  width: 100%;
+  height: 120px;
+}
