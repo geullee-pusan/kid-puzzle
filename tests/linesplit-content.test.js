@@ -50,10 +50,10 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="linesplit-pad"', 'id="fold-pad"');
-const foot = part('id="linesplit-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-linesplit"', '<script');
-const own = [part('id="linesplit-title"', 'id="make-title"'), part('id="linesplit-tool"', 'id="why"'), part('id="linesplit-board"', 'board-foot'), foot, pad, make].map(visibleText).join(' ');
+const pad = part('id="linesplit-pad"', 'id="samecut-pad"');
+const foot = part('id="linesplit-count"', 'id="samecut-count"');
+const make = part('id="make-linesplit"', 'id="make-samecut"');
+const own = [part('id="linesplit-title"', 'id="samecut-title"'), part('id="linesplit-tool"', 'id="samecut-tool"'), part('id="linesplit-board"', 'id="samecut-board"'), foot, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const crowded = (figure) => regionsOf(figure.dots, figure.lines).dotsIn.some((list) => list.length > 1);
@@ -122,8 +122,8 @@ test('규칙 설명은 세 문장 안이다. 긋는 법, 조각마다 점이 하
   assert.match(visibleText(pad), /그은 직선을 누르면 지워져요\. 점에 닿는 직선과 같은 변의 두 표시는 이을 수 없어요\./);
   assert.match(visibleText(pad), /점이 없는 조각은 있어도 돼요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 95);
-  const mine = guides.at(-1);
+  assert.equal(guides.length, 96);
+  const mine = guides[94];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 눌러 점을 놓으면/);
   assert.match(mine, /직선이 아주 많이 있어야 하는 판도 만들 수 있을까요\?$/);
@@ -267,14 +267,14 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-linesplit-make" class="menu-item"/);
   assert.match(pad, /id="linesplit-stop"[^>]*hidden>여기까지 할래요</);
   // 도구 단추의 글은 대본에서 받는다
-  assert.match(part('id="linesplit-tool"', 'id="why"'), /id="linesplit-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
+  assert.match(part('id="linesplit-tool"', 'id="samecut-tool"'), /id="linesplit-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
   // 카드는 서로 다른 직사각형으로 나누기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="allrects-title"') < html.indexOf('id="linesplit-title"'));
   assert.ok(html.indexOf('id="linesplit-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 서로 다른 직사각형으로 나누기 다음)
-  assert.match(read('src/main.js'), /allrects: createAllrects\(frame\), linesplit: createLinesplit\(frame\) \};/);
+  // 틀이 형식을 안다(서로 다른 직사각형으로 나누기 다음)
+  assert.match(read('src/main.js'), /allrects: createAllrects\(frame\), linesplit: createLinesplit\(frame\), /);
   assert.match(read('src/check-main.js'), /\['linesplit', '직선으로 가르기'\]/);
-  assert.match(read('src/core/smaller.js'), /allrects: smallerAllrects, linesplit: smallerLinesplit \};/);
+  assert.match(read('src/core/smaller.js'), /allrects: smallerAllrects, linesplit: smallerLinesplit, /);
   assert.match(code, /smaller: \(round, turn\) => smallerLinesplit\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);

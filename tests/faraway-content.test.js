@@ -107,7 +107,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 직접 
   }
   assert.match(T.rules.near, /^쉬지 않고 같은 빠르기로 가면/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 95);
+  assert.equal(guides.length, 96);
   const mine = guides[91];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^갈 곳과 탈것을 골라요\./);

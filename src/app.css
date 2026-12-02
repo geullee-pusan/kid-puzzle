@@ -34674,3 +34674,375 @@ button.dr-keeper:focus-visible {
   width: 100%;
   height: 120px;
 }
+
+/* ---- 격자 따라 똑같이 자르기: 도형의 칸(넣지 않은 칸은 흰 칸, 조각마다 옅은 바탕과 무늬), 그림(꽃, 하트, 물방울), 자르는 선(굵은 선)과 테두리,
+   한 칸 건너 놓은 작은 돌, 조각 고르기 단추, 오른쪽 칸의 표, 직접 만들기의 자리(옅은 점선 네모) ---- */
+.sc-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .sc-board,
+.door-picture > .sc-board,
+#make-samecut .board-area > .sc-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.sc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 560px;
+  max-height: 560px;
+}
+
+.sc-board.small .sc-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.sc-board.live .sc-svg {
+  touch-action: none;
+  user-select: none;
+}
+
+/* 칸: 넣지 않은 칸은 흰 칸. 조각에 넣은 칸의 바탕과 무늬는 그리는 쪽이 정한다(여기서 fill을 정하면 무늬를 덮는다) */
+.sc-cell {
+  pointer-events: none;
+}
+
+.sc-cell.free {
+  fill: #ffffff;
+}
+
+/* 직접 만들기에서 도형 밖의 자리 */
+.sc-hole {
+  fill: #f8f9fa;
+  stroke: #adb5bd;
+  stroke-width: 0.35;
+  stroke-dasharray: 1.2 0.8;
+  pointer-events: none;
+}
+
+.sc-grid {
+  stroke: #adb5bd;
+  stroke-width: 0.25;
+  pointer-events: none;
+}
+
+/* 자르는 선: 조각이 다른 두 칸 사이 */
+.sc-cut {
+  stroke: #212529;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.sc-edge {
+  stroke: #212529;
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* 한 칸 건너 놓은 돌: 칸의 왼쪽 위 구석에 작은 검은 돌 */
+.sc-stone {
+  fill: #212529;
+  stroke: #ffffff;
+  stroke-width: 0.3;
+  pointer-events: none;
+}
+
+/* 그림 */
+.sc-mark {
+  pointer-events: none;
+}
+
+.sc-petal {
+  fill: #f783ac;
+  stroke: #a61e4d;
+  stroke-width: 0.25;
+}
+
+.sc-bud {
+  fill: #ffd43b;
+  stroke: #e67700;
+  stroke-width: 0.25;
+}
+
+.sc-heart {
+  fill: #fa5252;
+  stroke: #a51111;
+  stroke-width: 0.3;
+}
+
+.sc-drop {
+  fill: #4dabf7;
+  stroke: #1864ab;
+  stroke-width: 0.3;
+}
+
+.sc-shine {
+  fill: #ffffff;
+}
+
+/* 문지르는 동안 바뀔 칸(빠질 칸은 성긴 점선) */
+.sc-paint {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 0.7;
+  stroke-dasharray: 1.4 0.9;
+  pointer-events: none;
+}
+
+.sc-paint.out {
+  stroke: #868e96;
+  stroke-dasharray: 0.6 1.2;
+}
+
+/* 누르는 자리: 칸 하나(보이지 않는다) */
+.sc-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.sc-hit:focus {
+  outline: none;
+}
+
+.sc-hit:focus-visible {
+  stroke: #1c7ed6;
+  stroke-width: 0.6;
+}
+
+/* 판 아래: 돌 칸과 돌 없는 칸의 수 */
+#samecut-count {
+  flex-wrap: wrap;
+}
+
+.sc-note {
+  display: block;
+  font-size: 18px;
+  color: #495057;
+}
+
+.sc-note[hidden] {
+  display: none;
+}
+
+/* 오른쪽 칸: 조각 고르기 단추(무늬 네모와 이름) */
+.sc-pad h2 {
+  margin: 0;
+}
+
+.sc-brushes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sc-brush {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 2px 6px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.sc-brush[aria-pressed='true'] {
+  outline: 4px solid #1c7ed6;
+  outline-offset: -4px;
+  font-weight: 800;
+}
+
+.sc-swatch {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.sc-swatch-box {
+  stroke: #212529;
+  stroke-width: 0.9;
+}
+
+/* 오른쪽 칸의 표: 조각마다 든 칸과 그림의 수, 돌을 놓았으면 돌 칸의 수 */
+.sc-tally {
+  border-collapse: collapse;
+  font-size: 18px;
+}
+
+.sc-tally th,
+.sc-tally td {
+  padding: 0 4px;
+  text-align: center;
+}
+
+.sc-tally td {
+  min-width: 34px;
+  padding: 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.4;
+  border-top: 2px solid #dee2e6;
+}
+
+.sc-tally .sc-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* 그림이 둘 이상 든 칸: 밑줄도 긋는다(색만으로 알리지 않는다) */
+.sc-tally td.sc-many {
+  color: #c92a2a;
+  text-decoration: underline;
+}
+
+.sc-tally-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  text-align: left;
+  border-top: 2px solid #dee2e6;
+}
+
+.sc-tally-name .sc-swatch {
+  width: 20px;
+  height: 20px;
+}
+
+.sc-stone-head {
+  white-space: nowrap;
+}
+
+.sc-stone-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: #212529;
+}
+
+.sc-icon {
+  width: 28px;
+  height: 28px;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림: 종이(줄 너비 469px)에 보통은 석 장, mid는 두 장, big은 한 장이 한 줄에 들어간다 */
+.sc-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 135px);
+}
+
+.sc-card > .sc-board {
+  height: 115px;
+}
+
+.sc-card.mid {
+  width: min(100%, 205px);
+}
+
+.sc-card.mid > .sc-board {
+  height: 160px;
+}
+
+.sc-card.big {
+  width: min(100%, 440px);
+}
+
+.sc-card.big > .sc-board {
+  height: 240px;
+}
+
+.sc-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.sc-make-picture .sc-card {
+  width: min(100%, 300px);
+}
+
+.sc-make-picture .sc-card > .sc-board {
+  height: 180px;
+}
+
+/* 직접 만들기: 누르면 놓이는 것을 고르는 단추(칸, 그림 셋) */
+.sc-make-brushes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.sc-make-brush {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 52px;
+  padding: 2px 4px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.sc-make-brush .sc-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.sc-cell-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+  border: 2px solid #212529;
+  background: #ffffff;
+}
+
+.sc-make-brush[aria-pressed='true'] {
+  outline: 3px solid #1c7ed6;
+  outline-offset: -3px;
+  font-weight: 800;
+}
+
+#make-samecut .side,
+#make-samecut .choices {
+  gap: 8px;
+}
+
+#make-samecut .side h2 {
+  margin: 0;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .sc-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .sc-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .sc-board {
+  height: 76px;
+}
+
+.resume.note-picture .sc-board.small {
+  width: 100%;
+  height: 120px;
+}
