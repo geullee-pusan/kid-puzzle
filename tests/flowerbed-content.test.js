@@ -103,7 +103,7 @@ test('규칙 설명은 세 문장 안이다. 1단계만 0송이도 짝수라고 
   assert.match(code, /ruleLine: \(round\) => \(isRange\(round\) \? T\.rules\.range : `\$\{fill\(T\.rules\.goal, \{ n: round\.board\.goal \}\)\} \$\{T\.asks\[hasImpossible\(round\) \? 'maybe' : 'plant'\]\}`\),/);
   assert.match(code, /const hasImpossible = \(round\) => round\.mode !== 'plant' && !isRange\(round\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 97);
+  assert.equal(guides.length, 98);
   assert.ok(sentenceCount(guides[58]) <= 3, guides[58]);
   assert.match(guides[58], /^칸을 누르면 돌을 놓고, 다시 누르면 치워요\./);
   assert.match(guides[58], /돌 때문에만 안 되는 화단을 만들 수 있을까요\?$/);

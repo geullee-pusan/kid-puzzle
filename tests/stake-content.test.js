@@ -50,10 +50,10 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="stake-pad"', 'id="fold-pad"');
-const foot = part('id="stake-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-stake"', '<script');
-const own = [part('id="stake-title"', 'id="make-title"'), part('id="stake-tool"', 'id="why"'), part('id="stake-board"', 'board-foot'), foot, pad, part('id="stake-more"', '</div>'), make].map(visibleText).join(' ');
+const pad = part('id="stake-pad"', 'id="fourtri-pad"');
+const foot = part('id="stake-count"', 'id="fourtri-count"');
+const make = part('id="make-stake"', 'id="make-fourtri"');
+const own = [part('id="stake-title"', 'id="fourtri-title"'), part('id="stake-tool"', 'id="fourtri-tool"'), part('id="stake-board"', 'id="fourtri-board"'), foot, pad, part('id="stake-more"', '</div>'), make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const lastWhy = `why[${T.why.length - 1}]`;
@@ -110,8 +110,8 @@ test('규칙 설명은 세 문장 안이고, 판을 정하는 것, 먼저 이기
   assert.match(T.rules.wins, /이긴 판 수대로 나누자는 말이 나왔는데/);
   assert.match(code, /if \(board\.sides === 6\) return fill\(T\.rules\.die, values\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 97);
-  const mine = guides.at(-1);
+  assert.equal(guides.length, 98);
+  const mine = guides[96];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^먼저 이기면 끝나는 판 수와 그만둔 자리, 사탕 수를 정해요\./);
   assert.match(mine, /이긴 판 수는 달라도 똑같이 나누게 되는 두 판을 만들 수 있을까요\?$/);
@@ -245,10 +245,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 카드는 격자 따라 똑같이 자르기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="samecut-title"') < html.indexOf('id="stake-title"'));
   assert.ok(html.indexOf('id="stake-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 격자 따라 똑같이 자르기 다음)
-  assert.match(read('src/main.js'), /samecut: createSamecut\(frame\), stake: createStake\(frame\) \};/);
+  // 틀이 형식을 안다(격자 따라 똑같이 자르기 다음)
+  assert.match(read('src/main.js'), /samecut: createSamecut\(frame\), stake: createStake\(frame\), /);
   assert.match(read('src/check-main.js'), /\['stake', '끊긴 내기 나누기'\]/);
-  assert.match(read('src/core/smaller.js'), /samecut: smallerSamecut, stake: smallerStake \};/);
+  assert.match(read('src/core/smaller.js'), /samecut: smallerSamecut, stake: smallerStake, /);
   assert.match(code, /smaller: \(round, turn\) => smallerStake\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 시계와 스스로 넘어가는 것이 없다

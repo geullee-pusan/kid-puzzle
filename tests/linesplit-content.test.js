@@ -122,7 +122,7 @@ test('규칙 설명은 세 문장 안이다. 긋는 법, 조각마다 점이 하
   assert.match(visibleText(pad), /그은 직선을 누르면 지워져요\. 점에 닿는 직선과 같은 변의 두 표시는 이을 수 없어요\./);
   assert.match(visibleText(pad), /점이 없는 조각은 있어도 돼요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 97);
+  assert.equal(guides.length, 98);
   const mine = guides[94];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 눌러 점을 놓으면/);

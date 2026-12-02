@@ -35561,3 +35561,289 @@ button.dr-keeper:focus-visible {
   width: 100%;
   height: 120px;
 }
+
+/* ---- 삼각형 네 개 놓기: 네모 판(칸 금과 판의 점), 쟁반 네 칸, 삼각형(쟁반에 있는 것, 판 위의 것, 끌고 있는 것), 놓일 자리(점선), 빈 곳의 바탕,
+   빈 칸 세어 주기의 표시, 끝난 판과 종이의 판 그림, 표, 작은 그림, 직접 만들기 ----
+   색만으로 알리지 않는다. 삼각형은 굵은 테두리로 채우고 빈 곳은 비워 둔다. 겹치는 자리는 짧은 점선, 놓을 수 있는 자리는 긴 점선이다.
+   칸 표시는 모양이 다르다: 다 빈 칸은 채운 동그라미, 반만 빈 칸은 반쪽만 채운 동그라미, 조금 빈 칸은 빈 동그라미.
+   이 형식의 이름은 ft-로 시작한다. */
+.ft-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .ft-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.ft-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: calc(var(--w) * 110px);
+  max-height: calc(var(--h) * 110px);
+}
+
+.ft-board.live .ft-svg {
+  touch-action: none;
+  user-select: none;
+}
+
+.ft-field {
+  fill: #ffffff;
+}
+
+.ft-field.shade {
+  fill: #fff3bf;
+}
+
+.ft-grid {
+  stroke: #ced4da;
+  stroke-width: 1.5;
+}
+
+.ft-dot {
+  fill: #868e96;
+}
+
+.ft-frame {
+  fill: none;
+  stroke: #343a40;
+  stroke-width: 5;
+}
+
+.ft-slot {
+  fill: #f8f9fa;
+  stroke: #adb5bd;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.ft-tri {
+  fill: #74c0fc;
+  stroke: #1864ab;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+/* 누르거나 끌 수 있는 삼각형: 테두리 밖으로 조금 더 넓게 잡힌다 */
+.ft-board.live .ft-tri {
+  cursor: grab;
+  paint-order: stroke;
+}
+
+.ft-board.live .ft-tri.tray,
+.ft-board.live .ft-tri.placed {
+  stroke-width: 3;
+}
+
+.ft-tri.lifted {
+  fill: #a5d8ff;
+  opacity: 0.85;
+  cursor: grabbing;
+}
+
+.ft-ghost {
+  fill: none;
+  stroke: #2b8a3e;
+  stroke-width: 4;
+  stroke-dasharray: 12 8;
+  pointer-events: none;
+}
+
+.ft-ghost.bad {
+  stroke: #c92a2a;
+  stroke-dasharray: 3 6;
+}
+
+.ft-mark {
+  pointer-events: none;
+  stroke: #5f3dc4;
+  stroke-width: 2.5;
+}
+
+.ft-mark.whole,
+.ft-mark.half {
+  fill: #5f3dc4;
+}
+
+.ft-mark.part,
+.ft-mark.ring {
+  fill: #ffffff;
+}
+
+.ft-mark.half {
+  stroke: none;
+}
+
+.ft-mark-half {
+  pointer-events: none;
+}
+
+.ft-pair {
+  fill: none;
+  stroke: #e8590c;
+  stroke-width: 3;
+  stroke-dasharray: 8 5;
+}
+
+.ft-cells-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 18px;
+}
+
+.ft-cells-line[hidden] {
+  display: none;
+}
+
+/* 판 아래 칸 표시의 수: 판의 표시와 같은 동그라미를 앞에 둔다 */
+.ft-legend::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border: 2.5px solid #5f3dc4;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+
+.ft-legend.whole::before {
+  background: #5f3dc4;
+}
+
+.ft-legend.half::before {
+  background: linear-gradient(90deg, #5f3dc4 50%, #ffffff 50%);
+}
+
+.ft-legend.part::before {
+  background: #ffffff;
+}
+
+.ft-done {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.ft-done[hidden] {
+  display: none;
+}
+
+/* 끝난 판과 직접 만들기: 판 그림을 나란히 */
+.ft-board.frames {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+
+/* 종이(풀이, "왜 그럴까?")에서는 판 그림 둘이 한 줄에 놓인다 */
+.ft-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(44%, 230px);
+}
+
+.ft-card.big {
+  width: min(100%, 300px);
+}
+
+.ft-board.frames .ft-card {
+  width: min(46%, 300px);
+}
+
+.ft-frame-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+
+.ft-card .strip-note {
+  text-align: center;
+}
+
+.ft-table {
+  border-collapse: collapse;
+  font-size: 20px;
+}
+
+.ft-table th,
+.ft-table td {
+  padding: 6px 14px;
+  border: 2px solid #ced4da;
+  text-align: center;
+}
+
+.ft-table th {
+  background: #f1f3f5;
+}
+
+/* 작은 그림 */
+.ft-board.small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ft-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ft-mini .ft-frame {
+  stroke-width: 4;
+}
+
+.door-picture > .ft-board.small {
+  align-self: stretch;
+  height: auto;
+}
+
+.resume .ft-board.small {
+  width: 110px;
+  height: 70px;
+  margin: 0;
+}
+
+.level .ft-board.small {
+  width: 110px;
+  height: 72px;
+}
+
+.menu-picture > .ft-board.small {
+  height: 76px;
+}
+
+.resume.note-picture .ft-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+#fourtri-make-board.small {
+  height: 100%;
+  max-height: 420px;
+}
+
+#make-fourtri .choices {
+  gap: 8px;
+}
+
+/* 삼각형을 잡는 보이지 않는 자리(테두리 밖으로 조금 더 넓다) */
+.ft-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-linejoin: round;
+  pointer-events: all;
+  cursor: grab;
+}
