@@ -124,6 +124,7 @@ function drawCounts() {
     ['jugs', '통 세 개로 물 재기'],
     ['nosquare', '점 지워 네모 없애기'],
     ['mirrors', '두 거울'],
+    ['remake', '같은 모양 다시 만들기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

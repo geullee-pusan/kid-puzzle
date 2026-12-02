@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="mirrors-pad"', 'id="fold-pad"');
-const foot = part('id="mirrors-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="mirrors-title"', 'id="make-title"'), part('id="mirrors-tool"', 'id="why"'), part('id="mirrors-board"', 'board-foot'), foot, pad, part('id="make-mirrors"', '<script')].map(visibleText).join(' ');
+const pad = part('id="mirrors-pad"', 'id="remake-pad"');
+const foot = part('id="mirrors-count"', 'id="remake-count"');
+const own = [part('id="mirrors-title"', 'id="remake-title"'), part('id="mirrors-tool"', 'id="remake-tool"'), part('id="mirrors-board"', 'id="remake-board"'), foot, pad, part('id="make-mirrors"', 'id="make-remake"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 
@@ -104,7 +104,7 @@ test('규칙 설명은 세 문장 안이다. 눈이 어디서 보는지 말한�
   assert.match(code, /ruleLine: \(round\) => `\$\{T\.rules\.base\} \$\{fill\(T\.asks\[round\.board\.goal\], \{ n: round\.board\.targets\[0\] \}\)\}`,/);
   assert.match(visibleText(pad), /눈은 늘 두 거울 사이 한가운데에서 봐요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 90);
+  assert.equal(guides.length, 91);
   const mine = guides[89];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^각과 물고기 자리를 정하면/);
@@ -221,7 +221,7 @@ test('풀이와 직접 만들기: 맞는 각의 그림을 보인다. 선생님�
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
   // 묻기 전에는 진짜 물고기만 그린다
   assert.match(code, /images: made !== null/);
-  const make = part('id="make-mirrors"', '<script');
+  const make = part('id="make-mirrors"', 'id="make-remake"');
   for (const id of ['mirrors-make-less', 'mirrors-make-angle', 'mirrors-make-more', 'mirrors-make-spot', 'mirrors-make-board', 'mirrors-make-solve', 'mirrors-make-result', 'mirrors-make-play']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /data-spot="low"[^>]*>가 거울 쪽</);
   assert.match(make, /data-spot="mid"[^>]*>가운데</);
@@ -249,9 +249,9 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="nosquare-title"') < html.indexOf('id="mirrors-title"'));
   assert.ok(html.indexOf('id="mirrors-title"') < html.indexOf('id="make-title"'));
   // 틀이 형식을 안다(형식 목록의 맨 뒤, 점 지워 네모 없애기 다음)
-  assert.match(read('src/main.js'), /nosquare: createNosquare\(frame\), mirrors: createMirrors\(frame\) \};/);
+  assert.match(read('src/main.js'), /nosquare: createNosquare\(frame\), mirrors: createMirrors\(frame\), /);
   assert.match(read('src/check-main.js'), /\['mirrors', '두 거울'\]/);
-  assert.match(read('src/core/smaller.js'), /nosquare: smallerNosquare, mirrors: smallerMirrors \};/);
+  assert.match(read('src/core/smaller.js'), /nosquare: smallerNosquare, mirrors: smallerMirrors, /);
   assert.match(code, /smaller: \(round, turn\) => smallerMirrors\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
