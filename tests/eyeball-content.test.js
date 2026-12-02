@@ -52,7 +52,7 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const own = [part('id="eyeball-title"', 'id="make-title"'), part('id="eyeball-count"', 'id="split-count"'), part('id="eyeball-pad"', 'id="split-pad"'), part('id="make-eyeball"', '<script')].map(visibleText).join(' ');
+const own = [part('id="eyeball-title"', 'id="faraway-title"'), part('id="eyeball-count"', 'id="split-count"'), part('id="eyeball-pad"', 'id="split-pad"'), part('id="make-eyeball"', 'id="make-faraway"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const figureBoard = (item) => ({ kind: 'side', op: item.op, items: item.items.map(([n, unit, hide = false]) => ({ n, unit, hide })) });
 
@@ -109,7 +109,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있고, 직접 
   assert.match(T.rules['side-hidden'], /□는 가려진 숫자예요\./);
   for (const key of ['side', 'side-hidden']) assert.match(T.rules[key], /큰지, 작은지, 알 수 없는지 골라요\.$/, key);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 91);
+  assert.equal(guides.length, 92);
   assert.ok(sentenceCount(guides[19]) <= 3, guides[19]);
   assert.match(guides[19], /^모눈을 눌러 둥근 덩어리를 놓아 얼룩을 만들어요\./);
 });
@@ -198,7 +198,7 @@ test('"왜 그럴까?"는 어림 판에만 있는 그림 다섯의 알아챈 이
 });
 
 test('직접 만들기: 크기, 덩어리 크기, 직사각형 수를 정하고 모눈을 눌러 덩어리를 놓는다. 선생님은 얼룩 칸을 세고 직사각형 하나·둘·셋으로 가장 적게 덮는 수를 말한다', () => {
-  const make = part('id="make-eyeball"', '<script');
+  const make = part('id="make-eyeball"', 'id="make-faraway"');
   for (const id of ['eyeball-make-count', 'eyeball-make-w', 'eyeball-make-h', 'eyeball-make-w-fewer', 'eyeball-make-w-more', 'eyeball-make-h-fewer', 'eyeball-make-h-more', 'eyeball-make-size', 'eyeball-make-k', 'eyeball-make-clear', 'eyeball-make-board', 'eyeball-make-solve', 'eyeball-make-result', 'eyeball-make-picture', 'eyeball-make-play']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }

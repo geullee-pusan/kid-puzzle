@@ -50,12 +50,12 @@ const part = (from, to) => {
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
 const own = [
-  part('id="untangle-title"', 'id="make-title"'),
+  part('id="untangle-title"', 'id="faraway-title"'),
   part('id="untangle-loop"', 'id="code-left"'),
   part('id="untangle-board"', 'id="swap-board"'),
   part('id="untangle-count"', 'id="swap-count"'),
   part('id="untangle-pad"', 'id="swap-pad"'),
-  part('id="make-untangle"', '<script'),
+  part('id="make-untangle"', 'id="make-faraway"'),
 ]
   .map(visibleText)
   .join(' ');
@@ -120,7 +120,7 @@ test('규칙 설명은 세 문장 안이고, 점을 끌어 옮기는 것과 겹�
   // 형식이 판의 종류(이야기 판은 옷과 다리)로 규칙 글을 고른다.
   assert.match(code, /return round\.board\.bridges > 0 \? `\$\{kind\}-bridge` : kind;/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 91);
+  assert.equal(guides.length, 92);
   assert.ok(sentenceCount(guides[14]) <= 3, guides[14]);
   assert.match(guides[14], /아무리 옮겨도 안 풀리는 그림도 만들 수 있을까요\?$/);
 });
@@ -296,7 +296,7 @@ test('판 고르기의 그림: 단계마다 그 단계의 판과 같은 꼴이�
 });
 
 test('직접 만들기: 점을 놓고 이어서 만들면 선생님이 풀 수 있는지 알려 주고, 풀 수 있으면 푼 모습을 그린다', () => {
-  const make = part('id="make-untangle"', '<script');
+  const make = part('id="make-untangle"', 'id="make-faraway"');
   for (const id of ['untangle-make-count', 'untangle-make-tools', 'untangle-make-clear', 'untangle-make-board', 'untangle-make-solve', 'untangle-make-result', 'untangle-make-picture', 'untangle-make-play']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }

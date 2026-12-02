@@ -33580,3 +33580,404 @@ button.dr-keeper:focus-visible {
 .rmk-make-picture .figure-row {
   gap: 8px;
 }
+
+/* ---- 별까지 몇 년: 갈 곳, 탈것, 걸리는 시간의 카드(큰 수는 네 자리 덩어리와 그 밑의 만, 억, 조), 칸 단추(고른 칸은 점선 테두리, 센 칸은 굵은 테두리와 글),
+   빠르기 바꿔 보기, 지운 0의 가로줄, 작은 그림, 직접 만들기 ---- */
+/* 판은 판 자리의 높이를 다 쓰고, 넘치면 판 안에서 위아래로 굴린다(가로로는 넘치지 않는다) */
+.board-area > #faraway-board,
+#make-faraway .board-area > #faraway-make-board {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.fw-trip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fw-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #f8f9fa;
+}
+
+.fw-card.fw-time {
+  border: 3px solid var(--ink);
+  background: #fff9db;
+}
+
+.fw-head {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  line-height: 1.25;
+}
+
+.fw-label {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.fw-title {
+  font-size: 24px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.fw-tag {
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.fw-line {
+  margin: 0;
+  font-size: 20px;
+  word-break: keep-all;
+}
+
+/* 수와 읽는 글을 한 줄에 둔다(넘치면 읽는 글이 아래 줄로) */
+.fw-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px 14px;
+}
+
+.fw-block > .fw-line {
+  flex-basis: 100%;
+}
+
+.fw-block > .fw-reading {
+  padding-bottom: 24px;
+}
+
+/* 큰 수: 네 자리 덩어리. 덩어리 사이에서만 줄을 바꾼다 */
+.fw-number {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.45em;
+  row-gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fw-chunk {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.fw-digits {
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.fw-unit {
+  min-height: 22px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+/* 지운 0: 가로줄로 긋고 흐리게 */
+.fw-gone {
+  color: #868e96;
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+
+.fw-size-1 .fw-digits {
+  font-size: 36px;
+}
+
+.fw-size-2 .fw-digits {
+  font-size: 32px;
+}
+
+.fw-size-3 .fw-digits {
+  font-size: 28px;
+}
+
+.fw-reading {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.fw-count {
+  padding: 0 10px;
+  border: 2px dashed var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 18px;
+}
+
+.fw-ask {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.fw-mark {
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.fw-rung-line {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* 오른쪽 칸: 칸 단추 열두 개(세 줄씩), 빠르기 바꿔 보기 */
+#faraway-pad h2 {
+  margin: 0;
+  font-size: 22px;
+  word-break: keep-all;
+}
+
+.fw-rungs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn.fw-rung {
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  line-height: 1.1;
+}
+
+.fw-rung-name {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.fw-rung-zeros {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+/* 고른 칸: 굵은 점선 테두리. 센 칸: 굵은 실선 테두리와 노란 바탕. 둘 다 글로도 적는다 */
+.btn.fw-rung.picked {
+  border: 4px dashed var(--ink);
+}
+
+.btn.fw-rung.found {
+  border: 4px solid var(--ink);
+  background: #fff3bf;
+  opacity: 1;
+}
+
+.btn.fw-rung.picked:disabled,
+.btn.fw-rung.found:disabled {
+  opacity: 1;
+  color: var(--ink);
+}
+
+.fw-speeds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn.fw-speed {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 4px;
+  font-size: 18px;
+  word-break: keep-all;
+}
+
+.btn.fw-speed[aria-pressed='true'] {
+  border: 4px solid var(--ink);
+  background: #fff3bf;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* 풀이와 "왜 그럴까?"의 그림 */
+.figure-row.fw-row-list {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.fw-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fw-figure .strip-note {
+  text-align: center;
+}
+
+.fw-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 16px;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #f8f9fa;
+}
+
+.fw-row-head {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.fw-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+}
+
+.fw-op {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.fw-why-table {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.fw-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  font-size: 19px;
+}
+
+.fw-table th,
+.fw-table td {
+  padding: 4px 10px;
+  border: 2px solid var(--line);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.fw-table th {
+  background: #f1f3f5;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기, 처음 화면의 작은 그림 */
+.fw-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.fw-mini-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fw-mini-box {
+  fill: #f8f9fa;
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.fw-mini-head {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.fw-mini-ask {
+  fill: var(--muted);
+  font-weight: 700;
+}
+
+.door-picture > #home-faraway-sample {
+  height: 100%;
+}
+
+.resume .fw-mini {
+  width: 90px;
+  height: 80px;
+}
+
+.level .fw-mini {
+  width: 120px;
+  height: 64px;
+}
+
+.menu-picture .fw-mini {
+  height: 76px;
+}
+
+.resume.note-picture .fw-mini {
+  width: 100%;
+  height: 110px;
+}
+
+/* 직접 만들기: 갈 곳과 탈것의 단추 */
+.fw-make-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fw-make-rides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn.fw-make-btn {
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 6px;
+  font-size: 20px;
+}
+
+.btn.fw-make-btn[aria-pressed='true'] {
+  border: 4px solid var(--ink);
+  background: #fff3bf;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#make-faraway .answer h2 {
+  margin: 0;
+  font-size: 22px;
+}

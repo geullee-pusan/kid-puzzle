@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="remake-pad"', 'id="fold-pad"');
-const foot = part('id="remake-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="remake-title"', 'id="make-title"'), part('id="remake-tool"', 'id="why"'), part('id="remake-board"', 'board-foot'), foot, pad, part('id="make-remake"', '<script')].map(visibleText).join(' ');
+const pad = part('id="remake-pad"', 'id="faraway-pad"');
+const foot = part('id="remake-count"', 'id="faraway-count"');
+const own = [part('id="remake-title"', 'id="faraway-title"'), part('id="remake-tool"', 'id="faraway-tool"'), part('id="remake-board"', 'id="faraway-board"'), foot, pad, part('id="make-remake"', 'id="make-faraway"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 그림 판의 점들과 조각마다의 점들 */
@@ -125,7 +125,7 @@ test('규칙 설명은 세 문장 안이다. 처음 두 조각의 이름과 "다
   assert.match(code, /const ruleLine = \(round\) => fill\(T\.rules\[ruleKey\(round\.board\)\], \{ face: originBy\(round\.board\) \}\);/);
   assert.match(visibleText(pad), /동그라미가 찍힌 조각은 꼭 써요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 91);
+  assert.equal(guides.length, 92);
   const mine = guides[90];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 누르거나 끌어서 한 덩어리로 이어진 10칸을 칠해요\./);
@@ -248,7 +248,7 @@ test('풀이와 직접 만들기: 덮는 법과 처음 두 조각을 그려 보�
   assert.match(code, /const cards = pairs\.slice\(0, MAKE_CARDS\)\.map\(\(pair\) => coverCard\(shape, pair\.cover, \{ mini: true \}\)\);/);
   // 따져 준 뒤에 모양을 고치면 앞의 모양에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-remake"', '<script');
+  const make = part('id="make-remake"', 'id="make-faraway"');
   for (const id of ['remake-make-count', 'remake-make-clear', 'remake-make-board', 'remake-make-solve', 'remake-make-result', 'remake-make-play', 'remake-make-picture']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="remake-make-solve"[^>]*>선생님, 따져 보세요</);
   assert.match(make, /id="remake-make-play"[^>]*>내가 해 볼래요</);
@@ -268,14 +268,14 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(pad, /id="remake-impossible"[^>]*>불가능해요</);
   assert.match(pad, /id="remake-flip"[^>]*>뒤집기</);
   // 도구 단추의 글은 대본에서 받는다
-  assert.match(part('id="remake-tool"', 'id="why"'), /id="remake-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
+  assert.match(part('id="remake-tool"', 'id="faraway-tool"'), /id="remake-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
   // 카드는 두 거울 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="mirrors-title"') < html.indexOf('id="remake-title"'));
   assert.ok(html.indexOf('id="remake-title"') < html.indexOf('id="make-title"'));
   // 틀이 형식을 안다(형식 목록의 맨 뒤, 두 거울 다음)
-  assert.match(read('src/main.js'), /mirrors: createMirrors\(frame\), remake: createRemake\(frame\) \};/);
+  assert.match(read('src/main.js'), /mirrors: createMirrors\(frame\), remake: createRemake\(frame\), /);
   assert.match(read('src/check-main.js'), /\['remake', '같은 모양 다시 만들기'\]/);
-  assert.match(read('src/core/smaller.js'), /mirrors: smallerMirrors, remake: smallerRemake \};/);
+  assert.match(read('src/core/smaller.js'), /mirrors: smallerMirrors, remake: smallerRemake, /);
   assert.match(code, /smaller: \(round, turn\) => smallerRemake\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);

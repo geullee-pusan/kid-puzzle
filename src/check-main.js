@@ -125,6 +125,7 @@ function drawCounts() {
     ['nosquare', '점 지워 네모 없애기'],
     ['mirrors', '두 거울'],
     ['remake', '같은 모양 다시 만들기'],
+    ['faraway', '별까지 몇 년'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

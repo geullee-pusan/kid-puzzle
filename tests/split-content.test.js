@@ -52,7 +52,7 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const own = [part('id="split-title"', 'id="make-title"'), part('id="split-board"', 'class="board-foot"'), part('id="split-count"', 'id="rooms-count"'), part('id="split-pad"', 'id="rooms-pad"'), part('id="make-split"', '<script')]
+const own = [part('id="split-title"', 'id="faraway-title"'), part('id="split-board"', 'class="board-foot"'), part('id="split-count"', 'id="rooms-count"'), part('id="split-pad"', 'id="rooms-pad"'), part('id="make-split"', 'id="make-faraway"')]
   .map(visibleText)
   .join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
@@ -90,7 +90,7 @@ test('규칙 설명은 세 문장 안이다. 안 되는 판이 섞이는 판만 
   assert.match(T.rules.four, /선 세 개로/);
   assert.match(code, /const ruleKey = \(round\) => \(round\.custom \? 'made' : round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 91);
+  assert.equal(guides.length, 92);
   assert.ok(sentenceCount(guides[18]) <= 3, guides[18]);
   assert.match(guides[18], /아무리 잘라도 안 되는 판도 만들 수 있을까요\?$/);
 });
@@ -263,7 +263,7 @@ test('판 고르기의 그림: 단계마다 그 단계의 판이고, 자른 선�
 });
 
 test('직접 만들기: 크기와 조각 수를 정하고 칸을 눌러 칠한다. 선생님은 되는 자르기를 모두 세어 몇 가지를 그리거나, 안 되는 까닭을 말한다', () => {
-  const make = part('id="make-split"', '<script');
+  const make = part('id="make-split"', 'id="make-faraway"');
   for (const id of ['split-make-count', 'split-make-w', 'split-make-h', 'split-make-w-fewer', 'split-make-w-more', 'split-make-h-fewer', 'split-make-h-more', 'split-make-parts', 'split-make-clear', 'split-make-board', 'split-make-solve', 'split-make-result', 'split-make-picture', 'split-make-play']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
