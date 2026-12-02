@@ -920,6 +920,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="hundred-title">
+            <h2 id="hundred-title">백을 넘으면 끝</h2>
+            <div class="door-picture"><div id="home-hundred-sample"></div></div>
+            <p id="home-hundred-ask" class="door-ask">주사위를 여섯 번 굴려 백에 가깝게 해 볼까요?</p>
+            <div class="door-foot">
+              <button id="home-hundred-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-hundred-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1194,6 +1204,9 @@
               <li>
                 <button id="home-twopiece-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-twopiece-blank"></span></span><span class="menu-name">두 조각으로 가르기</span></button>
               </li>
+              <li>
+                <button id="home-hundred-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-hundred-blank"></span></span><span class="menu-name">백을 넘으면 끝</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1426,6 +1439,10 @@
           <!-- 두 조각으로 가르기: 가장자리 칸을 화살표 칸부터 한 바퀴 잇는 고리를 긋고, 판 아래에 가장자리 칸을 한 줄로 펼치는 도구(안 되는 판이 섞이는 판).
                될지 안 될지는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
           <button id="twopiece-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
+          <!-- 백을 넘으면 끝: 손으로 하기에서는 남은 굴림을 모두 그대로 할 때 합이 갈 수 있는 곳(그대로 하면, 열 배 하면)의 띠를 줄에 긋고,
+               남은 횟수를 보고와 가장 좋은 규칙과 견주기에서는 남은 횟수마다 그대로만 해도 넘지 않는 합을 판 위에 그리는 도구.
+               무엇을 고르라고는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
+          <button id="hundred-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1706,6 +1723,9 @@
             <!-- 두 조각으로 가르기: 모눈 칸(노란 칸과 점무늬 파란 칸)에 든 그림(사과, 물고기, 조개, 버섯, 나뭇잎, 불가사리), 노란 칸과 파란 칸 사이의 가르는 선(굵은 선).
                  도구를 켜면 가장자리 칸을 잇는 긴 점선 고리와 읽기 시작하는 칸의 화살표. 칸을 누르거나 문지르면 칸이 바뀐다. 그림은 src/ui/twopiece-board.js가 그린다 -->
             <div id="twopiece-board" hidden></div>
+            <!-- 백을 넘으면 끝: 0부터 목표까지 합의 자리를 보이는 줄(목표 오른쪽은 빗금 친 넘음 칸, 지금 합의 세모), 큰 주사위와 합, 굴림 칸(열 배는 겹 테두리와 줄무늬),
+                 따져 보기의 띠, 실험의 막대와 퍼짐. 판에는 누르는 것이 없다. 그림은 src/ui/hundred-board.js가 그린다 -->
+            <div id="hundred-board" class="hu-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -2225,6 +2245,11 @@
               <span id="twopiece-status" class="tile-status" aria-live="polite"></span>
               <span id="twopiece-rim" class="tp-rim" hidden></span>
               <span id="twopiece-rim-note" class="tp-note" hidden></span>
+            </span>
+            <!-- 백을 넘으면 끝: 할 일 한 줄. 따져 보기를 켜면 그 아래에 아직 굴리지 않은 수를 모두 그대로 할 때 더해지는 수 한 줄. 시계는 없다 -->
+            <span id="hundred-count" class="count tile-count block-count" hidden>
+              <span id="hundred-status" class="tile-status" aria-live="polite"></span>
+              <span id="hundred-reach" class="hu-note" hidden></span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
             <!-- 도미노 가로세로: 윗줄에 누구 차례인지(선생님이 방금 놓았는지, 누가 놓을 곳이 없는지), 그 아래에 놓은 도미노와 남은 빈칸의 수 -->
@@ -3853,6 +3878,41 @@
               <button id="twopiece-impossible" class="btn huge" type="button">불가능해요</button>
             </div>
           </div>
+          <!-- 백을 넘으면 끝: 손으로 하기는 굴리기와 그대로, 열 배(배의 이름과 더할 수는 그리는 쪽이 채운다). 규칙 견주기는 짐작 단추(그리는 쪽이 만든다)와
+               "컴퓨터가 해 보기". 가장 좋은 규칙과 견주기는 내 규칙 만들기(종류 셋과 수)와 "컴퓨터가 해 보기" -->
+          <div id="hundred-pad" class="pad" hidden>
+            <div id="hundred-play-box" class="choices" hidden>
+              <button id="hundred-roll" class="btn primary huge" type="button">굴리기</button>
+              <h2>어떻게 더할까요?</h2>
+              <div class="choices hu-choices">
+                <button id="hundred-one" class="btn big hu-choice" type="button"><span>그대로</span><strong id="hundred-one-add" class="hu-choice-add"></strong></button>
+                <button id="hundred-ten" class="btn big hu-choice ten" type="button"><span id="hundred-ten-name">열 배</span><strong id="hundred-ten-add" class="hu-choice-add"></strong></button>
+              </div>
+              <p class="pad-note">고른 것은 바꿀 수 없어요. 합이 목표보다 커지면 넘은 거예요.</p>
+            </div>
+            <div id="hundred-pick-box" class="choices" hidden>
+              <h2>먼저 짐작해 볼까요?</h2>
+              <div id="hundred-picks" class="choices hu-picks"></div>
+            </div>
+            <p id="hundred-picked" class="pad-note best-line" hidden></p>
+            <div id="hundred-build-box" class="choices" hidden>
+              <h2>내 규칙 만들기</h2>
+              <div id="hundred-build-kinds" class="choices hu-kinds">
+                <button class="btn" type="button" data-kind="first" aria-pressed="false">처음 몇 번만</button>
+                <button class="btn" type="button" data-kind="cap" aria-pressed="false">열 배 한 합을 보고</button>
+                <button class="btn" type="button" data-kind="keep" aria-pressed="false">남은 횟수를 보고</button>
+              </div>
+              <div class="stepper">
+                <button id="hundred-build-less" class="btn" type="button" aria-label="수 줄이기">−</button>
+                <strong id="hundred-build-value"></strong>
+                <button id="hundred-build-more" class="btn" type="button" aria-label="수 늘리기">＋</button>
+              </div>
+              <p id="hundred-build-rule" class="pad-note best-line"></p>
+            </div>
+            <div id="hundred-run-box" class="choices" hidden>
+              <button id="hundred-run" class="btn primary huge" type="button">컴퓨터가 1,000판씩 해 보기</button>
+            </div>
+          </div>
           <div id="fold-pad" class="pad" hidden>
             <div id="fold-fold-box" class="choices">
               <h2 id="fold-ask">정육면체가 될까요?</h2>
@@ -4570,6 +4630,8 @@
             <!-- 숫자 덩굴에서만 보인다. 번갈아 놓기 게임처럼 끝난 뒤에 "같은 단계 새 판"(진 판 뒤)이나 "직접 만들기" 앞으로 옮겨 놓는다. 어디로 뻗을까에는 자리 바꾸기가 없다 -->
             <button id="vine-swap" class="btn wide after-extra" type="button" hidden>자리를 바꿔서 다시 두기</button>
             <button id="vine-replay" class="btn wide after-extra" type="button" hidden>방금 판 다시 보기</button>
+            <!-- 백을 넘으면 끝의 실험 판(규칙 견주기, 가장 좋은 규칙과 견주기)에서만 보인다. 컴퓨터가 1,000판씩 더 해 본다. "같은 단계 새 판" 앞으로 옮겨 놓는다 -->
+            <button id="hundred-more" class="btn wide after-extra primary" type="button" hidden>더 많이 해 보기</button>
           </div>
         </section>
       </main>
@@ -7809,6 +7871,42 @@
             <button id="twopiece-make-play" class="btn huge" type="button">내가 해 볼래요</button>
             <!-- 선생님이 그린 그림: 되는 판은 맞게 가른 한 가지, 안 되는 판은 가장자리를 따라 읽은 모습과 한 줄로 펼친 가장자리 칸 -->
             <div id="twopiece-make-picture" class="tp-make-picture"></div>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-hundred" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>굴리는 수</h2>
+          <div class="stepper">
+            <button id="hundred-make-rolls-less" class="btn" type="button" aria-label="굴리는 수 줄이기">−</button>
+            <strong id="hundred-make-rolls"></strong>
+            <button id="hundred-make-rolls-more" class="btn" type="button" aria-label="굴리는 수 늘리기">＋</button>
+          </div>
+          <h2>목표</h2>
+          <div class="stepper">
+            <button id="hundred-make-target-less" class="btn" type="button" aria-label="목표 줄이기">−</button>
+            <strong id="hundred-make-target"></strong>
+            <button id="hundred-make-target-more" class="btn" type="button" aria-label="목표 늘리기">＋</button>
+          </div>
+          <h2>몇 배로</h2>
+          <div class="stepper">
+            <button id="hundred-make-mult-less" class="btn" type="button" aria-label="배를 작게">−</button>
+            <strong id="hundred-make-mult"></strong>
+            <button id="hundred-make-mult-more" class="btn" type="button" aria-label="배를 크게">＋</button>
+          </div>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">주사위를 몇 번 굴릴지, 목표와 몇 배로 할지 정해요. 선생님이 가장 좋은 규칙을 따져 보거나 직접 해 볼 수 있어요. 늘 몇 배를 해도 넘지 않는 판은 어떤 판일까요?</p>
+          <div class="board-area"><div id="hundred-make-board" class="hu-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="hundred-make-solve" class="btn primary huge" type="button">선생님, 따져 보세요</button>
+            <p id="hundred-make-result" class="make-result" aria-live="polite"></p>
+            <button id="hundred-make-play" class="btn huge" type="button">내가 해 볼래요</button>
           </div>
         </section>
       </main>

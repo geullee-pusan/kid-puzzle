@@ -31442,3 +31442,539 @@ button.dr-keeper:focus-visible {
   width: 100%;
   height: 120px;
 }
+
+/* ---- 백을 넘으면 끝: 합의 자리를 보이는 줄(넘음 칸, 세모 표시, 따져 보기의 띠), 큰 주사위와 합, 굴림 칸, 실험의 막대와 퍼짐, 남은 횟수의 그림, 작은 그림, 직접 만들기 ----
+   색만으로 알리지 않는다. 목표를 넘는 곳은 점선 테두리와 "넘음" 글, 넘은 합의 세모와 합 칸은 점선 테두리(합 칸은 빗금), 넘은 판의 퍼짐 칸도 점선 테두리다.
+   열 배로 더한 굴림 칸은 겹 테두리와 줄무늬 바탕이고 칸 아래에 그 말이 적힌다. 따져 보기의 띠는 그대로 하면(실선)과 열 배 하면(긴 점선)이 이름과 함께 있다.
+   짐작으로 고른 막대는 굵은 점선 테두리와 "내 짐작" 글. 굴릴 때 방금 나온 주사위만 0.35초 흔들리고, 움직임을 줄이는 설정이면 흔들리지 않는다.
+   판에는 누르는 것이 없다. 단추(굴리기, 그대로, 열 배, 짐작, 규칙 만들기)는 모두 48픽셀 넘게 눌린다. 이 형식의 이름은 hu-로 시작한다. */
+.hu-board {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.board-area > .hu-board {
+  align-self: center;
+  height: auto;
+  max-height: 100%;
+  overflow: auto;
+}
+
+/* 판이 칸보다 길면 줄여 그리지 않고 굴린다(줄과 굴림 칸이 납작해지지 않게) */
+.hu-board > * {
+  flex: none;
+}
+
+.hu-die {
+  display: block;
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.hu-die.big {
+  width: 84px;
+  height: 84px;
+}
+
+.hu-die.small {
+  width: 40px;
+  height: 40px;
+}
+
+.hu-die-body {
+  fill: #ffffff;
+  stroke: #343a40;
+  stroke-width: 5;
+}
+
+.hu-die-slot {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-dasharray: 12 8;
+}
+
+.hu-pip {
+  fill: #212529;
+}
+
+.hu-die.rolling {
+  animation: hu-roll 0.35s ease-out;
+}
+
+@keyframes hu-roll {
+  0% {
+    transform: rotate(-28deg) scale(0.8);
+  }
+  60% {
+    transform: rotate(14deg) scale(1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hu-die.rolling {
+    animation: none;
+  }
+}
+
+/* 합의 자리를 보이는 줄 */
+.hu-line {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hu-track {
+  fill: #e9ecef;
+  stroke: #868e96;
+  stroke-width: 2;
+}
+
+.hu-tick {
+  stroke: #868e96;
+  stroke-width: 2;
+}
+
+.hu-tick.big {
+  stroke: #343a40;
+  stroke-width: 3;
+}
+
+.hu-tick-text,
+.hu-over-text,
+.hu-band-text {
+  fill: var(--ink);
+  font-size: 24px;
+}
+
+.hu-band-text {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.hu-over-text {
+  font-weight: 700;
+}
+
+.hu-over-zone {
+  fill: #ffe3e3;
+  stroke: #c92a2a;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.hu-marker {
+  fill: #1971c2;
+  stroke: #0b3d6e;
+  stroke-width: 2;
+}
+
+.hu-marker.over {
+  fill: #ffe3e3;
+  stroke: #c92a2a;
+  stroke-width: 4;
+  stroke-dasharray: 5 3;
+}
+
+.hu-marker-text {
+  fill: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.hu-band {
+  fill: #d3f9d8;
+  stroke: #2b8a3e;
+  stroke-width: 3;
+}
+
+.hu-band.ten {
+  fill: #fff3bf;
+  stroke: #e67700;
+  stroke-dasharray: 12 6;
+}
+
+.hu-band.over {
+  fill: #ffe3e3;
+  stroke: #c92a2a;
+  stroke-dasharray: 4 4;
+}
+
+/* 큰 주사위와 합 */
+.hu-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.hu-sum {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 180px;
+  padding: 8px 16px;
+  border: 3px solid #1971c2;
+  border-radius: 14px;
+  background: #e7f5ff;
+}
+
+.hu-sum.over {
+  border-style: dashed;
+  border-color: #c92a2a;
+  background: repeating-linear-gradient(135deg, #fff5f5 0 8px, #ffe3e3 8px 11px);
+}
+
+.hu-sum-n {
+  font-size: 30px;
+  white-space: nowrap;
+}
+
+.hu-sum-to,
+.hu-sum-left {
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+/* 굴림 칸: 번째, 눈, 더한 수, 열 배면 그 말 */
+.hu-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.hu-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 68px;
+  padding: 4px 0 6px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.hu-slot.wait {
+  opacity: 0.7;
+}
+
+.hu-slot.now {
+  border: 3px dashed #1971c2;
+  opacity: 1;
+}
+
+.hu-slot.ten {
+  border: 5px double #e67700;
+  background: repeating-linear-gradient(135deg, #fff9db 0 6px, #ffec99 6px 9px);
+}
+
+.hu-slot-no {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.hu-slot-add {
+  min-height: 24px;
+  font-size: 20px;
+}
+
+.hu-slot-ten {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 판 아래: 따져 보기의 한 줄 */
+.hu-note {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* 오른쪽 칸: 그대로와 열 배(이름과 더할 수), 짐작, 규칙 만들기 */
+.hu-choices,
+.hu-picks,
+.hu-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hu-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hu-choice-add {
+  font-size: 24px;
+}
+
+/* 실험의 막대: 이름 줄, 막대와 수, 넘은 판과 퍼짐 */
+.hu-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.hu-bar-line {
+  display: grid;
+  grid-template-columns: 1fr 112px 128px;
+  grid-template-areas:
+    'name name name'
+    'bar n spread';
+  align-items: center;
+  gap: 2px 8px;
+  padding: 4px 8px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.hu-bar-line.mine {
+  border: 3px dashed #364fc7;
+}
+
+.hu-bar-name {
+  grid-area: name;
+  font-weight: 700;
+}
+
+.hu-mine {
+  margin-left: 10px;
+  white-space: nowrap;
+  color: #364fc7;
+  font-weight: 700;
+}
+
+.hu-bar {
+  grid-area: bar;
+  height: 24px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.hu-bar-fill {
+  display: block;
+  height: 100%;
+  background: #a5d8ff;
+}
+
+.hu-bar-fill.kind-top {
+  background: #1c7ed6;
+}
+
+.hu-bar-fill.kind-mine {
+  background: #ff922b;
+}
+
+.hu-bar-fill.kind-best {
+  background: repeating-linear-gradient(135deg, #4dabf7 0 6px, #1971c2 6px 9px);
+}
+
+.hu-bar-n {
+  grid-area: n;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 20px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.hu-bar-sub {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.hu-spread {
+  grid-area: spread;
+  display: block;
+  width: 128px;
+  height: 30px;
+}
+
+.hu-spread-bar {
+  fill: #74c0fc;
+}
+
+.hu-spread-bar.over {
+  fill: #ffa8a8;
+  stroke: #c92a2a;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.hu-spread-base {
+  stroke: #868e96;
+  stroke-width: 1;
+}
+
+.hu-caption {
+  margin: 0;
+  color: var(--muted);
+  font-size: 18px;
+  text-align: center;
+}
+
+.hu-caption.strong {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* 남은 횟수마다 그대로만 해도 넘지 않는 합: 채운 곳은 넘지 않는 곳, 나머지는 빗금 */
+.hu-safe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.hu-safe-line {
+  display: grid;
+  grid-template-columns: 84px 1fr 72px;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.hu-safe-name,
+.hu-safe-n {
+  white-space: nowrap;
+}
+
+.hu-safe-n {
+  text-align: right;
+}
+
+.hu-safe-bar {
+  height: 18px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: repeating-linear-gradient(135deg, #fff9db 0 5px, #ffe066 5px 7px);
+}
+
+.hu-safe-fill {
+  display: block;
+  height: 100%;
+  background: #8ce99a;
+  border-right: 3px solid #2b8a3e;
+}
+
+/* 종이의 그림 카드와 표 */
+.hu-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 360px);
+}
+
+.hu-card.big {
+  width: min(100%, 560px);
+}
+
+.hu-card .strip-note {
+  text-align: center;
+}
+
+.hu-table {
+  border-collapse: collapse;
+  font-size: 18px;
+}
+
+.hu-table th,
+.hu-table td {
+  padding: 4px 10px;
+  white-space: nowrap;
+  border: 2px solid var(--line);
+  text-align: center;
+}
+
+.hu-table th {
+  background: #f1f3f5;
+}
+
+/* 작은 그림(처음 화면, 판 고르기, 하던 판, 공책, 만들기 목록) */
+.hu-board.small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hu-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.door-picture > .hu-board.small {
+  align-self: stretch;
+  height: auto;
+}
+
+.resume .hu-board.small {
+  width: 110px;
+  height: 70px;
+  margin: 0;
+}
+
+.level .hu-board.small {
+  width: 110px;
+  height: 72px;
+}
+
+.menu-picture > .hu-board.small {
+  height: 76px;
+}
+
+.resume.note-picture .hu-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+.hu-mini-bar {
+  fill: #a5d8ff;
+  stroke: #1971c2;
+  stroke-width: 2;
+}
+
+.hu-mini-bar.best {
+  fill: #1971c2;
+}
+
+/* 판을 작게 그린 것(풀이 종이, 직접 만들기의 그림) */
+.hu-board.small-view {
+  gap: 8px;
+}
+
+.hu-board.small-view .hu-die.big {
+  width: 72px;
+  height: 72px;
+}
+
+#hundred-make-board {
+  max-width: 560px;
+}
+
+#make-hundred .side h2 {
+  margin: 0;
+}

@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="twopiece-pad"', 'id="fold-pad"');
-const foot = part('id="twopiece-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="twopiece-title"', 'id="make-title"'), part('id="twopiece-tool"', 'id="why"'), part('id="twopiece-board"', 'board-foot'), foot, pad, part('id="make-twopiece"', '<script')].map(visibleText).join(' ');
+const pad = part('id="twopiece-pad"', 'id="hundred-pad"');
+const foot = part('id="twopiece-count"', 'id="hundred-count"');
+const own = [part('id="twopiece-title"', 'id="hundred-title"'), part('id="twopiece-tool"', 'id="hundred-tool"'), part('id="twopiece-board"', 'id="hundred-board"'), foot, pad, part('id="make-twopiece"', 'id="make-hundred"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 파랗게 칠한 칸으로 칸마다의 쪽 */
@@ -102,7 +102,7 @@ test('규칙 설명은 세 문장 안이다. 이어진 두 조각으로 가르�
   // 1, 2단계(모두 되는 판)에는 "불가능해요" 단추와 도구가 없다
   assert.match(code, /const hasImpossible = \(round\) => \['maybe', 'many', 'tight', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 85);
+  assert.equal(guides.length, 86);
   const mine = guides[84];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^그림을 종류마다 두 개씩 놓으면/);
@@ -235,7 +235,7 @@ test('풀이와 직접 만들기: 되는 판은 맞게 가르는 방법의 수�
   assert.match(code, /if \(solution\.side\.length >= 3\) return fill\(keys\.side, \{ n: solution\.side\.length \}\);\s*if \(solution\.reason === 'rim'\) return fill\(keys\.rim, \{ n: solution\.rimCuts \}\);\s*return keys\.search;/);
   // 따져 준 뒤에 판을 고치면 앞의 판에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-twopiece"', '<script');
+  const make = part('id="make-twopiece"', 'id="make-hundred"');
   for (const id of ['twopiece-make-w-fewer', 'twopiece-make-w', 'twopiece-make-w-more', 'twopiece-make-h-fewer', 'twopiece-make-h', 'twopiece-make-h-more', 'twopiece-make-brushes', 'twopiece-make-brush-title', 'twopiece-make-brush-note', 'twopiece-make-count', 'twopiece-make-clear', 'twopiece-make-board', 'twopiece-make-solve', 'twopiece-make-result', 'twopiece-make-play', 'twopiece-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -257,13 +257,12 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(pad, /id="twopiece-impossible"[^>]*>불가능해요</);
   // 도구 단추의 글은 대본에서 받는다
   assert.match(part('id="twopiece-tool"', 'id="why"'), /id="twopiece-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
-  // 카드는 몇 줄에 몇 개씩 다음, 퍼즐 만들기 앞이다
+  // 카드는 몇 줄에 몇 개씩 다음이다
   assert.ok(html.indexOf('id="orchard-title"') < html.indexOf('id="twopiece-title"'));
-  assert.ok(html.indexOf('id="twopiece-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 몇 줄에 몇 개씩 다음)
-  assert.match(read('src/main.js'), /orchard: createOrchard\(frame\), twopiece: createTwopiece\(frame\) \};/);
+  // 틀이 형식을 안다(몇 줄에 몇 개씩 다음)
+  assert.match(read('src/main.js'), /orchard: createOrchard\(frame\), twopiece: createTwopiece\(frame\), /);
   assert.match(read('src/check-main.js'), /\['twopiece', '두 조각으로 가르기'\]/);
-  assert.match(read('src/core/smaller.js'), /orchard: smallerOrchard, twopiece: smallerTwopiece \};/);
+  assert.match(read('src/core/smaller.js'), /orchard: smallerOrchard, twopiece: smallerTwopiece, /);
   assert.match(code, /smaller: \(round, turn\) => smallerTwopiece\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -273,6 +272,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(tp-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('tp-'));
   const before = read('src/app.css').replace(/\/\* ---- 두 조각으로 가르기[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.tp-|#twopiece-|#make-twopiece/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 백을 넘으면 끝/, ''), /\.tp-|#twopiece-|#make-twopiece/);
 });
 
 test('화면: 누르는 칸이 가장 큰 판(5×5)에서도 1180×820 화면에서 44픽셀을 넘는다. 표시는 색만이 아니다', async () => {

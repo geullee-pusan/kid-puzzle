@@ -119,6 +119,7 @@ function drawCounts() {
     ['pegjump', '뛰어넘어 없애기'],
     ['orchard', '몇 줄에 몇 개씩'],
     ['twopiece', '두 조각으로 가르기'],
+    ['hundred', '백을 넘으면 끝'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(
