@@ -111,6 +111,7 @@ function drawCounts() {
     ['chair', '의자 돌리기'],
     ['dframe', '도미노 창문'],
     ['snake', '제 몸에 닿지 않는 가장 긴 뱀'],
+    ['piles', '있는 만큼 받기'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

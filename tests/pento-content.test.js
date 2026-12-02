@@ -115,7 +115,7 @@ test('규칙 설명은 세 문장 안이다. 미리 놓아 둔 판과 직접 만
   assert.match(code, /const hasImpossible = \(round\) => \['fixed', 'made'\]\.includes\(round\.mode\);/);
   assert.match(code, /const hasCheck = \(round\) => \['check', 'big', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 77);
+  assert.equal(guides.length, 78);
   const mine = guides[69];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 쓸 조각을 골라요\./);

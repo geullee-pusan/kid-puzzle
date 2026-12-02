@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="snake-pad"', 'id="fold-pad"');
-const foot = part('id="snake-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="snake-title"', 'id="make-title"'), part('id="snake-tool"', 'id="why"'), part('id="snake-board"', 'board-foot'), foot, pad, part('id="make-snake"', '<script')].map(visibleText).join(' ');
+const pad = part('id="snake-pad"', 'id="piles-pad"');
+const foot = part('id="snake-count"', 'id="piles-count"');
+const own = [part('id="snake-title"', 'id="piles-title"'), part('id="snake-tool"', 'id="piles-tool"'), part('id="snake-board"', 'id="piles-board"'), foot, pad, part('id="make-snake"', 'id="make-piles"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const plain = (w, h) => ({ w, h, rocks: [], start: null, strip: false });
@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이다. 머리 옆 칸으로 자라고, 몸
   assert.equal(`${T.rules.grow} ${T.asks.free}`, '뱀은 머리 옆 칸으로 한 칸씩 자라요. 몸의 다른 칸과 옆으로 닿으면 안 되고, 모서리끼리는 닿아도 돼요. 가장 긴 뱀을 그려 볼까요?');
   assert.match(code, /ruleLine: \(round\) => `\$\{T\.rules\.grow\} \$\{T\.asks\[round\.mode\]\}`,/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 77);
+  assert.equal(guides.length, 78);
   const mine = guides[76];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 눌러 돌과 출발 칸을 놓아요\./);
@@ -241,7 +241,7 @@ test('풀이와 직접 만들기: 가장 긴 뱀 하나를 그려 보인다. 선
   assert.match(T.make['answer-start'], /^출발 칸에서 시작하는 가장 긴 뱀은 \{k\}칸이에요\./);
   // 따져 준 뒤에 판을 고치면 앞의 판에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-snake"', '<script');
+  const make = part('id="make-snake"', 'id="make-piles"');
   for (const id of ['snake-make-w-fewer', 'snake-make-w', 'snake-make-w-more', 'snake-make-h-fewer', 'snake-make-h', 'snake-make-h-more', 'snake-make-tool', 'snake-make-clear', 'snake-make-board', 'snake-make-solve', 'snake-make-result', 'snake-make-play', 'snake-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -264,14 +264,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸(표와 �
   assert.match(pad, /id="snake-stop"[^>]*hidden>여기까지 할래요</);
   assert.match(pad, /id="snake-guess-go"[^>]*>짐작 적기</);
   assert.match(pad, /id="snake-guess-skip"[^>]*>모르겠어요</);
-  assert.match(part('id="snake-tool"', 'id="why"'), /aria-pressed="false" hidden>닿는 칸 보기</);
-  // 카드는 도미노 창문 다음, 퍼즐 만들기 앞이다
+  assert.match(part('id="snake-tool"', 'id="piles-tool"'), /aria-pressed="false" hidden>닿는 칸 보기</);
+  // 카드는 도미노 창문 다음이다
   assert.ok(html.indexOf('id="dframe-title"') < html.indexOf('id="snake-title"'));
-  assert.ok(html.indexOf('id="snake-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 도미노 창문 다음)
-  assert.match(read('src/main.js'), /dframe: createDframe\(frame\), snake: createSnake\(frame\) \};/);
+  // 틀이 형식을 안다(도미노 창문 다음)
+  assert.match(read('src/main.js'), /dframe: createDframe\(frame\), snake: createSnake\(frame\), /);
   assert.match(read('src/check-main.js'), /\['snake', '제 몸에 닿지 않는 가장 긴 뱀'\]/);
-  assert.match(read('src/core/smaller.js'), /dframe: smallerDframe, snake: smallerSnake \};/);
+  assert.match(read('src/core/smaller.js'), /dframe: smallerDframe, snake: smallerSnake, /);
   assert.match(code, /smaller: \(round, turn\) => smallerSnake\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -284,6 +283,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸(표와 �
   for (const name of new Set([...board.matchAll(/'(sn-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('sn-'));
   const before = read('src/app.css').replace(/\/\* ---- 제 몸에 닿지 않는 가장 긴 뱀[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.sn-|#snake-|#make-snake/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 있는 만큼 받기/, ''), /\.sn-|#snake-|#make-snake/);
 });
 
 test('화면: 칸(누르는 자리)이 가장 큰 6×6 판과 가장 긴 9×2 줄 판에서도 1180×820 화면에서 44픽셀을 넘는다. 끄는 동안 화면이 굴러가지 않는다. 표시는 색만이 아니다', async () => {

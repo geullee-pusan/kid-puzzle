@@ -28724,3 +28724,261 @@ button.dr-keeper:focus-visible {
   min-width: 52px;
   min-height: 52px;
 }
+
+/* ---- 있는 만큼 받기: 나란히 놓인 그릇(아래에 이름), 다섯 개씩 줄지어 쌓인 구슬과 그 수, 방금 옮긴 길, 직접 만들기 ----
+   색만으로 알리지 않는다. 주는 그릇은 굵은 금빛 테두리, 받을 수 있는 그릇은 금빛 점선 테두리, 방금 받은 구슬은 점선 테두리다.
+   방금 옮긴 길은 화살표와 옮긴 수(＋n)이고, 똑같아진 그릇은 두 겹 굵은 점선 테두리다. 움직이는 그림은 없다. */
+.pl-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .pl-board,
+.door-picture > .pl-board,
+#make-piles .board-area > .pl-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.pl-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 판이 너무 커지지 않게 한다 */
+  max-width: 720px;
+  max-height: 560px;
+}
+
+.pl-board.small .pl-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.pl-board.live .pl-svg {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* 누르는 자리(그릇 하나의 세로 띠). 보이지 않지만 누를 수 있다 */
+.pl-col {
+  fill: transparent;
+}
+
+.pl-dish {
+  fill: #e9d8c4;
+  stroke: #7a5230;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.pl-marble {
+  fill: #74c0fc;
+  stroke: #1864ab;
+  stroke-width: 2.5;
+}
+
+.pl-marble.fresh {
+  fill: #a5d8ff;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 5 3;
+}
+
+.pl-shine {
+  fill: #fff;
+  opacity: 0.8;
+}
+
+.pl-count {
+  fill: var(--ink);
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.pl-plate {
+  fill: #fff;
+  stroke: #495057;
+  stroke-width: 4;
+}
+
+.pl-name {
+  fill: var(--ink);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.pl-from {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+
+.pl-target {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 8;
+  stroke-dasharray: 16 10;
+}
+
+.pl-ring {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 10;
+  stroke-dasharray: 22 8;
+}
+
+.pl-arrow {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pl-moved-plate {
+  fill: #fff;
+  stroke: #1971c2;
+  stroke-width: 4;
+}
+
+.pl-moved {
+  fill: #1971c2;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.pl-board.live [data-bowl][role='button'] {
+  cursor: pointer;
+}
+
+.pl-bowl:focus {
+  outline: none;
+}
+
+.pl-bowl:focus-visible .pl-dish {
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+
+/* 자국과 표시는 누르는 것을 가로막지 않는다 */
+.pl-marble,
+.pl-shine,
+.pl-count,
+.pl-from,
+.pl-target,
+.pl-ring,
+.pl-arrow,
+.pl-moved-plate,
+.pl-moved {
+  pointer-events: none;
+}
+
+.board-foot:has(> #piles-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+/* "모두 몇 개"를 끄면 그 줄은 자리만 두고 감춘다 */
+.pl-off {
+  visibility: hidden;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .pl-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .pl-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .pl-board {
+  height: 76px;
+}
+
+.resume.note-picture .pl-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 작은 그림에서는 수와 화살표를 굵게 그린다(작게 줄여도 읽히게) */
+.pl-board.small .pl-count {
+  font-size: 48px;
+}
+
+.pl-board.small .pl-arrow {
+  stroke-width: 12;
+}
+
+/* 풀이, "왜 그럴까?", 직접 만들기의 그림 카드. 판 위의 종이(그림 줄 470px쯤, 사이 28px)에 한 줄에 석 장, mid는 두 장, big은 한 장 */
+.pl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 136px);
+}
+
+.pl-card > .pl-board {
+  height: 150px;
+}
+
+.pl-card.mid {
+  width: min(100%, 200px);
+}
+
+.pl-card.mid > .pl-board {
+  height: 200px;
+}
+
+.pl-card.big {
+  width: min(100%, 360px);
+}
+
+.pl-card.big > .pl-board {
+  height: 280px;
+}
+
+.pl-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.pl-make-picture .figure-row {
+  gap: 8px 12px;
+}
+
+.pl-make-picture .pl-card {
+  width: min(100%, 96px);
+}
+
+.pl-make-picture .pl-card > .pl-board {
+  height: 104px;
+}
+
+.pl-make-picture .pl-make-note {
+  width: 100%;
+  margin: 0;
+}
+
+.pl-make-picture > .pl-card {
+  width: min(100%, 300px);
+}
+
+.pl-make-picture > .pl-card > .pl-board {
+  height: 200px;
+}
+
+#make-piles .side,
+#make-piles .choices {
+  gap: 10px;
+}
+
+#make-piles .stepper .btn {
+  min-width: 56px;
+  min-height: 56px;
+}
