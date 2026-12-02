@@ -123,6 +123,7 @@ function drawCounts() {
     ['cardgap', '같은 수 카드 사이에 끼워 넣기'],
     ['jugs', '통 세 개로 물 재기'],
     ['nosquare', '점 지워 네모 없애기'],
+    ['mirrors', '두 거울'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

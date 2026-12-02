@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="nosquare-pad"', 'id="fold-pad"');
-const foot = part('id="nosquare-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="nosquare-title"', 'id="make-title"'), part('id="nosquare-tool"', 'id="why"'), part('id="nosquare-board"', 'board-foot'), foot, pad, part('id="make-nosquare"', '<script')].map(visibleText).join(' ');
+const pad = part('id="nosquare-pad"', 'id="mirrors-pad"');
+const foot = part('id="nosquare-count"', 'id="mirrors-count"');
+const own = [part('id="nosquare-title"', 'id="mirrors-title"'), part('id="nosquare-tool"', 'id="mirrors-tool"'), part('id="nosquare-board"', 'id="mirrors-board"'), foot, pad, part('id="make-nosquare"', 'id="make-mirrors"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const plain = (n, holes = []) => ({ n, tilt: false, holes });
@@ -110,7 +110,7 @@ test('규칙 설명은 세 문장 안이다. 어떤 정사각형을 세는지 �
   assert.match(T.kinds.plain, /반듯한 정사각형만 세요\.$/);
   assert.match(T.kinds.tilt, /비스듬한 정사각형도 세요\.$/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 89);
+  assert.equal(guides.length, 90);
   const mine = guides[88];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 셀 정사각형, 빠진 자리를 정하면/);
@@ -248,7 +248,7 @@ test('풀이와 직접 만들기: 가장 적게 지운 한 가지를 그려 보�
   assert.match(code, /const result = fewestRemoval\(board, \{ limit: MAKE_LIMIT \}\);\s*if \(!result\.done\) \{/);
   // 따져 준 뒤에 판을 고치면 앞의 판에 한 말을 덮는다
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-nosquare"', '<script');
+  const make = part('id="make-nosquare"', 'id="make-mirrors"');
   for (const id of ['nosquare-make-fewer', 'nosquare-make-n', 'nosquare-make-more', 'nosquare-make-kind', 'nosquare-make-board', 'nosquare-make-solve', 'nosquare-make-result', 'nosquare-make-play', 'nosquare-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -278,9 +278,9 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="jugs-title"') < html.indexOf('id="nosquare-title"'));
   assert.ok(html.indexOf('id="nosquare-title"') < html.indexOf('id="make-title"'));
   // 틀이 형식을 안다(형식 목록의 맨 뒤, 통 세 개로 물 재기 다음)
-  assert.match(read('src/main.js'), /jugs: createJugs\(frame\), nosquare: createNosquare\(frame\) \};/);
+  assert.match(read('src/main.js'), /jugs: createJugs\(frame\), nosquare: createNosquare\(frame\), /);
   assert.match(read('src/check-main.js'), /\['nosquare', '점 지워 네모 없애기'\]/);
-  assert.match(read('src/core/smaller.js'), /jugs: smallerJugs, nosquare: smallerNosquare \};/);
+  assert.match(read('src/core/smaller.js'), /jugs: smallerJugs, nosquare: smallerNosquare, /);
   assert.match(code, /smaller: \(round, turn\) => smallerNosquare\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
