@@ -900,6 +900,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="orchard-title">
+            <h2 id="orchard-title">몇 줄에 몇 개씩</h2>
+            <div class="door-picture"><div id="home-orchard-sample"></div></div>
+            <p id="home-orchard-ask" class="door-ask">나무를 심어 세 그루씩 선 줄을 가장 많이 만들 수 있을까요?</p>
+            <div class="door-foot">
+              <button id="home-orchard-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-orchard-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1168,6 +1178,9 @@
               <li>
                 <button id="home-pegjump-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-pegjump-blank"></span></span><span class="menu-name">뛰어넘어 없애기</span></button>
               </li>
+              <li>
+                <button id="home-orchard-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-orchard-blank"></span></span><span class="menu-name">몇 줄에 몇 개씩</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1394,6 +1407,9 @@
           <!-- 뛰어넘어 없애기: 구멍에 세 가지 무늬를 입히고 판 아래에 무늬마다 꽂힌 말의 수를 적는 도구. 될지 안 될지는 말하지 않는다.
                처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
           <button id="pegjump-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
+          <!-- 몇 줄에 몇 개씩: 켜면 점을 누를 때 나무를 심지 않고 고른다. 두 점을 고르면 그 두 점을 지나는 곧은 줄을 밭 끝에서 끝까지 긋는다.
+               무엇을 하라고는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
+          <button id="orchard-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1668,6 +1684,9 @@
             <!-- 뛰어넘어 없애기: 모눈 위의 구멍과 꽂힌 말(갈색 동그라미), 빈 구멍(고리), 고른 말(굵은 주황 테두리), 깃발 구멍(깃발과 굵은 점선 네모).
                  도구를 켜면 칸 바탕과 표시(동그라미, 세모, 네모)로 세 가지 무늬가 보인다. 그림은 src/ui/pegjump-board.js가 그린다 -->
             <div id="pegjump-board" hidden></div>
+            <!-- 몇 줄에 몇 개씩: 격자점의 밭과 심은 나무(갈색 줄기와 초록 잎), 세는 줄(굵은 초록 실선), 세지 않는 줄(가는 회색 점선),
+                 줄 그어 보기의 줄(주황 긴 점선)과 고른 점(굵은 주황 고리). 누르는 자리는 점을 가운데에 둔 네모 전체다. 그림은 src/ui/orchard-board.js가 그린다 -->
+            <div id="orchard-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -2170,6 +2189,17 @@
                 </span>
               </span>
               <span id="pegjump-note" class="pj-note" hidden></span>
+            </span>
+            <!-- 몇 줄에 몇 개씩: 윗줄에 할 일이나 사실 한 줄(더 심을 수 있는 나무, 다 심었다는 것, 줄 그어 보기의 줄이 지나는 점과 나무의 수),
+                 그 아래에 심은 나무, 세는 줄, 세지 않는 줄(있을 때만), 다 심었을 때 만든 가장 많은 줄. 시계는 없다 -->
+            <span id="orchard-count" class="count tile-count block-count" hidden>
+              <span id="orchard-status" class="tile-status" aria-live="polite"></span>
+              <span class="block-numbers">
+                <span><strong id="orchard-total">0</strong>그루 가운데 <strong id="orchard-planted">0</strong>그루 심었어요</span>
+                <span>세는 줄 <strong id="orchard-rows">0</strong>개</span>
+                <span id="orchard-over-line" class="or-off">세지 않는 줄 <strong id="orchard-over">0</strong>개</span>
+                <span id="orchard-best-line" hidden>지금까지 가장 많은 줄 <strong id="orchard-best"></strong>개</span>
+              </span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
             <!-- 도미노 가로세로: 윗줄에 누구 차례인지(선생님이 방금 놓았는지, 누가 놓을 곳이 없는지), 그 아래에 놓은 도미노와 남은 빈칸의 수 -->
@@ -3774,6 +3804,15 @@
             <div id="pegjump-maybe" class="choices">
               <p class="pad-note">안 되는 판 같으면 ‘불가능해요’ 단추를 눌러요.</p>
               <button id="pegjump-impossible" class="btn huge" type="button">불가능해요</button>
+            </div>
+          </div>
+          <!-- 몇 줄에 몇 개씩: 심는 법과 줄을 세는 법, "여기까지 할래요" -->
+          <div id="orchard-pad" class="pad" hidden>
+            <h2>심는 법</h2>
+            <p class="pad-note">빈 점을 누르면 나무를 심고, 나무를 누르면 뽑아요.</p>
+            <p class="pad-note">정한 수만큼 선 줄은 굵은 초록 실선이에요. 더 많이 선 줄은 회색 점선이고 세지 않아요.</p>
+            <div class="choices">
+              <button id="orchard-stop" class="btn huge" type="button" hidden>여기까지 할래요</button>
             </div>
           </div>
           <div id="fold-pad" class="pad" hidden>
@@ -7648,6 +7687,52 @@
             <button id="pegjump-make-play" class="btn huge" type="button">내가 해 볼래요</button>
             <!-- 선생님이 그린 그림: 되는 판은 뛰는 차례(한 그림에 한 번씩), 안 되는 판은 무늬를 입힌 처음 모습이나 하나가 남을 수 있는 구멍 -->
             <div id="pegjump-make-picture" class="pj-make-picture"></div>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-orchard" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>밭의 크기</h2>
+          <div class="stepper named">
+            <span>가로</span>
+            <button id="orchard-make-w-fewer" class="btn" type="button" aria-label="가로 점 하나 줄이기">−</button>
+            <strong id="orchard-make-w"></strong>
+            <button id="orchard-make-w-more" class="btn" type="button" aria-label="가로 점 하나 늘리기">＋</button>
+          </div>
+          <div class="stepper named">
+            <span>세로</span>
+            <button id="orchard-make-h-fewer" class="btn" type="button" aria-label="세로 점 하나 줄이기">−</button>
+            <strong id="orchard-make-h"></strong>
+            <button id="orchard-make-h-more" class="btn" type="button" aria-label="세로 점 하나 늘리기">＋</button>
+          </div>
+          <h2>나무</h2>
+          <div class="stepper named">
+            <span>모두</span>
+            <button id="orchard-make-trees-fewer" class="btn" type="button" aria-label="나무 한 그루 적게">−</button>
+            <strong id="orchard-make-trees"></strong>
+            <button id="orchard-make-trees-more" class="btn" type="button" aria-label="나무 한 그루 많게">＋</button>
+          </div>
+          <div class="stepper named">
+            <span>한 줄</span>
+            <button id="orchard-make-per-fewer" class="btn" type="button" aria-label="한 줄의 나무 한 그루 적게">−</button>
+            <strong id="orchard-make-per"></strong>
+            <button id="orchard-make-per-more" class="btn" type="button" aria-label="한 줄의 나무 한 그루 많게">＋</button>
+          </div>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">밭의 크기와 나무 수, 한 줄에 설 나무 수를 정하면 선생님이 줄을 몇 개까지 만들 수 있는지 알려 줘요. 나무를 한 그루 더 심었는데 줄이 줄어드는 밭도 찾을 수 있을까요?</p>
+          <div class="board-area"><div id="orchard-make-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="orchard-make-solve" class="btn primary huge" type="button">선생님, 따져 보세요</button>
+            <p id="orchard-make-result" class="make-result" aria-live="polite"></p>
+            <button id="orchard-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+            <!-- 선생님이 그린 그림: 가장 많은 줄의 한 가지 -->
+            <div id="orchard-make-picture" class="or-make-picture"></div>
           </div>
         </section>
       </main>

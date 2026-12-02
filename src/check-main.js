@@ -117,6 +117,7 @@ function drawCounts() {
     ['twocolor', '두 색 칠하기'],
     ['fairrule', '공평한 규칙 만들기'],
     ['pegjump', '뛰어넘어 없애기'],
+    ['orchard', '몇 줄에 몇 개씩'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

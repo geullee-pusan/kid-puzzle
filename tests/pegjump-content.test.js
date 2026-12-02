@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="pegjump-pad"', 'id="fold-pad"');
-const foot = part('id="pegjump-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="pegjump-title"', 'id="make-title"'), part('id="pegjump-tool"', 'id="why"'), part('id="pegjump-board"', 'board-foot'), foot, pad, part('id="make-pegjump"', '<script')].map(visibleText).join(' ');
+const pad = part('id="pegjump-pad"', 'id="orchard-pad"');
+const foot = part('id="pegjump-count"', 'id="orchard-count"');
+const own = [part('id="pegjump-title"', 'id="orchard-title"'), part('id="pegjump-tool"', 'id="orchard-tool"'), part('id="pegjump-board"', 'id="orchard-board"'), foot, pad, part('id="make-pegjump"', 'id="make-orchard"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const figures = T.why.flatMap((slide) => slide.figures);
@@ -121,7 +121,7 @@ test('규칙 설명은 세 문장 안이다. 가로나 세로로 뛰고 넘긴 �
   // 1~3단계(모두 되는 판)에는 "불가능해요" 단추가 없다
   assert.match(code, /const hasImpossible = \(round\) => \['target', 'big', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 83);
+  assert.equal(guides.length, 84);
   const mine = guides[82];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 눌러 구멍을 뚫고/);
@@ -260,7 +260,7 @@ test('풀이와 직접 만들기: 되는 판은 뛰는 차례, 고르는 판은 
   assert.equal(MAKE_COLS, 6);
   assert.equal(MAKE_MAX, 20);
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-pegjump"', '<script');
+  const make = part('id="make-pegjump"', 'id="make-orchard"');
   for (const id of ['pegjump-make-hole', 'pegjump-make-empty', 'pegjump-make-flag', 'pegjump-make-clear', 'pegjump-make-board', 'pegjump-make-solve', 'pegjump-make-result', 'pegjump-make-play', 'pegjump-make-picture', 'pegjump-make-count']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="pegjump-make-solve"[^>]*>선생님, 따져 보세요</);
   assert.match(make, /id="pegjump-make-play"[^>]*>내가 해 볼래요</);
@@ -279,13 +279,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(pad, /id="pegjump-impossible"[^>]*>불가능해요</);
   // 도구 단추의 글은 대본에서 받는다
   assert.match(part('id="pegjump-tool"', 'id="why"'), /id="pegjump-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
-  // 카드는 공평한 규칙 만들기 다음, 퍼즐 만들기 앞이다
+  // 카드는 공평한 규칙 만들기 다음이다
   assert.ok(html.indexOf('id="fairrule-title"') < html.indexOf('id="pegjump-title"'));
   assert.ok(html.indexOf('id="pegjump-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 공평한 규칙 만들기 다음)
-  assert.match(read('src/main.js'), /fairrule: createFairrule\(frame\), pegjump: createPegjump\(frame\) \};/);
+  // 틀이 형식을 안다(공평한 규칙 만들기 다음)
+  assert.match(read('src/main.js'), /fairrule: createFairrule\(frame\), pegjump: createPegjump\(frame\), /);
   assert.match(read('src/check-main.js'), /\['pegjump', '뛰어넘어 없애기'\]/);
-  assert.match(read('src/core/smaller.js'), /fairrule: smallerFairrule, pegjump: smallerPegjump \};/);
+  assert.match(read('src/core/smaller.js'), /fairrule: smallerFairrule, pegjump: smallerPegjump, /);
   assert.match(code, /smaller: \(round, turn\) => smallerPegjump\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -295,6 +295,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(pj-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('pj-'));
   const before = read('src/app.css').replace(/\/\* ---- 뛰어넘어 없애기[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.pj-|#pegjump-|#make-pegjump/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 몇 줄에 몇 개씩/, ''), /\.pj-|#pegjump-|#make-pegjump/);
 });
 
 test('화면: 누르는 칸이 가장 큰 사다리 판(7줄, 8칸)과 직접 만들기의 모눈에서도 1180×820 화면에서 44픽셀을 넘는다. 무늬는 표시로도 다르다', async () => {
