@@ -121,7 +121,7 @@ test('규칙 설명은 세 문장 안이고, 꼭짓점만 스치면 세지 않�
   // 규칙 글은 왼쪽 칸 맨 위에 있다. 오른쪽 칸에 같은 말을 또 적지 않는다
   assert.doesNotMatch(visibleText(pad), /꼭짓점만 스치면/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 81);
+  assert.equal(guides.length, 82);
   const mine = guides[59];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^가로와 세로를 정하면 선생님이 대각선을 긋고 지나는 칸을 세어요\./);

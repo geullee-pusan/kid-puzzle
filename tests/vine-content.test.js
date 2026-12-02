@@ -80,7 +80,7 @@ test('규칙 설명은 세 문장 안이다. 옆(위아래와 양옆)과 1 큰 �
   for (const [path, text] of strings) assert.doesNotMatch(text, /다 따지고 둬|끝까지 따지고 둬|늘 이겨요/, path);
   assert.match(code, /ruleLine: \(round\) => T\.rules\[ruleKey\(round\)\],/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 81);
+  assert.equal(guides.length, 82);
   const mine = guides[79];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 차례를 고르고, 칸을 누르면 돌을 놓거나 빼요\./);

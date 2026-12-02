@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="twocolor-pad"', 'id="fold-pad"');
-const foot = part('id="twocolor-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="twocolor-title"', 'id="make-title"'), part('id="twocolor-tool"', 'id="why"'), part('id="twocolor-board"', 'board-foot'), foot, pad, part('id="make-twocolor"', '<script')].map(visibleText).join(' ');
+const pad = part('id="twocolor-pad"', 'id="fairrule-pad"');
+const foot = part('id="twocolor-count"', 'id="fairrule-count"');
+const own = [part('id="twocolor-title"', 'id="fairrule-title"'), part('id="twocolor-tool"', 'id="fairrule-deal"'), part('id="twocolor-board"', 'id="fairrule-board"'), foot, pad, part('id="make-twocolor"', 'id="make-fairrule"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const figures = T.why.flatMap((slide) => slide.figures);
@@ -134,7 +134,7 @@ test('규칙 설명은 세 문장 안이다. 누르면 색이 바뀌고 선을 �
   // 1~3단계(모두 되는 판)에는 "불가능해요" 단추가 없다
   assert.match(code, /const hasImpossible = \(round\) => \['stops', 'big', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 81);
+  assert.equal(guides.length, 82);
   const mine = guides[80];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^가장자리의 점 두 개를 누르면 끝에서 끝까지 직선이 그어져요\./);
@@ -259,7 +259,7 @@ test('풀이와 직접 만들기: 되는 판은 두 색으로 칠한 모습, 안
   assert.match(code, /if \(!draft \|\| draft\.lines\.length === 0 \|\| checkBoard\(draft\) !== null\) return null;/);
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
   for (const why of ['same', 'edge', 'overlap', 'many', 'shape']) assert.ok(T.make[why], why);
-  const make = part('id="make-twocolor"', '<script');
+  const make = part('id="make-twocolor"', 'id="make-fairrule"');
   for (const id of ['twocolor-make-undo', 'twocolor-make-clear', 'twocolor-make-board', 'twocolor-make-solve', 'twocolor-make-result', 'twocolor-make-play', 'twocolor-make-picture']) assert.ok(make.includes(`id="${id}"`), id);
   assert.match(make, /id="twocolor-make-solve"[^>]*>선생님, 따져 보세요</);
   assert.match(make, /id="twocolor-make-play"[^>]*>내가 해 볼래요</);
@@ -279,13 +279,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.match(pad, /id="twocolor-stop"[^>]*hidden>여기까지 할래요</);
   // 도구 단추의 글은 대본에서 받는다
   assert.match(part('id="twocolor-tool"', 'id="why"'), /id="twocolor-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
-  // 카드는 숫자 덩굴 다음, 퍼즐 만들기 앞이다
+  // 카드는 숫자 덩굴 다음이다
   assert.ok(html.indexOf('id="vine-title"') < html.indexOf('id="twocolor-title"'));
   assert.ok(html.indexOf('id="twocolor-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 숫자 덩굴 다음)
-  assert.match(read('src/main.js'), /vine: createVine\(frame\), twocolor: createTwocolor\(frame\) \};/);
+  // 틀이 형식을 안다(숫자 덩굴 다음)
+  assert.match(read('src/main.js'), /vine: createVine\(frame\), twocolor: createTwocolor\(frame\), /);
   assert.match(read('src/check-main.js'), /\['twocolor', '두 색 칠하기'\]/);
-  assert.match(read('src/core/smaller.js'), /vine: smallerVine, twocolor: smallerTwocolor \};/);
+  assert.match(read('src/core/smaller.js'), /vine: smallerVine, twocolor: smallerTwocolor, /);
   assert.match(code, /smaller: \(round, turn\) => smallerTwocolor\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -295,6 +295,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   for (const name of new Set([...board.matchAll(/'(tc-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('tc-'));
   const before = read('src/app.css').replace(/\/\* ---- 두 색 칠하기[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.tc-|#twocolor-|#make-twocolor/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 공평한 규칙 만들기/, ''), /\.tc-|#twocolor-|#make-twocolor/);
 });
 
 test('화면: 가장 작은 조각과 직접 만들기의 점(누르는 자리)이 1180×820 화면에서 44픽셀을 넘는다. 두 색은 무늬로도 다르다', async () => {

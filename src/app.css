@@ -29905,3 +29905,588 @@ button.dr-keeper:focus-visible {
 .tc-board.small .tc-edge {
   stroke-width: 5;
 }
+
+/* ---- 공평한 규칙 만들기: 나올 수 있는 칸의 표(한 줄, 늘어놓은 칸, 표, 돌림판), 칸마다 정한 색(바탕과 표시), 다시 하는 칸(회색 빗금과 고리 화살표),
+   돌아가며 놓은 그림, 컴퓨터가 뽑은 수의 막대, 오른쪽 칸의 색 고르기, 직접 만들기 ---- */
+.fa-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.fa-board.live .fa-table,
+.fa-board.live .fa-spin {
+  touch-action: none;
+  user-select: none;
+}
+
+.fa-table {
+  display: grid;
+  gap: 6px;
+}
+
+.fa-table.row {
+  grid-template-columns: repeat(6, 64px);
+  grid-auto-rows: 72px;
+}
+
+.fa-table.list {
+  grid-template-columns: repeat(4, 92px);
+  grid-auto-rows: 64px;
+}
+
+/* 표: 첫 줄과 첫 칸은 머리(주사위 눈이나 동전 면), 나머지가 칸이다 */
+.fa-table.grid {
+  --head: 44px;
+  --cw: 76px;
+  --ch: 64px;
+  grid-template-columns: var(--head) repeat(var(--cols), var(--cw));
+  grid-template-rows: var(--head);
+  grid-auto-rows: var(--ch);
+  gap: 3px;
+}
+
+.fa-table.grid.coindie {
+  --cw: 50px;
+  --ch: 50px;
+}
+
+.fa-table.grid.dice {
+  --head: 30px;
+  --cw: 44px;
+  --ch: 44px;
+}
+
+.fa-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fa-head > svg {
+  width: 80%;
+  height: 80%;
+  max-width: 36px;
+  max-height: 36px;
+}
+
+.fa-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid #868e96;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.fa-board.live .fa-cell {
+  cursor: pointer;
+}
+
+.fa-cell:focus-visible {
+  outline: 4px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.fa-cell > .fr-die {
+  width: 34px;
+  height: 34px;
+}
+
+.fa-coins {
+  display: flex;
+  gap: 2px;
+}
+
+.fa-coins > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fa-value {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fa-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.fa-table.dice .fa-mark {
+  width: 20px;
+  height: 20px;
+}
+
+/* 색마다 바탕(옅은 색)과 표시(짙은 색). 색만으로 알리지 않는다: 표시의 모양이 다르다 */
+.fa-cell.fa-o0,
+.btn.fa-brush.fa-o0 {
+  background: #ffc9c9;
+  border-color: #c92a2a;
+}
+
+.fa-cell.fa-o1,
+.btn.fa-brush.fa-o1 {
+  background: #a5d8ff;
+  border-color: #1864ab;
+}
+
+.fa-cell.fa-o2,
+.btn.fa-brush.fa-o2 {
+  background: #ffec99;
+  border-color: #e67700;
+}
+
+.fa-cell.fa-o3,
+.btn.fa-brush.fa-o3 {
+  background: #b2f2bb;
+  border-color: #2b8a3e;
+}
+
+.fa-cell.fa-o4,
+.btn.fa-brush.fa-o4 {
+  background: #d0bfff;
+  border-color: #5f3dc4;
+}
+
+.fa-cell.fa-o5,
+.btn.fa-brush.fa-o5 {
+  background: #ffd8a8;
+  border-color: #d9480f;
+}
+
+.fa-cell.fa-again,
+.btn.fa-brush.fa-again {
+  background: repeating-linear-gradient(45deg, #ced4da 0 4px, #f8f9fa 4px 9px);
+  border-color: #495057;
+}
+
+.fa-mark.fa-o0 {
+  fill: #c92a2a;
+}
+
+.fa-mark.fa-o1 {
+  fill: #1864ab;
+}
+
+.fa-mark.fa-o2 {
+  fill: #e67700;
+}
+
+.fa-mark.fa-o3 {
+  fill: #2b8a3e;
+}
+
+.fa-mark.fa-o4 {
+  fill: #5f3dc4;
+}
+
+.fa-mark.fa-o5 {
+  fill: #d9480f;
+}
+
+.fa-again-line {
+  fill: none;
+  stroke: #343a40;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.fa-again-head {
+  fill: #343a40;
+}
+
+/* 짚는 칸(한 색이 받을 칸보다 많은 값의 칸): 굵은 점선 테두리 */
+.fa-cell.fa-pin {
+  outline: 4px dashed #c92a2a;
+  outline-offset: 1px;
+}
+
+/* 돌림판 */
+.fa-spin {
+  flex: none;
+  width: 280px;
+  height: 280px;
+}
+
+.fa-wedge-body {
+  fill: #ffffff;
+  stroke: #495057;
+  stroke-width: 1.6;
+}
+
+.fa-board.live .fa-wedge {
+  cursor: pointer;
+}
+
+.fa-wedge:focus {
+  outline: none;
+}
+
+.fa-wedge:focus-visible .fa-wedge-body {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.fa-wedge.fa-o0 .fa-wedge-body {
+  fill: #ffc9c9;
+}
+
+.fa-wedge.fa-o1 .fa-wedge-body {
+  fill: #a5d8ff;
+}
+
+.fa-wedge.fa-o2 .fa-wedge-body {
+  fill: #ffec99;
+}
+
+.fa-wedge.fa-o3 .fa-wedge-body {
+  fill: #b2f2bb;
+}
+
+.fa-wedge.fa-o4 .fa-wedge-body {
+  fill: #d0bfff;
+}
+
+.fa-wedge.fa-o5 .fa-wedge-body {
+  fill: #ffd8a8;
+}
+
+.fa-wedge.fa-again .fa-wedge-body {
+  fill: #ced4da;
+}
+
+.fa-wedge.fa-pin .fa-wedge-body {
+  stroke: #c92a2a;
+  stroke-width: 3.5;
+  stroke-dasharray: 6 4;
+}
+
+/* 글자 크기는 그림의 단위로 적는다(판에서 18픽셀쯤) */
+.fa-wedge-no {
+  font-weight: 800;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.fa-wedge .fa-mark,
+.fa-spin-hub {
+  pointer-events: none;
+}
+
+.fa-spin-hub {
+  fill: #495057;
+}
+
+/* 판 옆(좁으면 아래): 돌아가며 놓은 그림과 컴퓨터가 뽑은 수의 막대 */
+.fa-extra {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.fa-deal {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 14px);
+  grid-auto-rows: 14px;
+  gap: 3px;
+}
+
+.fa-token {
+  border-radius: 3px;
+  background: #868e96;
+}
+
+.fa-token.left {
+  border: 2px dashed #c92a2a;
+  background: #ffffff;
+}
+
+.fa-bars {
+  display: grid;
+  gap: 4px;
+  width: 140px;
+}
+
+.fa-bar-line {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.fa-bar-line .fa-mark {
+  width: 22px;
+  height: 22px;
+}
+
+.fa-bar {
+  height: 12px;
+  border-radius: 6px;
+  background: #e9ecef;
+  overflow: hidden;
+}
+
+.fa-bar-fill {
+  display: block;
+  height: 100%;
+}
+
+.fa-bar-fill.fa-o0 {
+  background: #e03131;
+}
+
+.fa-bar-fill.fa-o1 {
+  background: #1971c2;
+}
+
+.fa-bar-fill.fa-o2 {
+  background: #f08c00;
+}
+
+.fa-bar-fill.fa-o3 {
+  background: #2f9e44;
+}
+
+.fa-bar-fill.fa-o4 {
+  background: #7048e8;
+}
+
+.fa-bar-fill.fa-o5 {
+  background: #e8590c;
+}
+
+.fa-bar-n {
+  font-size: 18px;
+}
+
+/* 판 아래 */
+.fa-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+}
+
+/* 오른쪽 칸: 색 고르기. 고른 색은 굵은 테두리 */
+.fa-brushes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btn.fa-brush {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 4px 10px;
+  border-width: 2px;
+  font-size: 20px;
+  text-align: left;
+}
+
+.btn.fa-brush .fa-mark {
+  width: 28px;
+  height: 28px;
+}
+
+.btn.fa-brush[aria-pressed='true'] {
+  outline: 5px solid var(--ink);
+  outline-offset: 1px;
+  font-weight: 800;
+}
+
+.fa-brush-name {
+  white-space: nowrap;
+}
+
+.fa-brush-n {
+  font-size: 20px;
+}
+
+/* 풀이, "왜 그럴까?"의 그림: 작게 그린 판 */
+.fa-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fa-card .strip-note {
+  margin-top: 6px;
+  text-align: center;
+}
+
+.fa-card:not(.big) .fa-board.small .fa-table.row {
+  grid-template-columns: repeat(6, 46px);
+  grid-auto-rows: 54px;
+  gap: 4px;
+}
+
+.fa-card:not(.big) .fa-board.small .fa-table.list {
+  grid-template-columns: repeat(4, 66px);
+  grid-auto-rows: 50px;
+  gap: 4px;
+}
+
+.fa-card:not(.big) .fa-board.small .fa-table.grid.dice {
+  --head: 22px;
+  --cw: 28px;
+  --ch: 28px;
+  gap: 2px;
+}
+
+.fa-card:not(.big) .fa-board.small .fa-cell > .fr-die {
+  width: 26px;
+  height: 26px;
+}
+
+.fa-card:not(.big) .fa-board.small .fa-coins > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.fa-card:not(.big) .fa-board.small .fa-mark {
+  width: 18px;
+  height: 18px;
+}
+
+.fa-card:not(.big) .fa-board.small .fa-table.dice .fa-mark {
+  width: 14px;
+  height: 14px;
+}
+
+.fa-card .fa-deal {
+  grid-template-columns: repeat(var(--cols), 20px);
+  grid-auto-rows: 20px;
+  gap: 4px;
+}
+
+.fa-card:not(.big) .fa-spin {
+  width: 200px;
+  height: 200px;
+}
+
+/* 작은 그림(처음 화면, 공책, 하던 판, 만들기 목록, 판 고르기) */
+.fa-board.mini {
+  display: block;
+}
+
+.fa-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fa-mini-cell {
+  fill: #ffffff;
+  stroke: #868e96;
+  stroke-width: 1.2;
+}
+
+.fa-mini-cell.fa-o0 {
+  fill: #ffc9c9;
+}
+
+.fa-mini-cell.fa-o1 {
+  fill: #a5d8ff;
+}
+
+.fa-mini-cell.fa-o2 {
+  fill: #ffec99;
+}
+
+.fa-mini-cell.fa-o3 {
+  fill: #b2f2bb;
+}
+
+.fa-mini-cell.fa-o4 {
+  fill: #d0bfff;
+}
+
+.fa-mini-cell.fa-o5 {
+  fill: #ffd8a8;
+}
+
+.fa-mini-cell.fa-again {
+  fill: #ced4da;
+}
+
+.door-picture > .fa-board.mini {
+  height: 100%;
+}
+
+.menu-picture > .fa-board.mini {
+  height: 76px;
+}
+
+.resume .fa-board.mini {
+  width: 90px;
+  height: 80px;
+}
+
+.level .fa-board.mini {
+  width: 80px;
+  height: 72px;
+}
+
+.resume.note-picture .fa-board.mini {
+  width: 100%;
+  height: 120px;
+}
+
+/* 직접 만들기 */
+.fa-make-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fa-make-pair.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fa-make-pair .btn {
+  min-height: 52px;
+  padding-inline: 4px;
+  font-size: 18px;
+  line-height: 1.15;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.fa-make-pair .btn[aria-pressed='true'],
+#fairrule-make-again[aria-pressed='true'] {
+  border: 5px solid var(--bar);
+  font-weight: 700;
+}
+
+#make-fairrule .side,
+#make-fairrule .choices {
+  gap: 8px;
+}
+
+#fairrule-many,
+#fairrule-deal {
+  white-space: normal;
+  line-height: 1.2;
+}
+
+#make-fairrule .side h2 {
+  margin: 0;
+}

@@ -98,7 +98,7 @@ test('규칙 설명은 세 문장 안이다. 낸 동전보다 적게 받는 것�
   }
   assert.match(T.rules.bare, /1원이 없어요/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 81);
+  assert.equal(guides.length, 82);
   const mine = guides[65];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^가게의 동전을 고르고, 두 지갑에 동전을 여섯 닢까지 넣어요\./);

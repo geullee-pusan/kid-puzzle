@@ -67,8 +67,8 @@ export function token(owner, className = '') {
   return svg;
 }
 
-/** 주사위 하나(눈은 점으로). side: 'left' | 'right' | ''(색) */
-function dieFace(n, side = '') {
+/** 주사위 하나(눈은 점으로). side: 'left' | 'right' | ''(색). 공평한 규칙 만들기의 판도 이것을 쓴다 */
+export function dieFace(n, side = '') {
   const svg = svgOf('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, `fr-die${side ? ` ${side}` : ''}`);
   svg.append(svgOf('rect', { x: 5, y: 5, width: 90, height: 90, rx: 16 }, 'fr-die-body'));
   for (const [col, row] of PIPS[n] ?? []) svg.append(svgOf('circle', { cx: 27 + col * 23, cy: 27 + row * 23, r: 9 }, 'fr-pip'));
@@ -76,7 +76,7 @@ function dieFace(n, side = '') {
 }
 
 /** 동전 하나(면의 글자는 대본에서). 앞면은 두 겹 테두리 */
-function coinFace(face, text, side = '') {
+export function coinFace(face, text, side = '') {
   const svg = svgOf('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, `fr-coin face-${face}${side ? ` ${side}` : ''}`);
   svg.append(svgOf('circle', { cx: 50, cy: 50, r: 44 }, 'fr-coin-body'));
   if (face === 1) svg.append(svgOf('circle', { cx: 50, cy: 50, r: 34 }, 'fr-coin-ring'));
