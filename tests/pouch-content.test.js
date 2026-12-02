@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="pouch-pad"', 'id="fold-pad"');
-const foot = part('id="pouch-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="pouch-title"', 'id="make-title"'), part('id="pouch-tool"', 'id="why"'), part('id="pouch-board"', 'board-foot'), foot, pad, part('id="make-pouch"', '<script')].map(visibleText).join(' ');
+const pad = part('id="pouch-pad"', 'id="vine-pad"');
+const foot = part('id="pouch-count"', 'id="vine-count"');
+const own = [part('id="pouch-title"', 'id="vine-title"'), part('id="pouch-tool"', 'id="vine-tool"'), part('id="pouch-board"', 'id="vine-board"'), foot, pad, part('id="make-pouch"', 'id="make-vine"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 그림 하나를 판으로 */
@@ -112,7 +112,7 @@ test('규칙 설명은 세 문장 안이다. 물음마다 묻는 글이 있다. 
     for (const key of ['met', 'not']) assert.match(goal[key], /요$/);
   }
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 79);
+  assert.equal(guides.length, 80);
   const mine = guides[78];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^색을 눌러 구슬을 넣거나 빼고, 물음을 골라요\./);
@@ -247,14 +247,13 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸(숫자판
   assert.match(part('id="make-menu"', 'id="picker"'), /id="home-pouch-make" class="menu-item"/);
   assert.deepEqual([...pad.matchAll(/data-n="(\w+)"/g)].map((match) => match[1]), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'erase']);
   assert.match(pad, /id="pouch-try"[^>]*disabled>선생님, 꺼내 보세요</);
-  assert.match(part('id="pouch-tool"', 'id="why"'), /aria-pressed="false" hidden><\/button>/);
-  // 카드는 있는 만큼 받기 다음, 퍼즐 만들기 앞이다
+  assert.match(part('id="pouch-tool"', 'id="vine-tool"'), /aria-pressed="false" hidden><\/button>/);
+  // 카드는 있는 만큼 받기 다음이다
   assert.ok(html.indexOf('id="piles-title"') < html.indexOf('id="pouch-title"'));
-  assert.ok(html.indexOf('id="pouch-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 있는 만큼 받기 다음)
-  assert.match(read('src/main.js'), /piles: createPiles\(frame\), pouch: createPouch\(frame\) \};/);
+  // 틀이 형식을 안다(있는 만큼 받기 다음)
+  assert.match(read('src/main.js'), /piles: createPiles\(frame\), pouch: createPouch\(frame\), /);
   assert.match(read('src/check-main.js'), /\['pouch', '가장 나쁜 주머니'\]/);
-  assert.match(read('src/core/smaller.js'), /piles: smallerPiles, pouch: smallerPouch \};/);
+  assert.match(read('src/core/smaller.js'), /piles: smallerPiles, pouch: smallerPouch, /);
   assert.match(code, /smaller: \(round, turn\) => smallerPouch\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -267,6 +266,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸(숫자판
   for (const name of new Set([...board.matchAll(/'(pu-[\w-]+)/g)].map((match) => match[1]))) assert.ok(name.startsWith('pu-'));
   const before = read('src/app.css').replace(/\/\* ---- 가장 나쁜 주머니[\s\S]*$/, '');
   assert.doesNotMatch(before, /\.pu-|#pouch-|#make-pouch/);
+  assert.doesNotMatch(read('src/app.css').replace(/^[\s\S]*\/\* ---- 숫자 덩굴/, ''), /\.pu-|#pouch-|#make-pouch/);
 });
 
 test('화면: 색 묶음(누르는 자리)이 가장 큰 판(색 다섯, 구슬 30개)에서도 1180×820 화면에서 44픽셀을 넘는다. 표시는 색만이 아니다', async () => {

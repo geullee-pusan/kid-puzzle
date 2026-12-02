@@ -29294,3 +29294,309 @@ button.dr-keeper:focus-visible {
 #make-pouch .side h2 {
   margin: 0;
 }
+
+/* ---- 숫자 덩굴: 모눈 칸, 돌, 두 덩굴(줄기와 수가 적힌 잎), 방금 적은 칸, 반 바퀴 돌린 칸, 가장 큰 수, 직접 만들기 ----
+   색만으로 알리지 않는다. 내 잎은 초록 동그라미, 선생님 잎은 주황 마름모이고, 덩굴이 시작한 칸(1)의 잎은 테두리가 두 겹이다.
+   돌은 굵은 테두리의 둥근 돌, 방금 적은 칸은 굵은 점선 네모, 반 바퀴 돌린 칸은 점선 동그라미와 한가운데를 지나는 점선이다.
+   잎의 수는 칸(100)의 절반쯤 되는 굵은 글자다. 칸은 1180×820 화면에서 가장 큰 6×6 판에서도 44px을 넘는다(테스트가 잰다).
+   이 형식의 이름은 vn-로 시작한다. */
+.vn-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .vn-board,
+.door-picture > .vn-board,
+#make-vine .board-area > .vn-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.vn-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 680px;
+  max-height: 640px;
+}
+
+.vn-board.small .vn-svg {
+  max-width: none;
+  max-height: none;
+}
+
+.vn-board.live .vn-svg {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.vn-board.live [role='button'] {
+  cursor: pointer;
+}
+
+.vn-cell {
+  fill: #f8f4e3;
+  stroke: #c9c1a8;
+  stroke-width: 3;
+}
+
+.vn-frame {
+  fill: none;
+  stroke: #495057;
+  stroke-width: 8;
+}
+
+.vn-stone {
+  fill: #9a9a92;
+  stroke: #3f3f3a;
+  stroke-width: 6;
+}
+
+.vn-stone-shine {
+  fill: none;
+  stroke: #e9ecef;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+/* 줄기 */
+.vn-stem {
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.vn-stem.kid {
+  stroke: #5c940d;
+}
+
+.vn-stem.teacher {
+  stroke: #c2410c;
+}
+
+/* 잎: 내 잎은 초록 동그라미, 선생님 잎은 주황 마름모 */
+.vn-leaf.kid .vn-leaf-body {
+  fill: #b2f2bb;
+  stroke: #2b8a3e;
+  stroke-width: 7;
+}
+
+.vn-leaf.teacher .vn-leaf-body {
+  fill: #ffd8a8;
+  stroke: #d9480f;
+  stroke-width: 7;
+}
+
+.vn-leaf-root {
+  fill: none;
+  stroke-width: 4;
+}
+
+.vn-leaf.kid .vn-leaf-root {
+  stroke: #2b8a3e;
+}
+
+.vn-leaf.teacher .vn-leaf-root {
+  stroke: #d9480f;
+}
+
+.vn-number {
+  font-size: 46px;
+  font-weight: 800;
+  fill: #1f2933;
+}
+
+.vn-ring {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 7;
+  stroke-dasharray: 16 8;
+}
+
+.vn-last {
+  fill: none;
+  stroke: #1f2933;
+  stroke-width: 7;
+  stroke-dasharray: 14 9;
+}
+
+/* 반 바퀴 돌린 칸 */
+.vn-mirror {
+  fill: rgb(25 113 194 / 0.12);
+  stroke: #1971c2;
+  stroke-width: 7;
+  stroke-dasharray: 12 8;
+}
+
+.vn-mirror-line {
+  stroke: #1971c2;
+  stroke-width: 5;
+  stroke-dasharray: 10 10;
+  opacity: 0.8;
+}
+
+.vn-center {
+  fill: #1971c2;
+}
+
+/* 표시는 누르는 것을 가로막지 않는다 */
+.vn-frame,
+.vn-stone-group,
+.vn-stem,
+.vn-leaf,
+.vn-ring,
+.vn-last,
+.vn-mirror-group {
+  pointer-events: none;
+}
+
+.vn-cell-group:focus {
+  outline: none;
+}
+
+.vn-cell-group:focus-visible .vn-cell {
+  stroke: var(--gold);
+  stroke-width: 10;
+}
+
+.board-foot:has(> #vine-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+#vine-count .tile-status {
+  min-height: 1.3em;
+}
+
+/* 판 아래와 오른쪽 칸의 잎 모양 */
+.vn-keys {
+  gap: 16px;
+}
+
+.vn-key {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.vn-key.kid {
+  border: 3px solid #2b8a3e;
+  border-radius: 50%;
+  background: #b2f2bb;
+}
+
+.vn-key.teacher {
+  width: 20px;
+  height: 20px;
+  margin: 2px 8px 2px 2px;
+  border: 3px solid #d9480f;
+  background: #ffd8a8;
+  transform: rotate(45deg);
+}
+
+.vn-mirror-note {
+  font-size: 18px;
+}
+
+.vn-maxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.vn-max {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border: 2px solid #ced4da;
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.vn-max strong {
+  font-size: 34px;
+}
+
+#vine-pad h2 {
+  margin: 0;
+}
+
+/* 하던 판 띠, 공책, 만들기 목록, 판 고르기의 작은 그림 */
+.resume .vn-board.small {
+  width: 90px;
+  height: 80px;
+}
+
+.level .vn-board.small {
+  width: 80px;
+  height: 72px;
+}
+
+.menu-picture > .vn-board {
+  height: 76px;
+}
+
+.resume.note-picture .vn-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 풀이, "왜 그럴까?", 다시 보기의 그림 카드: 한 줄에 두 장, big은 한 장 */
+.vn-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 210px);
+}
+
+.vn-card > .vn-board {
+  height: 170px;
+}
+
+.vn-card.mid {
+  width: min(100%, 230px);
+}
+
+.vn-card.mid > .vn-board {
+  height: 200px;
+}
+
+.vn-card.big {
+  width: min(100%, 420px);
+}
+
+.vn-card.big > .vn-board {
+  height: 300px;
+}
+
+.vn-card .strip-note {
+  margin-top: 4px;
+  text-align: center;
+}
+
+/* 직접 만들기 */
+#make-vine .side,
+#make-vine .choices {
+  gap: 8px;
+}
+
+#make-vine .side h2 {
+  margin: 0;
+}
+
+#make-vine .stepper .btn {
+  min-width: 52px;
+  min-height: 52px;
+}
+
+.vn-rules {
+  grid-template-columns: 1fr 1fr;
+}

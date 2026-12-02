@@ -142,6 +142,8 @@ import { smallBoards as smallPilesBoards, solveOnce as solvePiles } from './pile
 import { checkBoard as checkPiles } from './piles.js';
 import { smallBoards as smallPouchBoards } from './pouch-ladder.js';
 import { checkBoard as checkPouch } from './pouch.js';
+import { smallBoards as smallVineBoards } from './vine-ladder.js';
+import { checkBoard as checkVine } from './vine.js';
 import { checkBoard as checkSplit, solve as solveSplit } from './split.js';
 import { solveOnce as solveRiver } from './river-ladder.js';
 import { castOf as castOfRiver, checkBoard as checkRiver } from './river.js';
@@ -1508,4 +1510,19 @@ export function smallerPouch(origin, turn = 0) {
   return wrap(pickByTurn(smallPouchBoards(origin), true, turn));
 }
 
-export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds, pento: smallerPento, guess3: smallerGuess3, lineup: smallerLineup, doors: smallerDoors, pentogame: smallerPentogame, chair: smallerChair, dframe: smallerDframe, snake: smallerSnake, piles: smallerPiles, pouch: smallerPouch };
+// ---- 숫자 덩굴: 같은 규칙에서 빈칸이 더 적고 같은 꼴(누가 이기는가)인 판 ----
+
+/**
+ * 덩굴 키우기와 큰 판은 아이가 먼저 두어 잘 두면 이기는 판, 어디로 뻗을까는 이기는 칸이 꼭 하나인 더 작은 자리,
+ * 돌려도 같은 판은 반 바퀴 돌려도 같고 한가운데 칸이 열려 있지 않은 판, 두 번씩 두기와 직접 만든 판은 먼저 둘 때와 나중에 둘 때의 값이 같은 판이다
+ * (src/core/vine-ladder.js의 smallBoards). 가로 3칸 세로 2칸 판처럼 더 줄일 수 없으면 없다. 작은 판이 하나뿐이면 "작은 판 하나 더"는 없다.
+ */
+export function smallerVine(origin, turn = 0) {
+  if (!origin.board || checkVine(origin.board) !== null) return null;
+  const list = smallVineBoards(origin);
+  // 작은 판이 하나뿐이면 같은 판을 또 내지 않는다(둘 이상이면 차례로 돈다)
+  if (list.length === 0 || (list.length === 1 && turn > 0)) return null;
+  return wrap(list[turn % list.length]);
+}
+
+export const SMALLER = { coins: smallerCoins, trace: smallerTrace, code: smallerCode, swap: smallerSwap, tile: smallerTile, duel: smallerDuel, tax: smallerTax, logic: smallerLogic, block: smallerBlock, river: smallerRiver, cups: smallerCups, dandelion: smallerDandelion, maze: smallerMaze, rulehunt: smallerRulehunt, untangle: smallerUntangle, lamps: smallerLamps, rooms: smallerRooms, machine: smallerMachine, split: smallerSplit, eyeball: smallerEyeball, cutpaste: smallerCutpaste, fold: smallerFold, domino: smallerDomino, pieces: smallerPieces, magic: smallerMagic, apart: smallerApart, keymaze: smallerKeymaze, cipher: smallerCipher, seqpath: smallerSeqpath, pancake: smallerPancake, product: smallerProduct, sim: smallerSim, matches: smallerMatches, fair: smallerFair, rowflip: smallerRowflip, foxrabbit: smallerFoxrabbit, pins: smallerPins, net: smallerNet, regionmap: smallerRegionmap, blackhole: smallerBlackhole, tower: smallerTower, racetrack: smallerRacetrack, discpair: smallerDiscpair, tilings: smallerTilings, fingers: smallerFingers, signs: smallerSigns, views: smallerViews, slide: smallerSlide, fourdigits: smallerFourdigits, yesno: smallerYesno, degree: smallerDegree, nopay: smallerNopay, pig: smallerPig, seqgrid: smallerSeqgrid, erase: smallerErase, ruler: smallerRuler, hats: smallerHats, chords: smallerChords, flowerbed: smallerFlowerbed, diagonal: smallerDiagonal, train: smallerTrain, pizza: smallerPizza, tetra: smallerTetra, bigger: smallerBigger, rhyme: smallerRhyme, change: smallerChange, squares: smallerSquares, random: smallerRandom, birds: smallerBirds, pento: smallerPento, guess3: smallerGuess3, lineup: smallerLineup, doors: smallerDoors, pentogame: smallerPentogame, chair: smallerChair, dframe: smallerDframe, snake: smallerSnake, piles: smallerPiles, pouch: smallerPouch, vine: smallerVine };

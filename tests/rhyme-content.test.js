@@ -120,7 +120,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 직접 
   }
   for (const key of ['leave', 'made-leave']) assert.match(T.rules[key], /빠져요\..*마지막까지 남은 친구가 술래예요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 79);
+  assert.equal(guides.length, 80);
   const mine = guides[64];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^친구 수\(3~12명\)와 노래 낱말 수\(1~60개\)를 고르고, 원에서 깃발 친구를 눌러요\./);

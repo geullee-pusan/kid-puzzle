@@ -133,7 +133,7 @@ test('규칙 설명은 세 문장 안이고, 만질 때마다 열리고 닫힌�
   assert.match(T.rules.odd, /문 아래에 만진 횟수만큼 금을 그었어요\./);
   assert.match(code, /return fill\(T\.rules\[board\.kind === 'walk' && board\.guess \? 'guess' : board\.kind\], values\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 79);
+  assert.equal(guides.length, 80);
   const mine = guides[72];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^문의 수와 걷는 문지기를 정하면 선생님이 문지기를 모두 보내요\./);
