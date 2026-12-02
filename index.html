@@ -950,6 +950,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="nosquare-title">
+            <h2 id="nosquare-title">점 지워 네모 없애기</h2>
+            <div class="door-picture"><div id="home-nosquare-sample"></div></div>
+            <p id="home-nosquare-ask" class="door-ask">점을 몇 개 지우면 정사각형이 모두 없어질까요?</p>
+            <div class="door-foot">
+              <button id="home-nosquare-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-nosquare-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1233,6 +1243,9 @@
               <li>
                 <button id="home-jugs-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-jugs-blank"></span></span><span class="menu-name">통 세 개로 물 재기</span></button>
               </li>
+              <li>
+                <button id="home-nosquare-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-nosquare-blank"></span></span><span class="menu-name">점 지워 네모 없애기</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1475,6 +1488,9 @@
           <!-- 통 세 개로 물 재기: 판 아래 수직선에 지금까지 어느 통에든 들었던 양마다 점을 찍고, 판 아래에 그 양들을 적는 도구.
                무엇이 안 나오는지는 말하지 않는다. 처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
           <button id="jugs-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
+          <!-- 점 지워 네모 없애기: 남은 점마다 그 점을 꼭짓점으로 쓰는 남은 정사각형의 수를 적는 도구. 어느 점을 지우라고는 말하지 않는다.
+               처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
+          <button id="nosquare-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1764,6 +1780,10 @@
             <!-- 통 세 개로 물 재기: 나란히 선 통(아래에 이름과 크기, 위에 든 양, 옆에 1리터마다 흐린 짧은 줄), 수도 있는 판은 왼쪽 끝의 수도와 오른쪽 끝의 버리는 곳.
                  붓는 곳을 누르고 받는 곳을 누르면 붓는 통이 비거나 받는 통이 가득 찰 때까지 붓는다. 도구를 켜면 아래 수직선에 나온 양의 점. 그림은 src/ui/jugs-board.js가 그린다 -->
             <div id="jugs-board" hidden></div>
+            <!-- 점 지워 네모 없애기: 흐린 금 위의 점(남은 점은 까만 점, 지운 점은 속이 빈 점선 고리, 처음부터 빠진 자리는 작은 ×),
+                 아직 남은 정사각형 하나(굵은 주황 테두리와 꼭짓점 고리). 도구를 켜면 점마다 흰 동그라미에 수. 누르는 자리는 점을 가운데에 둔 네모 전체다.
+                 그림은 src/ui/nosquare-board.js가 그린다 -->
+            <div id="nosquare-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -2302,6 +2322,16 @@
                 <span>부은 횟수 <strong id="jugs-moves">0</strong>번</span>
                 <span id="jugs-limit-line" hidden>정한 횟수 <strong id="jugs-limit"></strong>번</span>
                 <span id="jugs-seen-line" class="jg-off">나온 양 <strong id="jugs-seen"></strong></span>
+              </span>
+            </span>
+            <!-- 점 지워 네모 없애기: 윗줄에 할 일이나 사실 한 줄(방금 지웠는지 돌려놓았는지, 정사각형이 없는지), 그 아래에 지운 점, 남은 정사각형,
+                 정사각형을 모두 없앴을 때 지운 가장 적은 점(있을 때만). 시계는 없다 -->
+            <span id="nosquare-count" class="count tile-count block-count" hidden>
+              <span id="nosquare-status" class="tile-status" aria-live="polite"></span>
+              <span class="block-numbers">
+                <span>지운 점 <strong id="nosquare-removed">0</strong>개</span>
+                <span>남은 정사각형 <strong id="nosquare-left">0</strong>개</span>
+                <span id="nosquare-best-line" hidden>지금까지 가장 적게 지운 점 <strong id="nosquare-best"></strong>개</span>
               </span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
@@ -3986,6 +4016,19 @@
             <div id="jugs-maybe" class="choices">
               <p class="pad-note">안 되는 판 같으면 ‘불가능해요’ 단추를 눌러요.</p>
               <button id="jugs-impossible" class="btn huge" type="button">불가능해요</button>
+            </div>
+          </div>
+          <!-- 점 지워 네모 없애기: 지우는 법, 세는 정사각형(대본에서 받는다), 도구를 켰을 때 수의 뜻, "다른 정사각형 보기", "여기까지 할래요" -->
+          <div id="nosquare-pad" class="pad" hidden>
+            <h2>지우는 법</h2>
+            <p class="pad-note">점을 누르면 지워져 빈 고리가 돼요. 빈 고리를 누르면 점이 돌아와요.</p>
+            <p class="pad-note">작은 ×는 처음부터 점이 없는 자리예요.</p>
+            <p id="nosquare-kind" class="pad-note best-line"></p>
+            <p class="pad-note">굵은 주황 테두리는 아직 남은 정사각형 하나예요.</p>
+            <p id="nosquare-tool-note" class="pad-note" hidden>점 위의 수는 그 점을 꼭짓점으로 쓰는 남은 정사각형의 수예요.</p>
+            <div class="choices">
+              <button id="nosquare-next" class="btn big" type="button">다른 정사각형 보기</button>
+              <button id="nosquare-stop" class="btn huge" type="button" hidden>여기까지 할래요</button>
             </div>
           </div>
           <div id="fold-pad" class="pad" hidden>
@@ -8068,6 +8111,38 @@
             <button id="jugs-make-play" class="btn huge" type="button">내가 해 볼래요</button>
             <!-- 선생님이 가운데 판에 그린 것의 이름: 가장 적게 붓는 한 가지, 나올 수 있는 양, 모든 모습 -->
             <p id="jugs-make-picture" class="pad-note"></p>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-nosquare" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>판의 크기</h2>
+          <div class="stepper">
+            <button id="nosquare-make-fewer" class="btn" type="button" aria-label="가로세로 점 하나 줄이기">−</button>
+            <strong id="nosquare-make-n"></strong>
+            <button id="nosquare-make-more" class="btn" type="button" aria-label="가로세로 점 하나 늘리기">＋</button>
+          </div>
+          <h2>세는 정사각형</h2>
+          <div id="nosquare-make-kind" class="segment column">
+            <button class="btn" type="button" data-kind="plain" aria-pressed="true">반듯한 것만</button>
+            <button class="btn" type="button" data-kind="tilt" aria-pressed="false">비스듬한 것도</button>
+          </div>
+          <p class="pad-note">판의 점을 누르면 처음부터 빠진 자리가 돼요. 다시 누르면 점이 돌아와요.</p>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">판의 크기와 셀 정사각형, 빠진 자리를 정하면 선생님이 점을 몇 개 지워야 하는지 알려 줘요. 점이 빠져 있는데도 지울 점이 줄지 않는 판도 찾을 수 있을까요?</p>
+          <div class="board-area"><div id="nosquare-make-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="nosquare-make-solve" class="btn primary huge" type="button">선생님, 따져 보세요</button>
+            <p id="nosquare-make-result" class="make-result" aria-live="polite"></p>
+            <button id="nosquare-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+            <!-- 선생님이 그린 그림: 가장 적게 지운 한 가지 -->
+            <div id="nosquare-make-picture" class="nq-make-picture"></div>
           </div>
         </section>
       </main>

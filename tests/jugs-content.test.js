@@ -50,9 +50,9 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="jugs-pad"', 'id="fold-pad"');
-const foot = part('id="jugs-count"', '접히는 모양 가리기: 할 일 한 줄');
-const own = [part('id="jugs-title"', 'id="make-title"'), part('id="jugs-tool"', 'id="why"'), part('id="jugs-board"', 'board-foot'), foot, pad, part('id="make-jugs"', '<script')].map(visibleText).join(' ');
+const pad = part('id="jugs-pad"', 'id="nosquare-pad"');
+const foot = part('id="jugs-count"', 'id="nosquare-count"');
+const own = [part('id="jugs-title"', 'id="nosquare-title"'), part('id="jugs-tool"', 'id="nosquare-tool"'), part('id="jugs-board"', 'id="nosquare-board"'), foot, pad, part('id="make-jugs"', 'id="make-nosquare"')].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const tapBoard = (sizes, goal) => ({ sizes, start: sizes.map(() => 0), tap: true, goal, two: false, limit: null });
@@ -120,7 +120,7 @@ test('규칙 설명은 세 문장 안이다. 붓는 통이 비거나 받는 통�
   // 안 되는 판이 섞이는 단계와 직접 만든 판에만 "불가능해요" 단추가 있다
   assert.match(code, /const hasImpossible = \(round\) => \['maybe', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 88);
+  assert.equal(guides.length, 89);
   const mine = guides[87];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판과 통의 크기, 만들 양을 정하면 선생님이 따져 봐요\./);
@@ -245,7 +245,7 @@ test('풀이와 직접 만들기: 되는 판은 가장 적게 붓는 차례, 안
   assert.match(code, /const SPREAD_MAX = 12;/);
   assert.match(code, /if \(checkBoard\(board\) !== null \|\| reached\(board, board\.start\)\) return null;/);
   assert.match(code, /if \(said\) frame\.talkers\.make\.say\(T\.make\.changed\);/);
-  const make = part('id="make-jugs"', '<script');
+  const make = part('id="make-jugs"', 'id="make-nosquare"');
   for (const id of ['jugs-make-kind', 'jugs-make-fewer', 'jugs-make-n', 'jugs-make-more', 'jugs-make-row-0', 'jugs-make-row-1', 'jugs-make-row-2', 'jugs-make-size-0', 'jugs-make-size-less-2', 'jugs-make-size-more-2', 'jugs-make-board', 'jugs-make-goal-less', 'jugs-make-goal', 'jugs-make-goal-more', 'jugs-make-two', 'jugs-make-solve', 'jugs-make-result', 'jugs-make-play', 'jugs-make-picture']) {
     assert.ok(make.includes(`id="${id}"`), id);
   }
@@ -272,9 +272,9 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="cardgap-title"') < html.indexOf('id="jugs-title"'));
   assert.ok(html.indexOf('id="jugs-title"') < html.indexOf('id="make-title"'));
   // 틀이 형식을 안다(형식 목록의 맨 뒤, 같은 수 카드 사이에 끼워 넣기 다음)
-  assert.match(read('src/main.js'), /cardgap: createCardgap\(frame\), jugs: createJugs\(frame\) \};/);
+  assert.match(read('src/main.js'), /cardgap: createCardgap\(frame\), jugs: createJugs\(frame\), /);
   assert.match(read('src/check-main.js'), /\['jugs', '통 세 개로 물 재기'\]/);
-  assert.match(read('src/core/smaller.js'), /cardgap: smallerCardgap, jugs: smallerJugs \};/);
+  assert.match(read('src/core/smaller.js'), /cardgap: smallerCardgap, jugs: smallerJugs, /);
   assert.match(code, /smaller: \(round, turn\) => smallerJugs\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
