@@ -417,7 +417,7 @@ export function createCardgap(frame) {
       solution: { possible: result.possible, count: result.count, reason: result.reason },
     });
     log.flush();
-    frame.talkers.make.say(line);
+    frame.talkers.make.say(made.line);
   }
 
   /** 다 만든 판(공책에 남기거나 풀어 볼 판). 쌍의 수와 규칙만 정하니 늘 있다 */
