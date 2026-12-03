@@ -100,7 +100,7 @@ test('규칙 설명은 세 문장 안이다. 같은 수 두 장 사이에 그 �
   // 2단계(모두 되는 판)에는 "불가능해요" 단추와 도구가 없다
   assert.match(code, /const hasImpossible = \(round\) => round\.mode === 'made' \|\| rungOf\(round\.level\)\.mixesNo === true;/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 101);
+  assert.equal(guides.length, 102);
   const mine = guides[86];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^쌍의 수와 규칙을 정하면/);

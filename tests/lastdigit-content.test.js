@@ -51,11 +51,11 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="lastdigit-pad"', 'id="fold-pad"');
-const foot = part('id="lastdigit-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-lastdigit"', '<script');
-const tool = part('id="lastdigit-tool"', 'id="why"');
-const own = [part('id="lastdigit-title"', 'id="make-title"'), tool, part('id="lastdigit-board"', 'board-foot'), foot, pad, make].map(visibleText).join(' ');
+const pad = part('id="lastdigit-pad"', 'id="hatgame-pad"');
+const foot = part('id="lastdigit-count"', 'id="hatgame-count"');
+const make = part('id="make-lastdigit"', 'id="make-hatgame"');
+const tool = part('id="lastdigit-tool"', 'id="hatgame-tool"');
+const own = [part('id="lastdigit-title"', 'id="hatgame-title"'), tool, part('id="lastdigit-board"', 'id="hatgame-board"'), foot, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const lastWhy = `why[${T.why.length - 1}]`;
@@ -136,7 +136,7 @@ test('규칙 설명과 물음은 세 문장 안이다. 규칙은 컴퓨터가 �
   }
   for (const [key, text] of Object.entries(T.ask)) assert.ok(sentenceCount(fill(text, VALUES)) <= 2, key);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 101);
+  assert.equal(guides.length, 102);
   const mine = guides[100];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^끝자리나 요일을 고르고 곱할 수와 횟수를 정하면 물음이 만들어져요\./);
@@ -310,10 +310,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="lastdigit-title"') < html.indexOf('id="make-title"'));
   // 처음 화면의 카드에는 0과 1만으로 된 수가 없다(켜고 끄기의 검사)
   assert.doesNotMatch(visibleText(part('id="lastdigit-title"', '</section>')), /\d/);
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 구석으로 가는 말 다음)
-  assert.match(read('src/main.js'), /corner: createCorner\(frame\), lastdigit: createLastdigit\(frame\) \};/);
+  // 틀이 형식을 안다(구석으로 가는 말 다음)
+  assert.match(read('src/main.js'), /corner: createCorner\(frame\), lastdigit: createLastdigit\(frame\), /);
   assert.match(read('src/check-main.js'), /\['lastdigit', '끝자리의 되풀이'\]/);
-  assert.match(read('src/core/smaller.js'), /corner: smallerCorner, lastdigit: smallerLastdigit \};/);
+  assert.match(read('src/core/smaller.js'), /corner: smallerCorner, lastdigit: smallerLastdigit, /);
   assert.match(code, /smaller: \(round, turn\) => smallerLastdigit\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 시계와 스스로 넘어가는 것이 없다

@@ -135,6 +135,7 @@ function drawCounts() {
     ['riddles', '수수께끼 묶음'],
     ['corner', '구석으로 가는 말'],
     ['lastdigit', '끝자리의 되풀이'],
+    ['hatgame', '모자 게임'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

@@ -115,7 +115,7 @@ test('규칙 설명은 어떤 판에서도 세 문장 안이고, 가는 법과 �
   assert.match(T.rules.paint, /여기에 말을 놓은 사람이 이기는지 지는지 칠해요\.$/);
   assert.match(code, /const move = T\.rules\[board\.blocked\.length > 0 \? 'blocked' : 'move'\]\[board\.move\];/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 101);
+  assert.equal(guides.length, 102);
   const mine = guides[99];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 말이 가는 법을 고르고, 칸을 눌러 막거나 말을 놓아요\./);

@@ -110,7 +110,7 @@ test('규칙 설명은 세 문장 안이고, 판을 정하는 것, 먼저 이기
   assert.match(T.rules.wins, /이긴 판 수대로 나누자는 말이 나왔는데/);
   assert.match(code, /if \(board\.sides === 6\) return fill\(T\.rules\.die, values\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 101);
+  assert.equal(guides.length, 102);
   const mine = guides[96];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^먼저 이기면 끝나는 판 수와 그만둔 자리, 사탕 수를 정해요\./);

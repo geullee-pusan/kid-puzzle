@@ -120,7 +120,7 @@ test('규칙 설명은 세 문장 안이다. 붓는 통이 비거나 받는 통�
   // 안 되는 판이 섞이는 단계와 직접 만든 판에만 "불가능해요" 단추가 있다
   assert.match(code, /const hasImpossible = \(round\) => \['maybe', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 101);
+  assert.equal(guides.length, 102);
   const mine = guides[87];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판과 통의 크기, 만들 양을 정하면 선생님이 따져 봐요\./);
