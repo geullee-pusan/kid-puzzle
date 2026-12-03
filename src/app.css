@@ -36409,3 +36409,307 @@ button.dr-keeper:focus-visible {
   flex: 1;
   font-size: 24px;
 }
+
+/* ---- 구석으로 가는 말: 네모 칸들, 구석(금빛 바탕과 깃발), 빗금 칸, 말, 옮긴 길, 칠한 칸, 테두리 칸, 한 번에 가는 칸의 점, 그림 조각, 직접 만들기 ----
+   색만으로 알리지 않는다. 이기는 칸은 노란 바탕에 굵은 동그라미, 지는 칸은 파란 바탕에 네모다.
+   내가 옮긴 길은 빨간 굵은 실선, 선생님이 옮긴 길은 파란 굵은 점선이다. 빗금 칸은 회색 바탕에 빗금이다.
+   판은 칸 하나가 110픽셀을 넘지 않게 그린다(그림이 정한다). */
+.cn-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-area > .cn-board,
+.door-picture > .cn-board,
+#make-corner .board-area > .cn-board {
+  align-self: stretch;
+  height: auto;
+}
+
+.cn-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cn-board.live .cn-svg {
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.cn-fill {
+  fill: #f8f9fa;
+  stroke: #ced4da;
+  stroke-width: 3;
+}
+
+.cn-cell.goal .cn-fill {
+  fill: #fff3bf;
+  stroke: #e0a800;
+  stroke-width: 5;
+}
+
+.cn-cell.blocked .cn-fill {
+  fill: #ced4da;
+  stroke: #868e96;
+}
+
+.cn-hatch {
+  stroke: #495057;
+  stroke-width: 5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.cn-cell.win .cn-fill {
+  fill: #ffec99;
+}
+
+.cn-cell.lose .cn-fill {
+  fill: #d0ebff;
+}
+
+.cn-mark {
+  fill: none;
+  stroke-width: 8;
+}
+
+.cn-cell.win .cn-mark {
+  stroke: #e67700;
+}
+
+.cn-cell.lose .cn-mark {
+  stroke: #1971c2;
+}
+
+.cn-flag {
+  fill: #f08c00;
+  stroke: #7a4b00;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.cn-piece {
+  fill: #212529;
+  stroke: #ffffff;
+  stroke-width: 5;
+}
+
+.cn-piece-eye {
+  fill: #ffffff;
+}
+
+.cn-origin {
+  fill: none;
+  stroke: #495057;
+  stroke-width: 4;
+  stroke-dasharray: 6 6;
+}
+
+.cn-path {
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.cn-path.kid {
+  stroke: #e03131;
+}
+
+.cn-path.teacher {
+  stroke: #1971c2;
+  stroke-linecap: butt;
+  stroke-dasharray: 16 10;
+}
+
+.cn-step.kid {
+  fill: #e03131;
+}
+
+.cn-step.teacher {
+  fill: #1971c2;
+}
+
+.cn-dot {
+  fill: #2b8a3e;
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.cn-ring {
+  fill: none;
+  stroke: #f08c00;
+  stroke-dasharray: 12 8;
+}
+
+.cn-cut {
+  fill: none;
+  stroke: #c92a2a;
+  stroke-width: 5;
+  stroke-dasharray: 8 6;
+}
+
+.cn-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.cn-hit:focus-visible {
+  outline: none;
+  stroke: var(--gold);
+  stroke-width: 6;
+}
+
+/* 그림과 표시는 누르는 것을 가로막지 않는다(칸마다 보이지 않는 누르는 자리가 맨 위에 있다) */
+.cn-cell,
+.cn-flag,
+.cn-cut,
+.cn-ring,
+.cn-origin,
+.cn-path,
+.cn-step,
+.cn-dot,
+.cn-piece,
+.cn-piece-eye {
+  pointer-events: none;
+}
+
+.board-foot:has(> #corner-count:not([hidden])) {
+  justify-content: flex-end;
+}
+
+.cn-tool-note {
+  font-size: 18px;
+}
+
+/* 칠할 붓: 고른 붓은 굵은 테두리와 바탕 */
+.cn-brushes {
+  gap: 8px;
+}
+
+.cn-brush[aria-pressed='true'] {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.cn-brush.win[aria-pressed='true'] {
+  background: #ffec99;
+}
+
+.cn-brush.lose[aria-pressed='true'] {
+  background: #d0ebff;
+}
+
+#corner-paint-box,
+#corner-play-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#corner-paint-box[hidden],
+#corner-play-box[hidden] {
+  display: none;
+}
+
+/* 작은 그림(처음 화면, 만들기 목록, 판 고르기, 하던 판) */
+.menu-picture > .cn-board.small {
+  height: 76px;
+}
+
+.resume .cn-board.small {
+  width: 110px;
+  height: 70px;
+  margin: 0;
+}
+
+.level .cn-board.small {
+  width: 110px;
+  height: 72px;
+}
+
+.resume.note-picture .cn-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 그림 조각("왜 그럴까?", 풀이, 다시 보기, 직접 만들기의 선생님 그림) */
+.cn-card {
+  width: min(100%, 220px);
+}
+
+.cn-card > .cn-board {
+  height: 170px;
+}
+
+.cn-card.mid {
+  width: min(48%, 320px);
+}
+
+.cn-card.mid > .cn-board {
+  height: 240px;
+}
+
+.cn-card.big {
+  width: min(100%, 460px);
+}
+
+.cn-card.big > .cn-board {
+  height: 340px;
+}
+
+.cn-card .strip-note {
+  text-align: center;
+}
+
+/* 직접 만들기 */
+#corner-make-cols,
+#corner-make-rows {
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.cn-make-moves {
+  gap: 6px;
+}
+
+/* 칸을 누르면 할 일과 해 보기는 두 단추를 나란히 둔다 */
+.cn-make-taps,
+.cn-make-plays {
+  display: flex;
+  gap: 8px;
+}
+
+.cn-make-taps .btn,
+.cn-make-plays .btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.cn-make-picture .cn-card > .cn-board {
+  height: 130px;
+}
+
+.cn-make-moves .btn[aria-pressed='true'],
+.cn-make-taps .btn[aria-pressed='true'] {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+  border-color: var(--ink);
+  background: #fff3bf;
+  color: var(--ink);
+}
+
+#make-corner .choices {
+  gap: 8px;
+}
+
+.cn-make-picture {
+  display: flex;
+  justify-content: center;
+}

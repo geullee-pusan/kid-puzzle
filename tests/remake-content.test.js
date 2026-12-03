@@ -125,7 +125,7 @@ test('규칙 설명은 세 문장 안이다. 처음 두 조각의 이름과 "다
   assert.match(code, /const ruleLine = \(round\) => fill\(T\.rules\[ruleKey\(round\.board\)\], \{ face: originBy\(round\.board\) \}\);/);
   assert.match(visibleText(pad), /동그라미가 찍힌 조각은 꼭 써요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 99);
+  assert.equal(guides.length, 100);
   const mine = guides[90];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 누르거나 끌어서 한 덩어리로 이어진 10칸을 칠해요\./);

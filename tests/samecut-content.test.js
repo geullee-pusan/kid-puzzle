@@ -119,7 +119,7 @@ test('규칙 설명은 세 문장 안이다. 조각마다 한 덩이, 돌리거�
   assert.match(code, /const hasImpossible = \(round\) => \['maybe', 'tight', 'made'\]\.includes\(round\.mode\);/);
   assert.match(visibleText(pad), /조각을 고르고 칸을 누르거나 문지르면 그 조각에 들어가요\. 고른 조각의 칸을 다시 누르면 빠져요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 99);
+  assert.equal(guides.length, 100);
   const mine = guides[95];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^칸을 눌러 도형을 그리면/);

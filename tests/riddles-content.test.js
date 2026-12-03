@@ -50,10 +50,10 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="riddles-pad"', 'id="fold-pad"');
-const foot = part('id="riddles-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-riddles"', '<script');
-const own = [part('id="riddles-title"', 'id="make-title"'), part('id="riddles-board"', 'board-foot'), foot, pad, make].map(visibleText).join(' ');
+const pad = part('id="riddles-pad"', 'id="corner-pad"');
+const foot = part('id="riddles-count"', 'id="corner-count"');
+const make = part('id="make-riddles"', 'id="make-corner"');
+const own = [part('id="riddles-title"', 'id="corner-title"'), part('id="riddles-board"', 'id="corner-board"'), foot, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const lastWhy = `why[${T.why.length - 1}]`;
@@ -139,8 +139,8 @@ test('규칙 설명과 물음은 세 문장 안이다. 규칙은 세거나 계�
   }
   for (const [key, text] of Object.entries(T.riddles)) assert.ok(sentenceCount(fill(text, VALUES)) <= 3, key);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 99);
-  const mine = guides.at(-1);
+  assert.equal(guides.length, 100);
+  const mine = guides[98];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^틀을 고르고 수를 정하면 수수께끼가 만들어져요\./);
   assert.match(mine, /답이 ‘알 수 없어요’인 수수께끼도 만들 수 있을까요\?$/);
@@ -257,10 +257,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 직접 �
   // 카드는 삼각형 네 개 놓기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="fourtri-title"') < html.indexOf('id="riddles-title"'));
   assert.ok(html.indexOf('id="riddles-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 삼각형 네 개 놓기 다음)
-  assert.match(read('src/main.js'), /fourtri: createFourtri\(frame\), riddles: createRiddles\(frame\) \};/);
+  // 틀이 형식을 안다(삼각형 네 개 놓기 다음)
+  assert.match(read('src/main.js'), /fourtri: createFourtri\(frame\), riddles: createRiddles\(frame\), /);
   assert.match(read('src/check-main.js'), /\['riddles', '수수께끼 묶음'\]/);
-  assert.match(read('src/core/smaller.js'), /fourtri: smallerFourtri, riddles: smallerRiddles \};/);
+  assert.match(read('src/core/smaller.js'), /fourtri: smallerFourtri, riddles: smallerRiddles, /);
   assert.match(code, /smaller: \(round, turn\) => smallerRiddles\(\{ mode: round\.mode, board: round\.board, at: round\.at \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 시계와 스스로 넘어가는 것이 없다
