@@ -132,6 +132,7 @@ function drawCounts() {
     ['samecut', '격자 따라 똑같이 자르기'],
     ['stake', '끊긴 내기 나누기'],
     ['fourtri', '삼각형 네 개 놓기'],
+    ['riddles', '수수께끼 묶음'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

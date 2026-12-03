@@ -50,10 +50,10 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="fourtri-pad"', 'id="fold-pad"');
-const foot = part('id="fourtri-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-fourtri"', '<script');
-const own = [part('id="fourtri-title"', 'id="make-title"'), part('id="fourtri-tool"', 'id="why"'), part('id="fourtri-board"', 'board-foot'), foot, pad, make].map(visibleText).join(' ');
+const pad = part('id="fourtri-pad"', 'id="riddles-pad"');
+const foot = part('id="fourtri-count"', 'id="riddles-count"');
+const make = part('id="make-fourtri"', 'id="make-riddles"');
+const own = [part('id="fourtri-title"', 'id="riddles-title"'), part('id="fourtri-tool"', 'id="why"'), part('id="fourtri-board"', 'id="riddles-board"'), foot, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const lastWhy = `why[${T.why.length - 1}]`;
@@ -105,8 +105,8 @@ test('규칙 설명은 세 문장 안이고, 끌어다 놓기, 돌리기, 겹치
   for (const key of ['tilt', 'two', 'both']) assert.match(T.rules[key], /겹치거나 판 밖으로 나가게는 못 놓아요\./);
   assert.match(T.rules.guess, /^먼저 빈 곳이 몇 칸일지 짐작해요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 98);
-  const mine = guides.at(-1);
+  assert.equal(guides.length, 99);
+  const mine = guides[97];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^삼각형의 짧은 두 변을 정하면/);
   assert.match(mine, /빈 곳이 판의 절반보다 넓어지는 삼각형도 있을까요\?$/);
@@ -257,10 +257,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 카드는 끊긴 내기 나누기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="stake-title"') < html.indexOf('id="fourtri-title"'));
   assert.ok(html.indexOf('id="fourtri-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 끊긴 내기 나누기 다음)
-  assert.match(read('src/main.js'), /stake: createStake\(frame\), fourtri: createFourtri\(frame\) \};/);
+  // 틀이 형식을 안다(끊긴 내기 나누기 다음)
+  assert.match(read('src/main.js'), /stake: createStake\(frame\), fourtri: createFourtri\(frame\), /);
   assert.match(read('src/check-main.js'), /\['fourtri', '삼각형 네 개 놓기'\]/);
-  assert.match(read('src/core/smaller.js'), /stake: smallerStake, fourtri: smallerFourtri \};/);
+  assert.match(read('src/core/smaller.js'), /stake: smallerStake, fourtri: smallerFourtri, /);
   assert.match(code, /smaller: \(round, turn\) => smallerFourtri\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 시계와 스스로 넘어가는 것이 없다

@@ -114,7 +114,7 @@ test('규칙 설명은 세 문장 안이다. 놓는 법, 빈칸 없이 덮기, �
   assert.match(visibleText(pad), /같은 칸을 두 번 누르면 1×1이에요\./);
   assert.match(visibleText(pad), /1×2와 2×1처럼 돌려서 같아지는 것은 같은 조각이에요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 98);
+  assert.equal(guides.length, 99);
   const mine = guides[93];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 할 일을 고르면/);

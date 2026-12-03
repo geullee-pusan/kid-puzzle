@@ -35847,3 +35847,565 @@ button.dr-keeper:focus-visible {
   pointer-events: all;
   cursor: grab;
 }
+
+/* ---- 수수께끼 묶음: 수수께끼 자리 표시, 물음과 이야기 그림, 고른 것, 선생님이 해 본 그림(둥글게 선 사람들, 칸의 줄, 수 조각, 도미노 판)과 사실들, 고를 것의 단추, 작은 그림, 직접 만들기 ----
+   색만으로 알리지 않는다. 수수께끼 자리는 푼 것이 채운 동그라미, 지금 것이 굵은 테, 남은 것이 빈 동그라미다.
+   그림의 표시도 모양이 다르다: 켜진 불은 빛살, 꺼진 불은 점선 동그라미, 구슬은 동그라미와 네모, 돌은 검은 돌과 흰 돌, 홀수는 동그라미 테, 짝수는 네모 테,
+   될 수 있는 수는 아래 점, 홀수 번 악수한 사람은 겹 동그라미, 공 두 개는 네모 테, 못 받은 사람은 점선, 같은 모자가 만난 곳은 굵은 점선이다.
+   판에는 누르는 것이 없다. 고를 것은 오른쪽 칸의 큰 단추다. 이 형식의 이름은 rq-로 시작한다. */
+.rq-board {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.board-area > .rq-board {
+  align-self: center;
+  height: auto;
+  max-height: 100%;
+  overflow: auto;
+}
+
+/* 판이 칸보다 길면 줄여 그리지 않고 굴린다 */
+.rq-board > * {
+  flex: none;
+}
+
+.rq-dots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.rq-dot {
+  width: 26px;
+  height: 26px;
+  border: 3px solid #495057;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.rq-dot.done {
+  background: #495057;
+}
+
+.rq-dot.here {
+  border-width: 6px;
+  border-color: #1971c2;
+}
+
+.rq-card {
+  padding: 12px 16px;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.rq-title {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 19px;
+}
+
+.rq-ask-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rq-question {
+  flex: 1;
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.rq-ask-row > .rq-figure {
+  flex: none;
+  width: 150px;
+}
+
+/* 이야기 그림의 칸과 조각은 조금 넓게(칸이 너무 작아지지 않게) */
+.rq-ask-row > .rq-cells-box.small,
+.rq-ask-row > .rq-chips-box.small {
+  width: auto;
+  max-width: 42%;
+}
+
+.rq-ask-row .rq-cells,
+.rq-ask-row .rq-chips {
+  width: calc(var(--cols, 4) * 36px);
+  max-width: 100%;
+}
+
+.rq-played {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 3px dashed #1971c2;
+  border-radius: 14px;
+  background: #f8f9fa;
+}
+
+.rq-picked {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.rq-figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px 24px;
+}
+
+.rq-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  max-width: 100%;
+}
+
+.rq-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 둥근 그림 둘이 한 줄에 놓이게 */
+.rq-ring-box {
+  width: min(100%, 205px);
+}
+
+.rq-ring-box.small {
+  width: 140px;
+}
+
+/* 칸과 조각은 칸 수만큼 넓게(한 칸 46px쯤) */
+.rq-cells-box,
+.rq-chips-box {
+  width: min(100%, 620px);
+}
+
+.rq-cells,
+.rq-chips {
+  max-width: calc(var(--cols, 10) * 50px);
+  margin: 0 auto;
+}
+
+.rq-cells-box.small,
+.rq-chips-box.small {
+  width: 150px;
+}
+
+.rq-grid-box {
+  width: min(100%, 200px);
+}
+
+.rq-grid-box.small {
+  width: 130px;
+}
+
+.rq-note {
+  margin: 4px 0 0;
+  font-size: 18px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.rq-facts {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 20px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+/* 둥글게 선 사람들 */
+.rq-edge {
+  stroke: #868e96;
+  stroke-width: 2.5;
+}
+
+.rq-person {
+  fill: #fff4e6;
+  stroke: #343a40;
+  stroke-width: 3;
+}
+
+.rq-person.zero {
+  stroke-dasharray: 4 4;
+}
+
+.rq-person-n {
+  fill: #212529;
+  font-weight: 800;
+}
+
+.rq-odd-ring {
+  fill: none;
+  stroke: #c2255c;
+  stroke-width: 4;
+}
+
+.rq-two {
+  fill: none;
+  stroke: #2b8a3e;
+  stroke-width: 4;
+}
+
+.rq-arrow {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 3;
+}
+
+.rq-arrow-head {
+  fill: #1971c2;
+}
+
+.rq-clash {
+  stroke: #c92a2a;
+  stroke-width: 6;
+  stroke-dasharray: 8 6;
+}
+
+.rq-hat {
+  stroke: #343a40;
+  stroke-width: 2.5;
+}
+
+.rq-hat.round {
+  fill: #74c0fc;
+}
+
+.rq-hat.tri {
+  fill: #ffd43b;
+}
+
+/* 칸의 줄 */
+.rq-cell {
+  fill: #ffffff;
+  stroke: #adb5bd;
+  stroke-width: 2;
+}
+
+.rq-cell.ring {
+  stroke: #1971c2;
+  stroke-width: 4;
+}
+
+.rq-cell.pick {
+  stroke: #e8590c;
+  stroke-width: 4;
+  stroke-dasharray: 6 4;
+}
+
+.rq-cell-n {
+  fill: #212529;
+  font-weight: 700;
+}
+
+.rq-cell-n.small {
+  fill: #495057;
+  font-weight: 600;
+}
+
+.rq-bulb.on {
+  fill: #ffd43b;
+  stroke: #e67700;
+  stroke-width: 2.5;
+}
+
+.rq-ray {
+  stroke: #e67700;
+  stroke-width: 2.5;
+}
+
+.rq-bulb.off {
+  fill: #ffffff;
+  stroke: #495057;
+  stroke-width: 2.5;
+  stroke-dasharray: 3 3;
+}
+
+.rq-bead {
+  fill: #b197fc;
+  stroke: #5f3dc4;
+  stroke-width: 2.5;
+}
+
+.rq-river {
+  fill: none;
+  stroke: #74c0fc;
+  stroke-width: 3;
+}
+
+.rq-boat {
+  fill: #a9744f;
+  stroke: #5c3d24;
+  stroke-width: 2;
+}
+
+.rq-stone {
+  stroke: #212529;
+  stroke-width: 2.5;
+}
+
+.rq-stone.first {
+  fill: #212529;
+}
+
+.rq-stone.second {
+  fill: #ffffff;
+}
+
+.rq-glove {
+  fill: #ffc9c9;
+  stroke: #c92a2a;
+  stroke-width: 2;
+}
+
+.rq-glove.gone {
+  fill: none;
+  stroke: #868e96;
+  stroke-dasharray: 3 3;
+}
+
+.rq-ask,
+.rq-gap {
+  fill: #495057;
+  font-weight: 800;
+}
+
+.rq-odd-mark {
+  fill: none;
+  stroke: #c2255c;
+  stroke-width: 3;
+}
+
+.rq-even-mark {
+  fill: none;
+  stroke: #2b8a3e;
+  stroke-width: 3;
+}
+
+.rq-reach {
+  fill: #2b8a3e;
+}
+
+/* 수 조각 */
+.rq-chip {
+  fill: #ffffff;
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.rq-chip.odd {
+  fill: #fff0f6;
+  stroke: #c2255c;
+}
+
+.rq-chip.even {
+  fill: #ebfbee;
+  stroke: #2b8a3e;
+}
+
+.rq-chip.pocket {
+  fill: #fff3bf;
+  stroke: #a9744f;
+}
+
+.rq-pocket-tie {
+  fill: none;
+  stroke: #a9744f;
+  stroke-width: 3;
+}
+
+.rq-chip-n {
+  fill: #212529;
+  font-weight: 800;
+}
+
+.rq-pair {
+  fill: none;
+  stroke: #1971c2;
+  stroke-width: 3;
+}
+
+/* 도미노 판 */
+.rq-grid-cell {
+  fill: #ffffff;
+  stroke: #ced4da;
+  stroke-width: 2;
+}
+
+.rq-domino {
+  fill: #e7f5ff;
+  stroke: #1864ab;
+  stroke-width: 3;
+}
+
+.rq-domino-mid {
+  stroke: #1864ab;
+  stroke-width: 2;
+}
+
+/* 오른쪽 칸: 고를 것의 단추. 골라 본 것은 점선 테두리 */
+.rq-choices {
+  gap: 8px;
+}
+
+.rq-choice {
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.rq-choice.tried {
+  border-style: dashed;
+}
+
+.rq-choice[aria-pressed='true'] {
+  border-width: 5px;
+  border-color: #2b8a3e;
+}
+
+/* 종이(풀이, "왜 그럴까?")의 그림 카드 */
+.rq-sheet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 640px);
+}
+
+.rq-sheet-card > .rq-figures {
+  width: 100%;
+}
+
+.rq-sheet-card .strip-note {
+  text-align: center;
+}
+
+.rq-sheet-question {
+  font-size: 21px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+/* 작은 그림(처음 화면, 판 고르기, 하던 판, 공책, 만들기 목록) */
+.rq-board.small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rq-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rq-mini-card {
+  fill: #ffffff;
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.rq-mini-card.blank {
+  stroke-dasharray: 6 4;
+}
+
+.rq-mini-person {
+  fill: #fff4e6;
+  stroke: #343a40;
+  stroke-width: 2;
+}
+
+.rq-mini-chip {
+  fill: #fff0f6;
+  stroke: #c2255c;
+  stroke-width: 2.5;
+}
+
+.rq-mini-on {
+  fill: #ffd43b;
+  stroke: #e67700;
+  stroke-width: 2.5;
+}
+
+.rq-mini-off {
+  fill: #ffffff;
+  stroke: #495057;
+  stroke-width: 2.5;
+  stroke-dasharray: 3 3;
+}
+
+.rq-mini-ask {
+  fill: #495057;
+  font-weight: 800;
+}
+
+.rq-mini-done {
+  fill: #495057;
+}
+
+.rq-mini-todo {
+  fill: #ffffff;
+  stroke: #495057;
+  stroke-width: 2.5;
+}
+
+.door-picture > .rq-board.small {
+  align-self: stretch;
+  height: auto;
+}
+
+.resume .rq-board.small {
+  width: 110px;
+  height: 70px;
+  margin: 0;
+}
+
+.level .rq-board.small {
+  width: 110px;
+  height: 72px;
+}
+
+.menu-picture > .rq-board.small {
+  height: 76px;
+}
+
+.resume.note-picture .rq-board.small {
+  width: 100%;
+  height: 120px;
+}
+
+/* 직접 만들기 */
+#riddles-make-board {
+  max-width: 640px;
+}
+
+#make-riddles .choices {
+  gap: 8px;
+}
+
+.rq-kind-step strong {
+  font-size: 21px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.rq-tens .btn {
+  flex: 1;
+  font-size: 24px;
+}

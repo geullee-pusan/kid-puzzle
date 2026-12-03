@@ -1050,6 +1050,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="riddles-title">
+            <h2 id="riddles-title">수수께끼 묶음</h2>
+            <div class="door-picture"><div id="home-riddles-sample"></div></div>
+            <p id="home-riddles-ask" class="door-ask">세지 않고 생각만으로 답할 수 있을까요?</p>
+            <div class="door-foot">
+              <button id="home-riddles-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-riddles-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1362,6 +1372,9 @@
               </li>
               <li>
                 <button id="home-fourtri-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-fourtri-blank"></span></span><span class="menu-name">삼각형 네 개 놓기</span></button>
+              </li>
+              <li>
+                <button id="home-riddles-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-riddles-blank"></span></span><span class="menu-name">수수께끼 묶음</span></button>
               </li>
             </ul>
           </div>
@@ -1958,6 +1971,9 @@
             <!-- 삼각형 네 개 놓기: 왼쪽에 네모 판(칸 금과 판의 점), 오른쪽에 쟁반 네 칸(삼각형을 작게 그린다). 삼각형은 끌어다 놓고 누르면 돌아간다. 놓일 자리는 점선으로 보인다.
                  빈 곳이 정한 모양이 되면 빈 곳에 바탕이 깔린다. 끝나면 놓은 판들을 나란히 그린다. 그림은 src/ui/fourtri-board.js가 그린다 -->
             <div id="fourtri-board" class="ft-board" hidden></div>
+            <!-- 수수께끼 묶음: 위에 수수께끼 자리 표시(푼 것은 채운 동그라미, 지금 것은 굵은 테), 물음과 이야기 그림, 고른 뒤에는 선생님이 해 본 그림과 사실들.
+                 판에는 누르는 것이 없다. 그림은 src/ui/riddles-board.js가 그린다 -->
+            <div id="riddles-board" class="rq-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -2575,6 +2591,10 @@
             <span id="fourtri-count" class="count tile-count block-count" hidden>
               <span id="fourtri-status" class="tile-status" aria-live="polite"></span>
               <span id="fourtri-cells-line" class="ft-cells-line" hidden></span>
+            </span>
+            <!-- 수수께끼 묶음: 할 일 한 줄. 몇 번 골랐는지는 적지 않는다. 시계는 없다 -->
+            <span id="riddles-count" class="count tile-count block-count" hidden>
+              <span id="riddles-status" class="tile-status" aria-live="polite"></span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
             <!-- 도미노 가로세로: 윗줄에 누구 차례인지(선생님이 방금 놓았는지, 누가 놓을 곳이 없는지), 그 아래에 놓은 도미노와 남은 빈칸의 수 -->
@@ -4452,6 +4472,13 @@
             </div>
             <p id="fourtri-guess-line" class="pad-note best-line" hidden></p>
             <ul id="fourtri-done" class="ft-done" hidden></ul>
+          </div>
+          <!-- 수수께끼 묶음: 고를 것의 단추(글은 대본에서 채운다)와 "다음 수수께끼". 고른 것이 답과 달라도 다시 고를 수 있다 -->
+          <div id="riddles-pad" class="pad" hidden>
+            <h2>답 고르기</h2>
+            <p class="pad-note">세거나 계산하지 않고 생각해서 골라요.</p>
+            <div id="riddles-choices" class="choices rq-choices"></div>
+            <button id="riddles-next" class="btn good huge" type="button" hidden>다음 수수께끼</button>
           </div>
           <div id="fold-pad" class="pad" hidden>
             <div id="fold-fold-box" class="choices">
@@ -8863,6 +8890,40 @@
             <button id="fourtri-make-solve" class="btn primary huge" type="button">선생님, 놓아 보세요</button>
             <p id="fourtri-make-result" class="make-result" aria-live="polite"></p>
             <button id="fourtri-make-play" class="btn huge" type="button">내가 해 볼래요</button>
+          </div>
+        </section>
+      </main>
+
+      <main id="make-riddles" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>수수께끼의 틀</h2>
+          <div class="stepper rq-kind-step">
+            <button id="riddles-make-kind-less" class="btn" type="button" aria-label="앞의 틀로">−</button>
+            <strong id="riddles-make-kind"></strong>
+            <button id="riddles-make-kind-more" class="btn" type="button" aria-label="뒤의 틀로">＋</button>
+          </div>
+          <h2>수</h2>
+          <div class="stepper">
+            <button id="riddles-make-n-less" class="btn" type="button" aria-label="수를 하나 줄이기">−</button>
+            <strong id="riddles-make-n"></strong>
+            <button id="riddles-make-n-more" class="btn" type="button" aria-label="수를 하나 늘리기">＋</button>
+          </div>
+          <div class="stepper rq-tens">
+            <button id="riddles-make-n-less10" class="btn" type="button" aria-label="수를 열 줄이기">−10</button>
+            <button id="riddles-make-n-more10" class="btn" type="button" aria-label="수를 열 늘리기">＋10</button>
+          </div>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">틀을 고르고 수를 정하면 수수께끼가 만들어져요. 선생님이 끝까지 해 보고 답을 말해요. 답이 ‘알 수 없어요’인 수수께끼도 만들 수 있을까요?</p>
+          <div class="board-area"><div id="riddles-make-board" class="rq-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="riddles-make-solve" class="btn primary huge" type="button">선생님, 해 보세요</button>
+            <p id="riddles-make-result" class="make-result" aria-live="polite"></p>
+            <button id="riddles-make-play" class="btn huge" type="button">내가 풀어 볼래요</button>
           </div>
         </section>
       </main>
