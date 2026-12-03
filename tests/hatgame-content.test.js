@@ -51,11 +51,11 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="hatgame-pad"', 'id="fold-pad"');
-const foot = part('id="hatgame-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-hatgame"', '<script');
-const tool = part('id="hatgame-tool"', 'id="why"');
-const own = [part('id="hatgame-title"', 'id="make-title"'), tool, part('id="hatgame-board"', 'board-foot'), foot, pad, make].map(visibleText).join(' ');
+const pad = part('id="hatgame-pad"', 'id="lift-pad"');
+const foot = part('id="hatgame-count"', 'id="lift-count"');
+const make = part('id="make-hatgame"', 'id="make-lift"');
+const tool = part('id="hatgame-tool"', 'id="lift-tool"');
+const own = [part('id="hatgame-title"', 'id="lift-title"'), tool, part('id="hatgame-board"', 'id="lift-board"'), foot, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const lastWhy = `why[${T.why.length - 1}]`;
@@ -148,7 +148,7 @@ test('규칙 설명과 물음은 세 문장 안이다. 규칙은 남의 모자�
   assert.match(rule, /한 명이라도 맞게 말하고 잘못 말한 사람이 없으면 팀이 이겨요\.$/);
   for (const [key, text] of Object.entries(T.ask)) assert.ok(sentenceCount(fill(text, VALUES)) <= 2, key);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 102);
+  assert.equal(guides.length, 103);
   const mine = guides[101];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^친구 수와 표를 고르고 칸을 눌러 작전을 만들어요\./);
@@ -302,10 +302,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.ok(html.indexOf('id="hatgame-title"') < html.indexOf('id="make-title"'));
   // 처음 화면의 카드에는 수가 없다(켜고 끄기의 검사)
   assert.doesNotMatch(visibleText(part('id="hatgame-title"', '</section>')), /\d/);
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 끝자리의 되풀이 다음)
-  assert.match(read('src/main.js'), /lastdigit: createLastdigit\(frame\), hatgame: createHatgame\(frame\) \};/);
+  // 틀이 형식을 안다(끝자리의 되풀이 다음)
+  assert.match(read('src/main.js'), /lastdigit: createLastdigit\(frame\), hatgame: createHatgame\(frame\), /);
   assert.match(read('src/check-main.js'), /\['hatgame', '모자 게임'\]/);
-  assert.match(read('src/core/smaller.js'), /lastdigit: smallerLastdigit, hatgame: smallerHatgame \};/);
+  assert.match(read('src/core/smaller.js'), /lastdigit: smallerLastdigit, hatgame: smallerHatgame, /);
   assert.match(code, /smaller: \(round, turn\) => smallerHatgame\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   // 시계와 스스로 넘어가는 것이 없다

@@ -103,7 +103,7 @@ test('규칙 설명은 세 문장 안이고, 네 번째 변을 그으면 칸을 
   for (const key of ['order', 'made']) assert.match(T.rules[key], /먼저 그을지 나중에 그을지 골라요\.$/);
   assert.match(T.rules.best, /끝까지 따져서 그어요\.$/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 102);
+  assert.equal(guides.length, 103);
   const mine = guides[92];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기를 고르고, 두 점 사이를 눌러 처음부터 그어 둘 선을 그어요\./);

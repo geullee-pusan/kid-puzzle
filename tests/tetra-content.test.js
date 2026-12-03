@@ -120,7 +120,7 @@ test('규칙 설명은 세 문장 안이다. 덮이는 판에만 "불가능해�
   assert.match(code, /const hasImpossible = \(round\) => \['rect', 'mixed', 'tough', 'made'\]\.includes\(round\.mode\) && !round\.board\.swap;/);
   assert.match(code, /if \(round\.board\.swap\) return fill\(T\.rules\.swap, \{ face \}\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 102);
+  assert.equal(guides.length, 103);
   assert.ok(sentenceCount(guides[62]) <= 3, guides[62]);
   assert.match(guides[62], /^칸을 누르거나 끌어서 한 덩어리로 이어진 20칸을 칠해요\./);
   assert.match(guides[62], /안 덮이는 모양도 만들 수 있을까요\?$/);

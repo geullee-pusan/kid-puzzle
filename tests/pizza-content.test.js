@@ -132,7 +132,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있다. 직접 
   // 첫 단계의 규칙은 가장 많이 자르기다. 몇 조각까지 되는지는 말하지 않는다
   assert.doesNotMatch(T.rules.most, /\d/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 102);
+  assert.equal(guides.length, 103);
   const mine = guides[61];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^테두리의 두 점을 이어 피자를 일곱 번까지 잘라요\./);
