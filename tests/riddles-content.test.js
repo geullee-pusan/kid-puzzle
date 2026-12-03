@@ -139,7 +139,7 @@ test('규칙 설명과 물음은 세 문장 안이다. 규칙은 세거나 계�
   }
   for (const [key, text] of Object.entries(T.riddles)) assert.ok(sentenceCount(fill(text, VALUES)) <= 3, key);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 100);
+  assert.equal(guides.length, 101);
   const mine = guides[98];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^틀을 고르고 수를 정하면 수수께끼가 만들어져요\./);

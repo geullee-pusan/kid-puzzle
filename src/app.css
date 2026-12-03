@@ -36713,3 +36713,450 @@ button.dr-keeper:focus-visible {
   display: flex;
   justify-content: center;
 }
+
+/* ---- 끝자리의 되풀이: 물음, 곱해 가는 칸의 줄(곱한 횟수, 줄마다의 끝자리나 요일, 아직 적지 않은 칸), 마디 괄호, 지금까지 곱한 수,
+   고른 뒤의 사실들과 물은 칸까지 마디로 늘어놓은 그림, 고를 것의 단추, 작은 그림, 직접 만들기 ----
+   색만으로 알리지 않는다. 아직 적지 않은 칸은 점선 칸, 물은 칸은 겹 테두리, 덜 찬 마디는 점선 괄호, 골라 본 단추는 점선 테두리다.
+   판에는 누르는 것이 없다. 누르는 단추는 오른쪽 칸에 있다. 이 형식의 이름은 ld-로 시작한다. */
+.ld-board {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.board-area > .ld-board {
+  align-self: center;
+  height: auto;
+  max-height: 100%;
+  overflow: auto;
+}
+
+/* 판이 칸보다 길면 줄여 그리지 않고 굴린다 */
+.ld-board > * {
+  flex: none;
+}
+
+.ld-card {
+  padding: 12px 16px;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.ld-question {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.ld-work {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 칸의 줄: 맨 앞은 줄의 이름, 그 뒤로 칸 열두 개까지 */
+.ld-strip-caption {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ld-strip {
+  display: grid;
+  grid-template-columns: auto repeat(var(--cols), minmax(0, 1fr));
+  column-gap: 3px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.ld-head-label,
+.ld-row-label {
+  padding-right: 6px;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ld-row-label {
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.ld-head {
+  color: var(--muted);
+  font-size: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ld-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 46px;
+  border: 2px solid #495057;
+  border-radius: 8px;
+  background: #fff9db;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 요일은 한 글자라도 숫자보다 넓다 */
+.ld-cell.day {
+  font-size: 19px;
+}
+
+/* 아직 적지 않은 칸: 점선 */
+.ld-cell.empty {
+  border-style: dashed;
+  border-color: #adb5bd;
+  background: #ffffff;
+}
+
+/* 물은 칸: 겹 테두리 */
+.ld-cell.target {
+  border: 5px double #1971c2;
+  background: #e7f5ff;
+}
+
+/* 마디 괄호: 칸의 줄 아래에 마디마다 한 괄호. 다 찬 마디는 실선, 덜 찬 마디는 점선 */
+.ld-mark-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: 3px;
+  height: 14px;
+  margin-top: -2px;
+}
+
+.ld-mark {
+  border: 4px solid #2b8a3e;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+}
+
+.ld-mark.part {
+  border-style: dashed;
+}
+
+.ld-mark-notes {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.ld-nows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.ld-now {
+  min-width: 0;
+}
+
+.ld-now-label,
+.ld-long {
+  margin: 0;
+  font-size: 19px;
+}
+
+.ld-now-label {
+  color: var(--muted);
+}
+
+.ld-long {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* 곱한 수: 네 자리 덩어리와 그 밑의 만, 억, 조. 덩어리 사이에서만 줄을 바꾼다 */
+.ld-number {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.45em;
+  row-gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-chunk {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.ld-digits {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ld-unit {
+  min-height: 22px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.ld-played {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ld-picked {
+  margin: 0;
+  color: var(--muted);
+  font-size: 19px;
+}
+
+.ld-facts {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.ld-layouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+/* 물은 칸까지 마디로 늘어놓은 그림: 한 줄에 마디 하나(칸 범위와 값들). 건너뛴 마디는 한 줄 글 */
+.ld-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ld-layout-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.ld-block {
+  display: grid;
+  grid-template-columns: 96px repeat(var(--cols), 46px);
+  column-gap: 4px;
+  align-items: center;
+}
+
+.ld-range {
+  color: var(--muted);
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.ld-block .ld-cell {
+  height: 40px;
+  font-size: 22px;
+}
+
+.ld-block.part .ld-cell {
+  border-style: dashed;
+}
+
+.ld-block.part .ld-cell.target {
+  border-style: double;
+}
+
+.ld-block.skip {
+  display: block;
+}
+
+.ld-skip {
+  display: block;
+  padding-left: 100px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.ld-skip::before {
+  content: '⋮ ';
+}
+
+/* 앞자리와 끝자리를 나누어 곱하기("왜 그럴까?") */
+.ld-split {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-split-row {
+  margin: 0;
+}
+
+.ld-split-last {
+  padding: 0 4px;
+  border: 3px solid #1971c2;
+  border-radius: 6px;
+}
+
+/* 끝 장의 적는 꼴 */
+.ld-power {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ld-power-sign {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.ld-power-times {
+  font-size: 24px;
+}
+
+/* 오른쪽 칸: 끝자리 단추(다섯씩 두 줄)와 요일 단추(넷과 셋). 골라 본 것은 점선 테두리 */
+.ld-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.ld-keys.days {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ld-key {
+  min-height: 56px;
+}
+
+.ld-day {
+  min-height: 56px;
+  padding: 4px;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.ld-key.tried,
+.ld-day.tried {
+  border: 3px dashed #495057;
+}
+
+.ld-key[aria-pressed='true'],
+.ld-day[aria-pressed='true'] {
+  border-width: 5px;
+  border-color: #2b8a3e;
+}
+
+/* 종이(풀이, "왜 그럴까?")의 그림 카드 */
+.ld-sheet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 680px);
+}
+
+/* 작은 그림(처음 화면, 판 고르기, 하던 판, 공책, 만들기 목록) */
+.ld-mini-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ld-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.door-picture > .ld-mini-box {
+  align-self: stretch;
+  height: auto;
+}
+
+.resume .ld-mini-box {
+  width: 110px;
+  height: 70px;
+  margin: 0;
+}
+
+.level .ld-mini-box {
+  width: 110px;
+  height: 72px;
+}
+
+.menu-picture > .ld-mini-box {
+  height: 76px;
+}
+
+.resume.note-picture .ld-mini-box {
+  width: 100%;
+  height: 120px;
+}
+
+.ld-mini-cell {
+  fill: #fff9db;
+  stroke: #495057;
+  stroke-width: 2;
+}
+
+.ld-mini-cell.empty {
+  fill: #ffffff;
+  stroke-dasharray: 5 4;
+}
+
+.ld-mini-cell.ask {
+  fill: #e7f5ff;
+  stroke: #1971c2;
+  stroke-width: 4;
+}
+
+.ld-mini-text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+/* 직접 만들기 */
+#make-lastdigit .choices {
+  gap: 8px;
+}
+
+.ld-make-asks {
+  display: flex;
+  gap: 8px;
+}
+
+.ld-make-asks .btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.ld-make-asks .btn[aria-pressed='true'] {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+  border-color: var(--ink);
+  background: #fff3bf;
+  color: var(--ink);
+}
+
+.ld-tens .btn {
+  flex: 1;
+  font-size: 24px;
+}
+
+#make-lastdigit .ld-board.small {
+  max-width: 640px;
+}

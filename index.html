@@ -1070,6 +1070,16 @@
             </div>
           </section>
 
+          <section class="panel door" aria-labelledby="lastdigit-title">
+            <h2 id="lastdigit-title">끝자리의 되풀이</h2>
+            <div class="door-picture"><div id="home-lastdigit-sample"></div></div>
+            <p id="home-lastdigit-ask" class="door-ask">자꾸 곱하면 끝자리는 어떻게 될까요?</p>
+            <div class="door-foot">
+              <button id="home-lastdigit-play" class="btn primary" type="button">해 보기</button>
+              <button id="home-lastdigit-pick" class="btn" type="button">판 고르기</button>
+            </div>
+          </section>
+
           <!-- 퍼즐 만들기: 맨 뒤에 둔다. 단추 하나를 누르면 어느 형식으로 만들지 고르는 목록이 나온다 -->
           <section class="panel door door-make" aria-labelledby="make-title">
             <h2 id="make-title">퍼즐 만들기</h2>
@@ -1389,6 +1399,9 @@
               <li>
                 <button id="home-corner-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-corner-blank"></span></span><span class="menu-name">구석으로 가는 말</span></button>
               </li>
+              <li>
+                <button id="home-lastdigit-make" class="menu-item" type="button"><span class="menu-picture"><span id="home-lastdigit-blank"></span></span><span class="menu-name">끝자리의 되풀이</span></button>
+              </li>
             </ul>
           </div>
         </section>
@@ -1664,6 +1677,9 @@
           <!-- 구석으로 가는 말: 칸에서 한 번에 갈 수 있는 칸에 점을 찍는 도구(두는 판은 말이 있는 칸, 칠하는 판은 켠 뒤에 누른 칸). 어느 칸이 이기는 칸인지는 말하지 않는다.
                처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
           <button id="corner-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
+          <!-- 끝자리의 되풀이: 처음 끝자리(요일 판은 처음 요일)가 다시 나왔으면 칸의 줄을 되풀이 마디로 나누고 다 찬 마디의 수를 적는 도구. 물은 칸의 값은 말하지 않는다.
+               처음 켜면 힌트 하나로 센다. 단추 글은 대본에서 받는다 -->
+          <button id="lastdigit-tool" class="btn wide" type="button" aria-pressed="false" hidden></button>
           <button id="why" class="btn wide" type="button" hidden>왜 그럴까?</button>
         </section>
 
@@ -1993,6 +2009,9 @@
             <!-- 구석으로 가는 말: 네모 칸들과 구석의 깃발, 빗금 칸, 말, 옮긴 길, 칠한 칸(이기는 칸은 동그라미, 지는 칸은 네모). 칸을 누르면 말이 가거나 칠해진다.
                  그림은 src/ui/corner-board.js가 그린다 -->
             <div id="corner-board" hidden></div>
+            <!-- 끝자리의 되풀이: 물음, 곱해 가는 칸의 줄(곱한 횟수와 끝자리나 요일, 아직 적지 않은 칸은 점선), 마디 괄호(도구), 지금까지 곱한 수,
+                 고른 뒤에는 끝까지 곱한 사실과 물은 칸까지 마디로 늘어놓은 그림. 판에는 누르는 것이 없다. 그림은 src/ui/lastdigit-board.js가 그린다 -->
+            <div id="lastdigit-board" class="ld-board" hidden></div>
           </div>
           <div class="board-foot">
             <!-- 조각 가짓수 찾기: 할 일 한 줄. 겹쳐 보는 동안에는 "한 번 더 보기"와 "모눈으로". 찾은 수와 올려놓은 수는 적지 않는다 -->
@@ -2623,6 +2642,10 @@
                 <span id="corner-left-line" hidden>칠할 칸 <strong id="corner-left">0</strong>개</span>
               </span>
               <span id="corner-tool-note" class="cn-tool-note" hidden>작은 점은 그 칸에서 한 번에 갈 수 있는 칸이에요</span>
+            </span>
+            <!-- 끝자리의 되풀이: 할 일 한 줄. 고른 횟수와 곱한 횟수는 적지 않는다(곱한 횟수는 칸의 줄에 보인다). 시계는 없다 -->
+            <span id="lastdigit-count" class="count tile-count block-count" hidden>
+              <span id="lastdigit-status" class="tile-status" aria-live="polite"></span>
             </span>
             <!-- 접히는 모양 가리기: 할 일 한 줄과 "펼치기"(또는 "다시 접기", 주사위는 "떼어 보기"와 "다시 쌓기"). 몇 번 돌려 보았는지는 적지 않는다 -->
             <!-- 도미노 가로세로: 윗줄에 누구 차례인지(선생님이 방금 놓았는지, 누가 놓을 곳이 없는지), 그 아래에 놓은 도미노와 남은 빈칸의 수 -->
@@ -4534,6 +4557,15 @@
               <p class="pad-note">같은 붓으로 칠한 칸을 다시 누르면 지워져요.</p>
               <button id="corner-check" class="btn good huge" type="button">다 칠했어요</button>
             </div>
+          </div>
+          <!-- 끝자리의 되풀이: "한 번 더 곱해 보기"와 고를 것(끝자리 0~9나 요일 일곱. 단추는 판마다 새로 만든다). 고른 것이 답과 달라도 다시 고를 수 있다 -->
+          <div id="lastdigit-pad" class="pad" hidden>
+            <h2>칸 채우기</h2>
+            <button id="lastdigit-more" class="btn primary huge" type="button">한 번 더 곱해 보기</button>
+            <p class="pad-note">컴퓨터가 곱해서 칸에 적어요. 칸은 열두 칸까지, 물은 칸 바로 앞까지만 적어요.</p>
+            <h2>답 고르기</h2>
+            <div id="lastdigit-keys" class="ld-keys"></div>
+            <p class="pad-note">다 곱하지 않아도 칸을 보고 짐작해서 골라요.</p>
           </div>
           <div id="fold-pad" class="pad" hidden>
             <div id="fold-fold-box" class="choices">
@@ -9036,9 +9068,53 @@
           </div>
         </section>
       </main>
-    </section>
 
-    <script type="module" src="/src/main.js"></script>      </main>
+      <main id="make-lastdigit" class="play-grid make-grid" hidden>
+        <section class="side options" aria-label="판 정하기">
+          <h2>물을 것</h2>
+          <div class="ld-make-asks">
+            <button id="lastdigit-make-ask-digit" class="btn" type="button" aria-pressed="true">끝자리</button>
+            <button id="lastdigit-make-ask-week" class="btn" type="button" aria-pressed="false">요일</button>
+          </div>
+          <h2>곱할 수</h2>
+          <div class="stepper">
+            <button id="lastdigit-make-base-less" class="btn" type="button" aria-label="곱할 수를 하나 줄이기">−</button>
+            <strong id="lastdigit-make-base"></strong>
+            <button id="lastdigit-make-base-more" class="btn" type="button" aria-label="곱할 수를 하나 늘리기">＋</button>
+          </div>
+          <div class="stepper ld-tens">
+            <button id="lastdigit-make-base-less10" class="btn" type="button" aria-label="곱할 수를 열 줄이기">−10</button>
+            <button id="lastdigit-make-base-more10" class="btn" type="button" aria-label="곱할 수를 열 늘리기">＋10</button>
+          </div>
+          <h2>곱할 횟수</h2>
+          <div class="stepper">
+            <button id="lastdigit-make-times-less" class="btn" type="button" aria-label="횟수를 하나 줄이기">−</button>
+            <strong id="lastdigit-make-times"></strong>
+            <button id="lastdigit-make-times-more" class="btn" type="button" aria-label="횟수를 하나 늘리기">＋</button>
+          </div>
+          <div class="stepper ld-tens">
+            <button id="lastdigit-make-times-less10" class="btn" type="button" aria-label="횟수를 열 줄이기">−10</button>
+            <button id="lastdigit-make-times-more10" class="btn" type="button" aria-label="횟수를 열 늘리기">＋10</button>
+          </div>
+          <div class="stepper ld-tens">
+            <button id="lastdigit-make-times-less100" class="btn" type="button" aria-label="횟수를 백 줄이기">−100</button>
+            <button id="lastdigit-make-times-more100" class="btn" type="button" aria-label="횟수를 백 늘리기">＋100</button>
+          </div>
+        </section>
+
+        <section class="table" aria-label="만드는 판">
+          <p class="rule">끝자리나 요일을 고르고 곱할 수와 횟수를 정하면 물음이 만들어져요. 선생님이 되풀이를 찾아 짐작하고, 컴퓨터가 끝까지 곱해서 맞춰 봐요. 되풀이하는 칸이 가장 많은 수는 무엇일까요?</p>
+          <div class="board-area"><div id="lastdigit-make-board" class="ld-board"></div></div>
+        </section>
+
+        <section class="answer" aria-label="확인하기">
+          <div class="choices">
+            <button id="lastdigit-make-solve" class="btn primary huge" type="button">선생님, 짐작해 보세요</button>
+            <p id="lastdigit-make-result" class="make-result" aria-live="polite"></p>
+            <button id="lastdigit-make-play" class="btn huge" type="button">내가 풀어 볼래요</button>
+          </div>
+        </section>
+      </main>
     </section>
 
     <script type="module" src="/src/main.js"></script>

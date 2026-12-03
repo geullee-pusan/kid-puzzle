@@ -110,7 +110,7 @@ test('규칙 설명은 세 문장 안이다. 어떤 정사각형을 세는지 �
   assert.match(T.kinds.plain, /반듯한 정사각형만 세요\.$/);
   assert.match(T.kinds.tilt, /비스듬한 정사각형도 세요\.$/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 100);
+  assert.equal(guides.length, 101);
   const mine = guides[88];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 셀 정사각형, 빠진 자리를 정하면/);

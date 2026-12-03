@@ -105,7 +105,7 @@ test('규칙 설명은 세 문장 안이고, 끌어다 놓기, 돌리기, 겹치
   for (const key of ['tilt', 'two', 'both']) assert.match(T.rules[key], /겹치거나 판 밖으로 나가게는 못 놓아요\./);
   assert.match(T.rules.guess, /^먼저 빈 곳이 몇 칸일지 짐작해요\./);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 100);
+  assert.equal(guides.length, 101);
   const mine = guides[97];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^삼각형의 짧은 두 변을 정하면/);

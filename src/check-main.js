@@ -134,6 +134,7 @@ function drawCounts() {
     ['fourtri', '삼각형 네 개 놓기'],
     ['riddles', '수수께끼 묶음'],
     ['corner', '구석으로 가는 말'],
+    ['lastdigit', '끝자리의 되풀이'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

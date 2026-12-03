@@ -50,11 +50,11 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="corner-pad"', 'id="fold-pad"');
-const count = part('id="corner-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-corner"', '<script');
+const pad = part('id="corner-pad"', 'id="lastdigit-pad"');
+const count = part('id="corner-count"', 'id="lastdigit-count"');
+const make = part('id="make-corner"', 'id="make-lastdigit"');
 const after = part('id="corner-swap"', '</div>');
-const own = [part('id="corner-title"', 'id="make-title"'), part('id="corner-tool"', 'id="why"'), part('id="corner-board"', 'board-foot'), count, pad, after, make].map(visibleText).join(' ');
+const own = [part('id="corner-title"', 'id="lastdigit-title"'), part('id="corner-tool"', 'id="lastdigit-tool"'), part('id="corner-board"', 'id="lastdigit-board"'), count, pad, after, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 /** 마지막 "왜 그럴까?" 장(이름을 붙이는 곳) */
@@ -115,8 +115,8 @@ test('규칙 설명은 어떤 판에서도 세 문장 안이고, 가는 법과 �
   assert.match(T.rules.paint, /여기에 말을 놓은 사람이 이기는지 지는지 칠해요\.$/);
   assert.match(code, /const move = T\.rules\[board\.blocked\.length > 0 \? 'blocked' : 'move'\]\[board\.move\];/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 100);
-  const mine = guides.at(-1);
+  assert.equal(guides.length, 101);
+  const mine = guides[99];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^판의 크기와 말이 가는 법을 고르고, 칸을 눌러 막거나 말을 놓아요\./);
   assert.match(mine, /나중에 옮기는 쪽이 이기는 판을 만들 수 있을까요\?$/);
@@ -270,7 +270,7 @@ test('한 번에 가는 칸 보기: 점만 찍고 어느 칸이 이기는 칸인
   assert.match(code, /hintsOpened: round\.hintsOpened \+ \(round\.toolShown \? 1 : 0\),/);
   assert.match(code, /if \(round\.toolOn\) \{\s*round\.toolShown = true;/);
   assert.match(code, /\$\('corner-tool'\)\.disabled = !playing \|\| \(!paint && !ready\(round\)\);/);
-  assert.match(part('id="corner-tool"', 'id="why"'), /id="corner-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
+  assert.match(part('id="corner-tool"', 'id="lastdigit-tool"'), /id="corner-tool" class="btn wide" type="button" aria-pressed="false" hidden><\/button>/);
   assert.match(count, /작은 점은 그 칸에서 한 번에 갈 수 있는 칸이에요/);
   assert.doesNotMatch(count, /이기는|지는/);
   for (const name of readdirSync(resolve(ROOT, 'src/content')).filter((file) => file.endsWith('.json') && file !== 'corner.json')) {
@@ -307,10 +307,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 카드는 수수께끼 묶음 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="riddles-title"') < html.indexOf('id="corner-title"'));
   assert.ok(html.indexOf('id="corner-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 수수께끼 묶음 다음)
-  assert.match(read('src/main.js'), /riddles: createRiddles\(frame\), corner: createCorner\(frame\) \};/);
+  // 틀이 형식을 안다(수수께끼 묶음 다음)
+  assert.match(read('src/main.js'), /riddles: createRiddles\(frame\), corner: createCorner\(frame\), /);
   assert.match(read('src/check-main.js'), /\['corner', '구석으로 가는 말'\]/);
-  assert.match(read('src/core/smaller.js'), /riddles: smallerRiddles, corner: smallerCorner \};/);
+  assert.match(read('src/core/smaller.js'), /riddles: smallerRiddles, corner: smallerCorner, /);
   assert.match(code, /smaller: \(round, turn\) => smallerCorner\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
