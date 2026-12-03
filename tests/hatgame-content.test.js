@@ -148,7 +148,7 @@ test('규칙 설명과 물음은 세 문장 안이다. 규칙은 남의 모자�
   assert.match(rule, /한 명이라도 맞게 말하고 잘못 말한 사람이 없으면 팀이 이겨요\.$/);
   for (const [key, text] of Object.entries(T.ask)) assert.ok(sentenceCount(fill(text, VALUES)) <= 2, key);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 103);
+  assert.equal(guides.length, 104);
   const mine = guides[101];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^친구 수와 표를 고르고 칸을 눌러 작전을 만들어요\./);

@@ -37980,3 +37980,514 @@ button.lf-room:focus-visible {
 #make-lift .side h2 {
   margin-top: 4px;
 }
+
+/* ---- 어림 수수께끼: 수수께끼 자리 표시, 물음과 고른 것, 컴퓨터가 해 본 실험(울타리, 종이 더미와 높이의 줄, 단위의 띠, 쌀알의 판, 연못)과 사실 줄,
+   고를 것의 단추와 실험 단추, 종이의 카드와 표, 작은 그림, 직접 만들기 ----
+   색만으로 알리지 않는다. 수수께끼 자리는 푼 것이 채운 동그라미, 지금 것이 굵은 테다. 모서리의 조각은 굵은 점선, 지난 높이는 네모 표시와 글,
+   종이 더미의 자리는 세모 표시와 글, 놓인 칸과 덮인 칸은 안의 점, 지금 칸과 지금 단위는 굵은 테두리다. 판에는 누르는 것이 없다. 이름은 gb-로 시작한다. */
+.gb-board {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.board-area > .gb-board {
+  align-self: center;
+  height: auto;
+  max-height: 100%;
+  overflow: auto;
+}
+
+/* 판이 칸보다 길면 줄여 그리지 않고 굴린다 */
+.gb-board > * {
+  flex: none;
+}
+
+.gb-dots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.gb-dot-mark {
+  width: 26px;
+  height: 26px;
+  border: 3px solid #495057;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.gb-dot-mark.done {
+  background: #495057;
+}
+
+.gb-dot-mark.here {
+  border-width: 6px;
+  border-color: #1971c2;
+}
+
+.gb-card {
+  padding: 12px 16px;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.gb-title {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 19px;
+}
+
+.gb-question {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.gb-picked {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* 실험: 점선 테두리 안에 그림과 사실 줄 */
+.gb-panel {
+  padding: 10px 14px;
+  border: 3px dashed #1971c2;
+  border-radius: 14px;
+  background: #f8f9fa;
+}
+
+.gb-panel-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.gb-panel-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.gb-facts {
+  flex: 1 1 220px;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 20px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+/* 울타리 */
+.gb-fence-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.gb-fence {
+  display: block;
+  width: 180px;
+  height: 180px;
+}
+
+.gb-field {
+  fill: #ebfbee;
+}
+
+.gb-old {
+  fill: none;
+  stroke: #868e96;
+  stroke-width: 4;
+}
+
+.gb-new {
+  stroke: #343a40;
+  stroke-width: 5;
+}
+
+.gb-piece {
+  stroke: #e8590c;
+  stroke-width: 9;
+  stroke-dasharray: 6 3;
+}
+
+.gb-gap {
+  stroke: #1971c2;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.gb-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 18px;
+}
+
+.gb-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gb-swatch {
+  display: inline-block;
+  width: 30px;
+  height: 0;
+  border-top: 4px solid #868e96;
+}
+
+.gb-swatch.gb-key-new {
+  border-top: 5px solid #343a40;
+}
+
+.gb-swatch.gb-key-piece {
+  border-top: 8px dashed #e8590c;
+}
+
+/* 종이 더미: 높이와 거리의 줄(높은 것이 위) */
+.gb-marks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 250px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gb-mark {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 8px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-size: 18px;
+  word-break: keep-all;
+}
+
+.gb-mark.passed {
+  background: #e7f5ff;
+  font-weight: 700;
+}
+
+.gb-mark-tag {
+  flex: none;
+}
+
+.gb-stack {
+  border: 3px solid #e8590c;
+  background: #fff4e6;
+  font-weight: 800;
+}
+
+/* 단위의 띠 */
+.gb-units {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gb-unit {
+  min-width: 52px;
+  padding: 8px 6px;
+  border: 2px dashed #adb5bd;
+  border-radius: 10px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.gb-unit.done {
+  border-style: solid;
+  border-color: #495057;
+  font-weight: 700;
+}
+
+.gb-unit.here {
+  border: 4px solid #1971c2;
+  background: #e7f5ff;
+  font-weight: 800;
+}
+
+/* 쌀알의 판과 연못: 8 × 8 칸 */
+.gb-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 26px);
+  grid-auto-rows: 26px;
+  gap: 2px;
+  padding: 4px;
+  border: 3px solid #495057;
+  border-radius: 8px;
+}
+
+.gb-pond {
+  background: #d0ebff;
+}
+
+.gb-cell {
+  position: relative;
+  border: 1px solid #adb5bd;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.gb-pond .gb-cell {
+  background: #e7f5ff;
+}
+
+.gb-cell.on {
+  background: #ffe8cc;
+}
+
+.gb-pond .gb-cell.on {
+  background: #8ce99a;
+}
+
+.gb-cell.here {
+  border: 3px solid #1971c2;
+}
+
+.gb-dot {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #495057;
+}
+
+.gb-speck {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2b8a3e;
+}
+
+/* 오른쪽 칸: 고를 것의 단추(골라 본 것은 점선 테두리, 답과 같은 것은 굵은 초록 테두리)와 실험 단추 */
+.gb-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gb-choice {
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.gb-choice.tried {
+  border-style: dashed;
+}
+
+.gb-choice[aria-pressed='true'] {
+  border-width: 5px;
+  border-color: #2b8a3e;
+}
+
+.gb-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gb-steps .btn {
+  flex: 1 1 120px;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* 고를 것의 줄(직접 만들기와 풀이): 선생님이 고른 것은 굵은 테두리와 글 */
+.gb-options-title {
+  margin: 0 0 6px;
+  font-size: 19px;
+  color: var(--muted);
+}
+
+.gb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gb-chip {
+  padding: 6px 12px;
+  border: 2px dashed #adb5bd;
+  border-radius: 10px;
+  font-size: 19px;
+  word-break: keep-all;
+}
+
+.gb-chip.marked {
+  border: 4px solid #2b8a3e;
+  font-weight: 700;
+}
+
+.gb-chip-mark {
+  display: block;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+/* 종이(풀이, "왜 그럴까?")의 카드와 표 */
+.gb-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 680px);
+}
+
+.gb-sheet-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px 20px;
+  width: 100%;
+}
+
+.gb-sheet .strip-note {
+  text-align: center;
+}
+
+.gb-table {
+  border-collapse: collapse;
+  font-size: 19px;
+}
+
+.gb-table th,
+.gb-table td {
+  padding: 4px 10px;
+  border: 2px solid #ced4da;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.gb-pond-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 130px;
+}
+
+.gb-pond-day .gb-grid {
+  grid-template-columns: repeat(8, 14px);
+  grid-auto-rows: 14px;
+  gap: 1px;
+}
+
+.gb-pond-day .gb-dot {
+  width: 5px;
+  height: 5px;
+}
+
+.gb-pond-note {
+  margin: 0;
+  font-size: 18px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* 작은 그림(처음 화면, 판 고르기, 하던 판, 공책, 만들기 목록) */
+.gb-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.gb-mini-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gb-mini-box {
+  fill: #f8f9fa;
+  stroke: #495057;
+  stroke-width: 3;
+}
+
+.gb-mini-head {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.gb-mini-line {
+  fill: var(--muted);
+  font-weight: 700;
+}
+
+.gb-mini-done {
+  fill: #495057;
+}
+
+.gb-mini-todo {
+  fill: #ffffff;
+  stroke: #495057;
+  stroke-width: 2.5;
+}
+
+.door-picture > #home-guessbig-sample {
+  height: 100%;
+}
+
+.resume .gb-mini {
+  width: 110px;
+  height: 70px;
+}
+
+.level .gb-mini {
+  width: 120px;
+  height: 66px;
+}
+
+.menu-picture .gb-mini {
+  height: 76px;
+}
+
+.resume.note-picture .gb-mini {
+  width: 100%;
+  height: 120px;
+}
+
+/* 직접 만들기 */
+#guessbig-make-board {
+  max-width: 640px;
+}
+
+#make-guessbig .choices {
+  gap: 8px;
+}
+
+.gb-kind-step strong,
+.gb-n-step strong {
+  font-size: 21px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.gb-tens .btn {
+  flex: 1;
+  font-size: 24px;
+}

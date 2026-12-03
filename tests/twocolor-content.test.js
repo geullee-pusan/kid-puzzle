@@ -134,7 +134,7 @@ test('규칙 설명은 세 문장 안이다. 누르면 색이 바뀌고 선을 �
   // 1~3단계(모두 되는 판)에는 "불가능해요" 단추가 없다
   assert.match(code, /const hasImpossible = \(round\) => \['stops', 'big', 'made'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 103);
+  assert.equal(guides.length, 104);
   const mine = guides[80];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^가장자리의 점 두 개를 누르면 끝에서 끝까지 직선이 그어져요\./);

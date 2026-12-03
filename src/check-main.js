@@ -137,6 +137,7 @@ function drawCounts() {
     ['lastdigit', '끝자리의 되풀이'],
     ['hatgame', '모자 게임'],
     ['lift', '두 단추 승강기'],
+    ['guessbig', '어림 수수께끼'],
   ]) {
     const advice = recommend(log.allRecords(), format);
     rows.push(

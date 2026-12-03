@@ -49,11 +49,11 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="lift-pad"', 'id="fold-pad"');
-const foot = part('id="lift-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-lift"', '<script');
+const pad = part('id="lift-pad"', 'id="guessbig-pad"');
+const foot = part('id="lift-count"', 'id="guessbig-count"');
+const make = part('id="make-lift"', 'id="make-guessbig"');
 const tool = part('id="lift-tool"', 'id="why"');
-const own = [part('id="lift-title"', 'id="make-title"'), tool, part('id="lift-board"', 'board-foot'), foot, pad, make].map(visibleText).join(' ');
+const own = [part('id="lift-title"', 'id="guessbig-title"'), tool, part('id="lift-board"', 'id="guessbig-board"'), foot, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const paint = (floors, up, down, start = 1) => ({ floors, up, down, start, task: 'paint', goal: null, fewest: false });
@@ -114,7 +114,7 @@ test('규칙 설명은 세 문장 안이다. 두 단추와 움직이지 않는 �
   // 못 가는 층이 섞이는 단계의 가기 판에만 "불가능해요" 단추가 있다
   assert.match(code, /const hasImpossible = \(round\) => round\.board\.task === 'go' && \['maybe', 'short'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 103);
+  assert.equal(guides.length, 104);
   const mine = guides[102];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^건물 높이와 두 단추, 처음 층을 정하면 선생님이 갈 수 있는 층을 칠하고 못 가는 까닭을 말해 줘요\./);
@@ -265,10 +265,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   // 카드는 모자 게임 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="hatgame-title"') < html.indexOf('id="lift-title"'));
   assert.ok(html.indexOf('id="lift-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 모자 게임 다음)
-  assert.match(read('src/main.js'), /hatgame: createHatgame\(frame\), lift: createLift\(frame\) \};/);
+  // 틀이 형식을 안다(모자 게임 다음)
+  assert.match(read('src/main.js'), /hatgame: createHatgame\(frame\), lift: createLift\(frame\), /);
   assert.match(read('src/check-main.js'), /\['lift', '두 단추 승강기'\]/);
-  assert.match(read('src/core/smaller.js'), /hatgame: smallerHatgame, lift: smallerLift \};/);
+  assert.match(read('src/core/smaller.js'), /hatgame: smallerHatgame, lift: smallerLift, /);
   assert.match(code, /smaller: \(round, turn\) => smallerLift\(\{ mode: round\.mode, board: round\.board \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -279,7 +279,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 도구, 
   assert.equal([...html.matchAll(/<script type="module" src="\/src\/main\.js"><\/script>/g)].length, 1);
   assert.equal([...html.matchAll(/<main\b/g)].length, [...html.matchAll(/<\/main>/g)].length);
   assert.equal([...html.matchAll(/<section\b/g)].length, [...html.matchAll(/<\/section>/g)].length);
-  assert.match(html.slice(html.indexOf('id="make-lift"')), /^[^]*?<\/main>\s*<\/section>\s*<script type="module" src="\/src\/main\.js"><\/script>\s*<\/body>\s*<\/html>\s*$/);
+  assert.match(html.slice(html.indexOf('id="make-lift"')), /<\/main>\s*<\/section>\s*<script type="module" src="\/src\/main\.js"><\/script>\s*<\/body>\s*<\/html>\s*$/);
 });
 
 test('화면: 누르는 방은 44픽셀보다 높고, 사다리의 가장 높은 건물이 1180×820 화면의 판 자리에 굴리지 않고 들어간다. 표시는 색만이 아니다', () => {

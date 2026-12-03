@@ -136,7 +136,7 @@ test('규칙 설명과 물음은 세 문장 안이다. 규칙은 컴퓨터가 �
   }
   for (const [key, text] of Object.entries(T.ask)) assert.ok(sentenceCount(fill(text, VALUES)) <= 2, key);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 103);
+  assert.equal(guides.length, 104);
   const mine = guides[100];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^끝자리나 요일을 고르고 곱할 수와 횟수를 정하면 물음이 만들어져요\./);
