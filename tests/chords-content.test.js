@@ -102,7 +102,7 @@ test('규칙 설명은 세 문장 안이다. 판의 종류마다 있고, 이웃�
   for (const key of ['free', 'once']) assert.match(T.rules[key], /더 그을 선이 없을 때 차례가 온 쪽이 져요\.$/);
   assert.match(code, /const ruleKey = \(round\) => \(round\.mode === 'guess' \|\| round\.mode === 'table' \? round\.mode : round\.board\.kind\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 104);
+  assert.equal(guides.length, 105);
   const mine = guides[57];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^점의 수와 규칙을 고르면 선생님이 끝까지 따져 봐요\./);

@@ -50,10 +50,10 @@ const part = (from, to) => {
   const at = html.lastIndexOf('<', html.indexOf(from));
   return html.slice(at, html.lastIndexOf('<', html.indexOf(to, html.indexOf(from))));
 };
-const pad = part('id="guessbig-pad"', 'id="fold-pad"');
-const foot = part('id="guessbig-count"', '접히는 모양 가리기: 할 일 한 줄');
-const make = part('id="make-guessbig"', '<script');
-const own = [part('id="guessbig-title"', 'id="make-title"'), part('id="guessbig-board"', 'board-foot'), foot, pad, make].map(visibleText).join(' ');
+const pad = part('id="guessbig-pad"', 'id="petals-pad"');
+const foot = part('id="guessbig-count"', 'id="petals-count"');
+const make = part('id="make-guessbig"', 'id="make-petals"');
+const own = [part('id="guessbig-title"', 'id="petals-title"'), part('id="guessbig-board"', 'id="petals-board"'), foot, pad, make].map(visibleText).join(' ');
 const sentences = (text) => text.split(/(?<=[.?!])\s+/);
 const said = strings.map(([, text]) => text).join(' ');
 const lastWhy = `why[${T.why.length - 1}]`;
@@ -116,7 +116,7 @@ test('규칙 설명은 세 문장 안이다. 고르면 실험한다는 것과 �
   }
   for (const [key, text] of Object.entries(T.asks)) assert.ok(sentenceCount(fill(text, VALUES)) <= 2, key);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 104);
+  assert.equal(guides.length, 105);
   const mine = guides[103];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^수수께끼의 종류와 수를 고르면 선생님이 실험해 보고 사실을 말해 줘요\./);
@@ -263,10 +263,10 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 직접 �
   // 카드는 두 단추 승강기 다음, 퍼즐 만들기 앞이다
   assert.ok(html.indexOf('id="lift-title"') < html.indexOf('id="guessbig-title"'));
   assert.ok(html.indexOf('id="guessbig-title"') < html.indexOf('id="make-title"'));
-  // 틀이 형식을 안다(형식 목록의 맨 뒤, 두 단추 승강기 다음)
-  assert.match(read('src/main.js'), /lift: createLift\(frame\), guessbig: createGuessbig\(frame\) \};/);
+  // 틀이 형식을 안다(두 단추 승강기 다음)
+  assert.match(read('src/main.js'), /lift: createLift\(frame\), guessbig: createGuessbig\(frame\), /);
   assert.match(read('src/check-main.js'), /\['guessbig', '어림 수수께끼'\]/);
-  assert.match(read('src/core/smaller.js'), /lift: smallerLift, guessbig: smallerGuessbig \};/);
+  assert.match(read('src/core/smaller.js'), /lift: smallerLift, guessbig: smallerGuessbig, /);
   assert.match(code, /smaller: \(round, turn\) => smallerGuessbig\(\{ mode: round\.mode, board: round\.board, at: round\.at \}, turn\),/);
   assert.doesNotMatch(code, /log\.allRecords\(\)/);
   assert.match(code, /ruleAside: true,/);
@@ -277,7 +277,7 @@ test('index.html: 이 형식의 카드, 판, 판 아래, 오른쪽 칸, 직접 �
   assert.equal([...html.matchAll(/<script type="module" src="\/src\/main\.js"><\/script>/g)].length, 1);
   assert.equal([...html.matchAll(/<main\b/g)].length, [...html.matchAll(/<\/main>/g)].length);
   assert.equal([...html.matchAll(/<section\b/g)].length, [...html.matchAll(/<\/section>/g)].length);
-  assert.match(html.slice(html.indexOf('id="make-guessbig"')), /^[^]*?<\/main>\s*<\/section>\s*<script type="module" src="\/src\/main\.js"><\/script>\s*<\/body>\s*<\/html>\s*$/);
+  assert.match(html.slice(html.indexOf('id="make-guessbig"')), /<\/main>\s*<\/section>\s*<script type="module" src="\/src\/main\.js"><\/script>\s*<\/body>\s*<\/html>\s*$/);
 });
 
 test('화면: 고를 것과 실험 단추는 44픽셀보다 높다. 표시는 색만이 아니다. 이름은 gb-로 시작하고 앞의 형식들이 쓰지 않았다', () => {

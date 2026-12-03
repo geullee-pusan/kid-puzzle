@@ -114,7 +114,7 @@ test('규칙 설명은 세 문장 안이다. 두 단추와 움직이지 않는 �
   // 못 가는 층이 섞이는 단계의 가기 판에만 "불가능해요" 단추가 있다
   assert.match(code, /const hasImpossible = \(round\) => round\.board\.task === 'go' && \['maybe', 'short'\]\.includes\(round\.mode\);/);
   const guides = [...html.matchAll(/<p class="rule">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.equal(guides.length, 104);
+  assert.equal(guides.length, 105);
   const mine = guides[102];
   assert.ok(sentenceCount(mine) <= 3, mine);
   assert.match(mine, /^건물 높이와 두 단추, 처음 층을 정하면 선생님이 갈 수 있는 층을 칠하고 못 가는 까닭을 말해 줘요\./);
